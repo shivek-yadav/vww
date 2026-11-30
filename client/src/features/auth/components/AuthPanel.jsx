@@ -25,7 +25,7 @@ export function AuthPanel({ title, subtitle, children }) {
                     <p style={{ color: '#cbd5e1', fontSize: '14px', lineHeight: '1.6', margin: '0 0 24px' }}>
                         Sign in to save your school or institution profile, request physical fabric swatches, download wholesale GST invoices, and track batch dispatch across India.
                     </p>
-                    <div style={{ display: 'flex', flexDirection: 'column', gap: '10px', fontSize: '13px', color: '#94a3b8' }}>
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: '10px', fontSize: '13.5px', color: '#e2e8f0', fontWeight: '500' }}>
                         <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                             <CheckCircle2 size={16} color="#22c55e" />
                             <span>MSME & GSTIN Registered Ludhiana Manufacturer</span>

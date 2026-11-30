@@ -122,6 +122,9 @@ export function AppProvider({ children }) {
     const login = async (data, isAdmin = false) => {
         const endpoint = isAdmin ? '/admin/auth/login' : '/auth/login';
         const result = await api.post(endpoint, data);
+        if (result.data.requiresVerification) {
+            return result.data;
+        }
         if (result.data.token) {
             localStorage.setItem('dakshayani_token', result.data.token);
         }
@@ -131,11 +134,28 @@ export function AppProvider({ children }) {
 
     const register = async (data) => {
         const result = await api.post('/auth/register', data);
+        if (result.data.requiresVerification) {
+            return result.data;
+        }
         if (result.data.token) {
             localStorage.setItem('dakshayani_token', result.data.token);
         }
         setUser(result.data.user);
         return result.data.user;
+    };
+
+    const verifyEmailOtp = async ({ email, otp }) => {
+        const result = await api.post('/auth/verify-email-otp', { email, otp });
+        if (result.data.token) {
+            localStorage.setItem('dakshayani_token', result.data.token);
+        }
+        setUser(result.data.user);
+        return result.data.user;
+    };
+
+    const resendVerificationOtp = async (email) => {
+        const result = await api.post('/auth/resend-verification-otp', { email });
+        return result.data;
     };
 
     const logout = async () => {
@@ -208,6 +228,8 @@ export function AppProvider({ children }) {
                 removeCoupon,
                 login,
                 register,
+                verifyEmailOtp,
+                resendVerificationOtp,
                 logout
             }}
         >

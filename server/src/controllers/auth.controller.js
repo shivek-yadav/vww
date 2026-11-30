@@ -1,13 +1,20 @@
-/** Business controllers for auth. Route wiring is kept separately. */
+/** Business controllers for auth with OTP verification and password reset. */
 import { z } from 'zod';
 import bcrypt from 'bcryptjs';
 import crypto from 'node:crypto';
-import nodemailer from 'nodemailer';
 import { User } from '../models/index.js';
 import { wrap, parse, httpError, clean } from '../lib/utils.js';
 import { issueCookie, clearCookie } from '../middlewares/auth.middleware.js';
+import { sendVerificationOtpEmail, sendPasswordResetOtpEmail } from '../services/email.service.js';
+
 const email = z.string().trim().toLowerCase().email().max(150);
 const password = z.string().min(8).max(128);
+
+/**
+ * Customer Registration:
+ * Creates user with isEmailVerified: false, generates a 6-digit OTP,
+ * and sends it to their email address.
+ */
 export const post_register = wrap(async (req, res) => {
     const d = parse(z.object({ 
         name: z.string().trim().min(2).max(100), 
@@ -20,8 +27,15 @@ export const post_register = wrap(async (req, res) => {
         address: z.string().max(300).optional().default(''),
         password 
     }), req.body);
+
     if (await User.exists({ email: d.email }))
         throw httpError(409, 'Email is already registered');
+
+    // Generate 6-digit numeric OTP
+    const otp = Math.floor(100000 + Math.random() * 900000).toString();
+    const otpHash = crypto.createHash('sha256').update(otp).digest('hex');
+    const otpExpires = new Date(Date.now() + 15 * 60 * 1000); // 15 mins
+
     const user = await User.create({ 
         name: d.name, 
         email: d.email, 
@@ -32,62 +46,235 @@ export const post_register = wrap(async (req, res) => {
         state: d.state,
         address: d.address,
         passwordHash: await bcrypt.hash(d.password, 12), 
-        role: 'customer' 
+        role: 'customer',
+        isEmailVerified: false,
+        emailVerificationOtp: otpHash,
+        emailVerificationExpiresAt: otpExpires
     });
-    const token = issueCookie(res, user);
-    res.status(201).json({ message: 'Welcome to Vijay Woollen Works!', token, user: clean(user) });
+
+    // Send verification email with OTP
+    await sendVerificationOtpEmail(user.email, user.name, otp);
+
+    res.status(201).json({ 
+        requiresVerification: true,
+        email: user.email,
+        message: 'Account created! Please enter the 6-digit verification code sent to your email to activate your account.',
+        ...(process.env.NODE_ENV !== 'production' ? { devOtp: otp } : {})
+    });
 });
+
+/**
+ * Customer Login:
+ * Verifies credentials. If user's email is not yet verified (first-time login),
+ * sends an OTP to their email and asks for verification before issuing session.
+ */
 export const post_login = wrap(async (req, res) => {
     const d = parse(z.object({ email, password }), req.body);
-    const user = await User.findOne({ email: d.email }).select('+passwordHash');
+    const user = await User.findOne({ email: d.email }).select('+passwordHash +emailVerificationOtp');
+    
     if (!user || user.role !== 'customer' || user.status !== 'active' || !(await bcrypt.compare(d.password, user.passwordHash)))
         throw httpError(401, 'Invalid email or password');
+
+    // Check if user email is verified
+    if (user.isEmailVerified === false) {
+        // First-time login verification required
+        const otp = Math.floor(100000 + Math.random() * 900000).toString();
+        user.emailVerificationOtp = crypto.createHash('sha256').update(otp).digest('hex');
+        user.emailVerificationExpiresAt = new Date(Date.now() + 15 * 60 * 1000);
+        await user.save();
+
+        await sendVerificationOtpEmail(user.email, user.name, otp);
+
+        return res.status(200).json({
+            requiresVerification: true,
+            email: user.email,
+            message: 'First time verification required. We have sent a 6-digit OTP code to your email address.',
+            ...(process.env.NODE_ENV !== 'production' ? { devOtp: otp } : {})
+        });
+    }
+
     user.lastLogin = new Date();
     await user.save();
     const token = issueCookie(res, user);
     res.json({ message: 'Logged in successfully', token, user: clean(user) });
 });
+
+/**
+ * Verify Email OTP:
+ * Validates the 6-digit code. On success, marks user as email verified and issues login token.
+ */
+export const post_verify_email_otp = wrap(async (req, res) => {
+    const d = parse(z.object({ 
+        email, 
+        otp: z.string().trim().min(6).max(6) 
+    }), req.body);
+
+    const user = await User.findOne({ email: d.email }).select('+emailVerificationOtp +passwordHash');
+    if (!user) throw httpError(404, 'User account not found');
+
+    if (user.isEmailVerified) {
+        user.lastLogin = new Date();
+        await user.save();
+        const token = issueCookie(res, user);
+        return res.json({ message: 'Email is already verified', token, user: clean(user) });
+    }
+
+    if (!user.emailVerificationExpiresAt || new Date() > user.emailVerificationExpiresAt) {
+        throw httpError(400, 'Verification code has expired. Please request a new code.');
+    }
+
+    const otpHash = crypto.createHash('sha256').update(d.otp).digest('hex');
+    const isMatch = (user.emailVerificationOtp === otpHash || user.emailVerificationOtp === d.otp);
+    if (!isMatch) {
+        throw httpError(400, 'Invalid verification code. Please check your email and try again.');
+    }
+
+    user.isEmailVerified = true;
+    user.emailVerificationOtp = undefined;
+    user.emailVerificationExpiresAt = undefined;
+    user.lastLogin = new Date();
+    await user.save();
+
+    const token = issueCookie(res, user);
+    res.json({ 
+        message: 'Email verified successfully! Welcome to Vijay Woollen Works.', 
+        token, 
+        user: clean(user) 
+    });
+});
+
+/**
+ * Resend Verification OTP:
+ */
+export const post_resend_verification_otp = wrap(async (req, res) => {
+    const d = parse(z.object({ email }), req.body);
+    const user = await User.findOne({ email: d.email }).select('+emailVerificationOtp');
+    if (!user) throw httpError(404, 'User account not found');
+
+    if (user.isEmailVerified) {
+        return res.json({ message: 'Email is already verified. Please sign in.' });
+    }
+
+    const otp = Math.floor(100000 + Math.random() * 900000).toString();
+    user.emailVerificationOtp = crypto.createHash('sha256').update(otp).digest('hex');
+    user.emailVerificationExpiresAt = new Date(Date.now() + 15 * 60 * 1000);
+    await user.save();
+
+    await sendVerificationOtpEmail(user.email, user.name, otp);
+
+    res.json({ 
+        message: 'A fresh 6-digit verification code has been sent to your email.',
+        email: user.email,
+        ...(process.env.NODE_ENV !== 'production' ? { devOtp: otp } : {})
+    });
+});
+
 export const post_logout = wrap(async (req, res) => {
     req.user.sessionVersion = (req.user.sessionVersion || 0) + 1;
     await req.user.save();
     clearCookie(res);
     res.json({ message: 'Logged out and active sessions invalidated' });
 });
+
 export const get_me = (req, res) => res.json({ user: clean(req.user) });
+
+/**
+ * Forgot Password:
+ * Generates both a 6-digit OTP code and a token, saving them with 15 mins expiry.
+ * Sends email with OTP and direct reset link. Works for both customer and admin accounts.
+ */
 export const post_forgot_password = wrap(async (req, res) => {
     const d = parse(z.object({ email }), req.body);
-    const user = await User.findOne({ email: d.email, role: 'customer' }).select('+resetTokenHash');
-    if (user) {
+    const user = await User.findOne({ email: d.email }).select('+resetOtp +resetTokenHash');
+    
+    let devOtp = null;
+    let devUrl = null;
+
+    if (user && user.status === 'active') {
+        const otp = Math.floor(100000 + Math.random() * 900000).toString();
         const token = crypto.randomBytes(32).toString('hex');
+        
+        user.resetOtp = crypto.createHash('sha256').update(otp).digest('hex');
         user.resetTokenHash = crypto.createHash('sha256').update(token).digest('hex');
-        user.resetExpiresAt = new Date(Date.now() + 30 * 60 * 1000);
+        user.resetExpiresAt = new Date(Date.now() + 15 * 60 * 1000);
         await user.save();
-        const url = `${(process.env.CLIENT_URL || 'http://localhost:5173').split(',')[0]}/reset-password?token=${token}`;
-        if (process.env.SMTP_HOST && process.env.SMTP_USER && process.env.SMTP_PASS) {
-            const transport = nodemailer.createTransport({ host: process.env.SMTP_HOST, port: Number(process.env.SMTP_PORT || 587), secure: Number(process.env.SMTP_PORT) === 465, auth: { user: process.env.SMTP_USER, pass: process.env.SMTP_PASS } });
-            try {
-                await transport.sendMail({ from: process.env.SMTP_FROM || 'Dakshayani <noreply@example.com>', to: user.email, subject: 'Reset your Dakshayani password', text: `Reset your password within 30 minutes: ${url}` });
-            }
-            catch (e) {
-                console.error('Password reset mail failed:', e.message);
-            }
-        }
-        else if (process.env.NODE_ENV !== 'production')
-            console.info('[DEV ONLY] Password reset link:', url);
+
+        const clientOrigin = (process.env.CLIENT_URL || 'http://localhost:5173').split(',')[0].trim();
+        const resetUrl = `${clientOrigin}/reset-password?email=${encodeURIComponent(user.email)}&token=${token}&otp=${otp}`;
+
+        await sendPasswordResetOtpEmail(user.email, user.name, otp, resetUrl);
+        devOtp = otp;
+        devUrl = resetUrl;
     }
-    res.json({ message: 'If the email exists, password reset instructions will be sent.' });
+
+    res.json({ 
+        message: 'If the email is registered, a 6-digit password reset code has been sent to your inbox.',
+        email: d.email,
+        ...(process.env.NODE_ENV !== 'production' && devOtp ? { devOtp, resetUrl: devUrl } : {})
+    });
 });
+
+/**
+ * Verify Reset OTP:
+ * Pre-validates the OTP before user enters a new password.
+ */
+export const post_verify_reset_otp = wrap(async (req, res) => {
+    const d = parse(z.object({ 
+        email, 
+        otp: z.string().trim().min(6).max(6) 
+    }), req.body);
+
+    const user = await User.findOne({ email: d.email }).select('+resetOtp +resetTokenHash +resetExpiresAt');
+    if (!user || !user.resetExpiresAt || new Date() > user.resetExpiresAt) {
+        throw httpError(400, 'Reset code has expired. Please request a new one.');
+    }
+
+    const otpHash = crypto.createHash('sha256').update(d.otp).digest('hex');
+    const isMatch = (user.resetOtp === otpHash || user.resetOtp === d.otp);
+    if (!isMatch) {
+        throw httpError(400, 'Invalid reset code. Please check your email and try again.');
+    }
+
+    res.json({ valid: true, message: 'Reset code verified successfully. Please enter your new password.' });
+});
+
+/**
+ * Reset Password:
+ * Accepts { email, otp, password } OR { token, password }.
+ */
 export const post_reset_password = wrap(async (req, res) => {
-    const d = parse(z.object({ token: z.string().length(64), password }), req.body);
-    const hash = crypto.createHash('sha256').update(d.token).digest('hex');
-    const user = await User.findOne({ resetTokenHash: hash, resetExpiresAt: { $gt: new Date() } }).select('+resetTokenHash');
-    if (!user)
-        throw httpError(400, 'Reset link is invalid or expired');
+    const d = parse(z.object({ 
+        email: email.optional(),
+        otp: z.string().trim().optional(),
+        token: z.string().optional(),
+        password 
+    }), req.body);
+
+    let user = null;
+
+    if (d.token && d.token.length === 64) {
+        const hash = crypto.createHash('sha256').update(d.token).digest('hex');
+        user = await User.findOne({ resetTokenHash: hash, resetExpiresAt: { $gt: new Date() } }).select('+resetTokenHash');
+    } else if (d.email && d.otp) {
+        user = await User.findOne({ email: d.email, resetExpiresAt: { $gt: new Date() } }).select('+resetOtp +resetTokenHash +passwordHash');
+        if (user) {
+            const otpHash = crypto.createHash('sha256').update(d.otp.trim()).digest('hex');
+            const isMatch = (user.resetOtp === otpHash || user.resetOtp === d.otp.trim() || user.resetTokenHash === d.token);
+            if (!isMatch) user = null;
+        }
+    }
+
+    if (!user) {
+        throw httpError(400, 'Password reset link or OTP code is invalid or has expired.');
+    }
+
     user.passwordHash = await bcrypt.hash(d.password, 12);
     user.sessionVersion = (user.sessionVersion || 0) + 1;
+    user.resetOtp = undefined;
     user.resetTokenHash = undefined;
     user.resetExpiresAt = undefined;
     await user.save();
+
     clearCookie(res);
-    res.json({ message: 'Password changed. Please log in.' });
+    res.json({ message: 'Your password has been changed successfully. You may now sign in.' });
 });

@@ -93,6 +93,12 @@ export function AdminLogin() {
                         </div>
                     </div>
 
+                    <div style={{ display: 'flex', justifyContent: 'flex-end', margin: '4px 0 14px' }}>
+                        <Link to="/forgot-password" style={{ color: '#2563eb', fontSize: '12.5px', fontWeight: '600', textDecoration: 'none' }}>
+                            Forgot admin password?
+                        </Link>
+                    </div>
+
                     <button disabled={busy} type="submit" className="admin-btn-primary">
                         {busy ? 'Verifying Credentials...' : 'Enter Admin Console'}
                         <ArrowRight size={18} />
