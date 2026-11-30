@@ -708,3 +708,16 @@
         font-size:29px
     }
 }
+
+/* VWW Hero Slider Arrow & Responsive Styling */
+.vww-slider-arrow:hover {
+    background: #2563eb !important;
+    border-color: #93c5fd !important;
+    transform: translateY(-50%) scale(1.08) !important;
+}
+
+@media (max-width: 640px) {
+    .vww-slider-arrow {
+        display: none !important;
+    }
+}

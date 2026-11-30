@@ -222,7 +222,7 @@ export function Home() {
                     }}
                 />
 
-                <div className="container" style={{ position: 'relative', zIndex: 2, padding: 'clamp(40px, 5vw, 65px) 16px', display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(clamp(280px, 45vw, 540px), 1fr))', gap: 'clamp(24px, 4vw, 44px)', alignItems: 'center' }}>
+                <div className="container" style={{ position: 'relative', zIndex: 2, padding: 'clamp(32px, 4vw, 56px) clamp(50px, 5.5vw, 70px)', display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(clamp(260px, 32vw, 460px), 1fr))', gap: 'clamp(20px, 3vw, 40px)', alignItems: 'center' }}>
                     {/* Left Column: Text Content */}
                     <div>
                         <div style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', background: 'rgba(217,119,6,0.2)', border: '1px solid #d97706', color: '#fbbf24', padding: '6px 14px', borderRadius: '50px', fontSize: '12px', fontWeight: '700', marginBottom: '18px', letterSpacing: '0.04em' }}>
@@ -268,8 +268,8 @@ export function Home() {
                             title="Click to view full screen"
                             style={{ 
                                 width: '100%', 
-                                maxWidth: '580px', 
-                                height: 'clamp(280px, 34vw, 440px)', 
+                                maxWidth: '560px', 
+                                height: 'clamp(260px, 28vw, 390px)', 
                                 background: 'rgba(15, 23, 42, 0.85)', 
                                 border: '1px solid rgba(255, 255, 255, 0.18)', 
                                 borderRadius: '16px', 
@@ -305,14 +305,54 @@ export function Home() {
                 <button 
                     onClick={prevSlide}
                     aria-label="Previous Slide"
-                    style={{ position: 'absolute', left: '16px', top: '50%', transform: 'translateY(-50%)', background: 'rgba(15,23,42,0.6)', border: '1px solid rgba(255,255,255,0.2)', color: '#ffffff', borderRadius: '50%', width: '42px', height: '42px', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', zIndex: 10 }}
+                    className="vww-slider-arrow"
+                    style={{ 
+                        position: 'absolute', 
+                        left: '12px', 
+                        top: '50%', 
+                        transform: 'translateY(-50%)', 
+                        background: 'rgba(15, 23, 42, 0.75)', 
+                        border: '1.5px solid rgba(255, 255, 255, 0.25)', 
+                        color: '#ffffff', 
+                        borderRadius: '50%', 
+                        width: '40px', 
+                        height: '40px', 
+                        display: 'flex', 
+                        alignItems: 'center', 
+                        justifyContent: 'center', 
+                        cursor: 'pointer', 
+                        zIndex: 10,
+                        backdropFilter: 'blur(6px)',
+                        boxShadow: '0 4px 14px rgba(0, 0, 0, 0.4)',
+                        transition: 'all 0.2s ease'
+                    }}
                 >
                     <ChevronLeft size={22} />
                 </button>
                 <button 
                     onClick={nextSlide}
                     aria-label="Next Slide"
-                    style={{ position: 'absolute', right: '16px', top: '50%', transform: 'translateY(-50%)', background: 'rgba(15,23,42,0.6)', border: '1px solid rgba(255,255,255,0.2)', color: '#ffffff', borderRadius: '50%', width: '42px', height: '42px', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', zIndex: 10 }}
+                    className="vww-slider-arrow"
+                    style={{ 
+                        position: 'absolute', 
+                        right: '12px', 
+                        top: '50%', 
+                        transform: 'translateY(-50%)', 
+                        background: 'rgba(15, 23, 42, 0.75)', 
+                        border: '1.5px solid rgba(255, 255, 255, 0.25)', 
+                        color: '#ffffff', 
+                        borderRadius: '50%', 
+                        width: '40px', 
+                        height: '40px', 
+                        display: 'flex', 
+                        alignItems: 'center', 
+                        justifyContent: 'center', 
+                        cursor: 'pointer', 
+                        zIndex: 10,
+                        backdropFilter: 'blur(6px)',
+                        boxShadow: '0 4px 14px rgba(0, 0, 0, 0.4)',
+                        transition: 'all 0.2s ease'
+                    }}
                 >
                     <ChevronRight size={22} />
                 </button>

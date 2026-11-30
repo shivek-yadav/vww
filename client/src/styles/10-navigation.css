@@ -78,7 +78,7 @@
 .main-nav {
     display:flex;
     align-items:center;
-    gap:29px
+    gap: clamp(12px, 1.6vw, 24px);
 }
 .main-nav a {
     font-size:12px;
@@ -527,14 +527,14 @@
     gap: 10px;
 }
 
-@media (min-width: 901px) {
+@media (min-width: 1025px) {
     .mobile-drawer,
     .drawer-overlay,
     .mobile-toggle {
         display: none !important;
     }
 }
-@media (max-width: 900px) {
+@media (max-width: 1024px) {
     .desktop-nav,
     .desktop-quote-btn,
     .desktop-only-badge {
