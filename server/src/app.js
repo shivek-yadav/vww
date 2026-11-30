@@ -19,6 +19,7 @@ import {
 
 import { trustedOrigin } from './middlewares/origin.middleware.js';
 import { sanitizeInputs } from './middlewares/sanitize.middleware.js';
+import { executeWarmup } from './controllers/warmup.controller.js';
 
 const app = express();
 app.set('trust proxy', 1);
@@ -73,36 +74,7 @@ app.use(sanitizeInputs);
 // Validate origins for protected cross-origin mutations
 app.use('/api', trustedOrigin(origins));
 
-// Health check and Keep-Alive / Cron Warmup endpoints (keeps server and database active 24/7)
-const handleWarmup = async (req, res) => {
-  let dbStatus = 'disconnected';
-  try {
-    if (mongoose.connection.readyState === 1) {
-      dbStatus = 'connected';
-      await mongoose.connection.db?.admin?.()?.ping?.().catch(() => {});
-    } else {
-      dbStatus = 'fallback_store_active';
-    }
-  } catch {
-    dbStatus = 'resilient_local_mode';
-  }
-
-  res.json({
-    status: 'online',
-    warm: true,
-    message: 'All Vijay Woollen Works backend APIs are active, warm, and operational.',
-    uptimeSeconds: Math.floor(process.uptime()),
-    timestamp: new Date().toISOString(),
-    database: dbStatus,
-    endpoints: {
-      catalog: '/api/v1/menu',
-      categories: '/api/v1/categories',
-      gallery: '/api/v1/gallery',
-      health: '/api/v1/health'
-    }
-  });
-};
-
+// Health check and Universal Keep-Alive / Cron Warmup endpoints (keeps all APIs and database active 24/7)
 app.get('/api/v1/health', (req, res) => {
   res.json({
     status: 'ok',
@@ -113,9 +85,10 @@ app.get('/api/v1/health', (req, res) => {
   });
 });
 
-app.get('/api/v1/cron/warmup', handleWarmup);
-app.get('/api/v1/keepalive', handleWarmup);
-app.get('/api/v1/ping', handleWarmup);
+app.get('/api/v1/cron/warmup', executeWarmup);
+app.get('/api/v1/keepalive', executeWarmup);
+app.get('/api/v1/ping', executeWarmup);
+app.get('/api/v1/warmup', executeWarmup);
 
 // Global API rate limiter (protects against scraping and volumetric DDoS, skips cron & health pings)
 const globalApiLimit = rateLimit({
@@ -123,7 +96,7 @@ const globalApiLimit = rateLimit({
   limit: isProd ? 300 : 1000,
   standardHeaders: 'draft-7',
   legacyHeaders: false,
-  skip: (req) => ['/api/v1/health', '/api/v1/keepalive', '/api/v1/ping', '/api/v1/cron/warmup'].includes(req.path),
+  skip: (req) => ['/api/v1/health', '/api/v1/keepalive', '/api/v1/ping', '/api/v1/warmup', '/api/v1/cron/warmup'].includes(req.path),
   message: {
     message: 'Too many requests from this IP. Please slow down and try again later.',
   },
