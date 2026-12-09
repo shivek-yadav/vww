@@ -24,6 +24,13 @@ export function AppProvider({ children }) {
         let active = true;
         const checkAuth = async () => {
             const token = localStorage.getItem('dakshayani_token');
+            if (!token) {
+                if (active) {
+                    setUser(null);
+                    setAuthLoading(false);
+                }
+                return;
+            }
             try {
                 // Try customer auth first
                 const res = await api.get('/auth/me');
@@ -40,6 +47,7 @@ export function AppProvider({ children }) {
                         return;
                     }
                 } catch {
+                    localStorage.removeItem('dakshayani_token');
                     if (active) setUser(null);
                 }
             } finally {

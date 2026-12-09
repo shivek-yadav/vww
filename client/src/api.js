@@ -22,7 +22,7 @@ api.interceptors.response.use(
 
 export const money = (n, symbol = '₹') => `${symbol}${Number(n || 0).toLocaleString('en-IN', { maximumFractionDigits: 2 })}`;
 export const prettyDate = (s) => s ? new Date(s).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) : '—';
-export const photoFallback = 'https://images.unsplash.com/photo-1546833999-b9f581a1996d?auto=format&fit=crop&w=900&q=80';
+export const photoFallback = '/vww/branding/Vijay Woollen Works Apparel Solutions.png';
 
 export const initialSettings = {
   restaurantName: 'Vijay Woollen Works',

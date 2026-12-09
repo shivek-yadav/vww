@@ -34,6 +34,8 @@ const clientUrls = (process.env.CLIENT_URL || '')
   .filter(Boolean);
 
 const origins = [
+  'https://www.vijaywoollenwork.in',
+  'https://vijaywoollenwork.in',
   'https://vww-wine.vercel.app',
   'https://dakshayani-restaurant-xi.vercel.app',
   'https://dakshayani-restaurant-krvpevjyz-shivek-yadav.vercel.app',
