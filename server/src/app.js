@@ -34,6 +34,7 @@ const clientUrls = (process.env.CLIENT_URL || '')
   .filter(Boolean);
 
 const origins = [
+  'https://vww-wine.vercel.app',
   'https://dakshayani-restaurant-xi.vercel.app',
   'https://dakshayani-restaurant-krvpevjyz-shivek-yadav.vercel.app',
   'https://dakshayani-restaurant-mn1k.vercel.app',
@@ -41,9 +42,17 @@ const origins = [
   ...clientUrls
 ];
 
+const isAllowedOrigin = (origin) => {
+  if (!origin) return true;
+  if (origins.includes(origin)) return true;
+  if (origin.startsWith('http://localhost:') || origin.startsWith('http://127.0.0.1:')) return true;
+  if (/^https:\/\/vww(-[a-z0-9-]+)?\.vercel\.app$/i.test(origin)) return true;
+  return false;
+};
+
 app.use(cors({
   origin: (origin, callback) => {
-    if (!origin || origins.includes(origin) || origin.startsWith('http://localhost:') || origin.startsWith('http://127.0.0.1:')) {
+    if (isAllowedOrigin(origin)) {
       return callback(null, true);
     }
     return callback(new Error('Not allowed by CORS'));
