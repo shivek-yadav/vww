@@ -1,6 +1,181 @@
-import { Order, MenuItem } from '../../models/index.js';
-import { ensure, validId, pick, slug } from '../../lib/utils.js';
+import { z } from 'zod';
+import { Order, MenuItem, Category } from '../../models/index.js';
+import { ensure, validId, pick, slug, parse } from '../../lib/utils.js';
 import { log } from '../../services/audit.service.js';
+
+const toBool = (val, fallback) => {
+    if (typeof val === 'boolean') return val;
+    if (typeof val === 'number') return val !== 0;
+    if (typeof val === 'string') {
+        const s = val.trim().toLowerCase();
+        if (['true', '1', 'yes', 'y', 'active', 'on'].includes(s)) return true;
+        if (['false', '0', 'no', 'n', 'inactive', 'off'].includes(s)) return false;
+    }
+    return fallback;
+};
+
+const isSafeImageRef = (val) => {
+    if (!val) return true;
+    const s = String(val).trim();
+    return s.startsWith('/') || s.startsWith('https://') || s.startsWith('http://');
+};
+
+/** Bulk create/upsert products for Admin Product Catalog (max 500 per batch). */
+export const post_menu_bulk = async (req, res) => {
+    const body = parse(z.object({
+        mode: z.enum(['upsert', 'skip_existing', 'create_unique']).optional().default('upsert'),
+        defaultCategoryId: z.string().optional().default(''),
+        items: z.array(z.record(z.any())).min(1, 'Provide at least 1 product').max(500, 'Maximum 500 products per upload')
+    }), req.body || {});
+
+    const categories = await Category.find().lean();
+    const catById = new Map();
+    const catBySlug = new Map();
+    const catByName = new Map();
+
+    for (const c of categories) {
+        catById.set(String(c._id), c);
+        if (c.slug) catBySlug.set(String(c.slug).trim().toLowerCase(), c);
+        if (c.name) catByName.set(String(c.name).trim().toLowerCase(), c);
+    }
+
+    const resolveCategory = (rawCat) => {
+        const key = String(rawCat || '').trim();
+        if (key) {
+            if (catById.has(key)) return catById.get(key);
+            const lower = key.toLowerCase();
+            if (catBySlug.has(lower)) return catBySlug.get(lower);
+            if (catByName.has(lower)) return catByName.get(lower);
+            const slugified = slug(key);
+            if (catBySlug.has(slugified)) return catBySlug.get(slugified);
+        }
+        if (body.defaultCategoryId && catById.has(String(body.defaultCategoryId).trim())) {
+            return catById.get(String(body.defaultCategoryId).trim());
+        }
+        return null;
+    };
+
+    const existingItems = await MenuItem.find().lean();
+    const existingBySlug = new Map();
+    for (const item of existingItems) {
+        if (item.slug) existingBySlug.set(String(item.slug).toLowerCase(), item);
+    }
+
+    let created = 0;
+    let updated = 0;
+    let skipped = 0;
+    const errors = [];
+
+    for (let i = 0; i < body.items.length; i++) {
+        const row = body.items[i] || {};
+        const rowNum = i + 1;
+        const name = String(row.name || '').trim();
+
+        if (!name || name.length < 2) {
+            errors.push({ row: rowNum, name: name || '(empty)', error: 'Product name must be at least 2 characters' });
+            continue;
+        }
+
+        const rawPrice = row.price !== undefined && row.price !== '' ? Number(String(row.price).replace(/[^0-9.-]/g, '')) : NaN;
+        if (!Number.isFinite(rawPrice) || rawPrice < 0) {
+            errors.push({ row: rowNum, name, error: 'Valid non-negative wholesale price is required' });
+            continue;
+        }
+
+        const matchedCat = resolveCategory(row.category || row.categoryId || row.categoryName);
+        if (!matchedCat) {
+            errors.push({ row: rowNum, name, error: `Unknown category "${row.category || ''}". Choose a valid category or set a default category.` });
+            continue;
+        }
+
+        const image = String(row.image || '').trim();
+        if (!isSafeImageRef(image)) {
+            errors.push({ row: rowNum, name, error: 'Image URL must start with https://, http://, or /' });
+            continue;
+        }
+
+        const baseSlug = slug(row.slug || name);
+        if (!baseSlug) {
+            errors.push({ row: rowNum, name, error: 'Could not derive valid product slug from name' });
+            continue;
+        }
+
+        const moqRaw = row.prepMinutes ?? row.moq ?? row.MOQ;
+        const prepMinutes = moqRaw !== undefined && moqRaw !== '' && Number.isFinite(Number(moqRaw)) && Number(moqRaw) >= 1
+            ? Math.round(Number(moqRaw))
+            : 50;
+
+        const description = String(row.description || '').trim() || `${name} - Direct factory wholesale supply from Vijay Woollen Works, Ludhiana.`;
+
+        const payload = {
+            name: name.slice(0, 160),
+            slug: baseSlug,
+            description: description.slice(0, 2000),
+            price: Math.round(rawPrice * 100) / 100,
+            category: matchedCat._id,
+            image,
+            available: toBool(row.available, true),
+            published: toBool(row.published, true),
+            featured: toBool(row.featured, false),
+            popular: toBool(row.popular, false),
+            prepMinutes
+        };
+
+        try {
+            const existing = existingBySlug.get(baseSlug);
+
+            if (existing) {
+                if (body.mode === 'skip_existing') {
+                    skipped++;
+                    continue;
+                }
+                if (body.mode === 'upsert') {
+                    const updatedDoc = await MenuItem.findByIdAndUpdate(
+                        existing._id,
+                        { $set: payload },
+                        { new: true, runValidators: true }
+                    );
+                    if (updatedDoc) {
+                        existingBySlug.set(baseSlug, updatedDoc);
+                        updated++;
+                    }
+                    continue;
+                }
+                // create_unique: find unused slug suffix
+                let suffix = 2;
+                let uniqueSlug = `${baseSlug}-${suffix}`;
+                while (existingBySlug.has(uniqueSlug)) {
+                    suffix++;
+                    uniqueSlug = `${baseSlug}-${suffix}`;
+                }
+                payload.slug = uniqueSlug;
+            }
+
+            const createdDoc = await MenuItem.create(payload);
+            existingBySlug.set(payload.slug, createdDoc);
+            created++;
+        } catch (err) {
+            errors.push({ row: rowNum, name, error: err.message || 'Database save failed' });
+        }
+    }
+
+    const total = body.items.length;
+    if (created === 0 && updated === 0 && skipped === 0 && errors.length > 0) {
+        return res.status(400).json({
+            message: `Bulk upload failed: ${errors[0].error}`,
+            summary: { total, created, updated, skipped, failed: errors.length },
+            errors
+        });
+    }
+
+    await log(req, 'bulk_upload', 'menu', `${created} created, ${updated} updated, ${skipped} skipped, ${errors.length} failed`);
+
+    res.status(200).json({
+        message: `Bulk import complete: ${created} added, ${updated} updated${skipped ? `, ${skipped} skipped` : ''}${errors.length ? `, ${errors.length} failed` : ''}.`,
+        summary: { total, created, updated, skipped, failed: errors.length },
+        errors
+    });
+};
 /** Generic, field-whitelisted CRUD for small CMS collections. */
 export const catalogHandlers = (name, config) => ({
     list: async (req, res) => res.json({ data: await config.model.find().sort(config.sort).limit(500).lean() }),

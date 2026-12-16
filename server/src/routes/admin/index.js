@@ -1,7 +1,7 @@
 import { Router } from 'express';
 import { wrap } from '../../lib/utils.js';
 import { catalogConfig } from '../../services/catalog.config.js';
-import { catalogHandlers } from '../../controllers/admin/catalog.controller.js';
+import { catalogHandlers, post_menu_bulk } from '../../controllers/admin/catalog.controller.js';
 import { requireAuth, requireAdmin } from '../../middlewares/auth.middleware.js';
 import authRoutes from './auth.routes.js';
 import ordersRoutes from './orders.routes.js';
@@ -15,6 +15,7 @@ import mediaRoutes from './media.routes.js';
 const router = Router();
 router.use(authRoutes);
 router.use(requireAuth, requireAdmin);
+router.post('/menu/bulk', wrap(post_menu_bulk));
 for (const [name, config] of Object.entries(catalogConfig)) {
     const handlers = catalogHandlers(name, config);
     router.get(`/${name}`, wrap(handlers.list));
