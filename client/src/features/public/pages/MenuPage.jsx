@@ -1,19 +1,18 @@
 import { useMemo, useState, useEffect } from 'react';
-import { Search, X, Download, MessageCircle, Phone, ArrowRight, ShieldCheck, Tag, Maximize2 } from 'lucide-react';
+import { Search, X, Download, ArrowRight, Layers, LayoutGrid } from 'lucide-react';
 import { useFetch, PageHero, Loading, ErrorState, Empty } from '../../../components/UI';
-import { useApp } from '../../../context/AppContext';
-import { Link, useNavigate, useSearchParams } from 'react-router-dom';
-import toast from 'react-hot-toast';
+import { ProductCard } from '../../../components/ProductCard';
+import { FloatingQuoteBar } from '../../../components/FloatingQuoteBar';
+import { Link, useSearchParams } from 'react-router-dom';
 
 export function MenuPage() {
-    const navigate = useNavigate();
     const [searchParams] = useSearchParams();
-    const { settings, addCart, cart } = useApp();
     const { data: items, loading, error } = useFetch('/products');
     const { data: categories } = useFetch('/categories');
     const [category, setCategory] = useState(() => searchParams.get('category') || 'all');
     const [search, setSearch] = useState('');
     const [sortBy, setSortBy] = useState('featured');
+    const [viewMode, setViewMode] = useState('grouped'); // 'grouped' | 'grid'
     const [activeModalImage, setActiveModalImage] = useState(null);
 
     useEffect(() => {
@@ -31,6 +30,17 @@ export function MenuPage() {
         }
         return map;
     }, [items]);
+
+    const groupedCategories = useMemo(() => {
+        return categories
+            .map(cat => {
+                const catItems = items.filter(x => String(x.category?._id || x.category) === String(cat._id));
+                return { ...cat, items: catItems };
+            })
+            .filter(cat => cat.items.length > 0);
+    }, [categories, items]);
+
+    const showGrouped = viewMode === 'grouped' && category === 'all' && !search.trim() && sortBy === 'featured';
 
     const filtered = useMemo(() => {
         const list = items.filter(x => {
@@ -111,8 +121,37 @@ export function MenuPage() {
                                 )}
                             </div>
 
-                            {/* Sort + Clear */}
+                            {/* View Mode, Sort + Clear */}
                             <div style={{ display: 'flex', gap: '10px', alignItems: 'center', flexWrap: 'wrap' }}>
+                                {category === 'all' && !search.trim() && sortBy === 'featured' && (
+                                    <div style={{ display: 'inline-flex', background: '#f1f5f9', padding: '3px', borderRadius: '8px', border: '1px solid #e2e8f0' }}>
+                                        <button
+                                            type="button"
+                                            onClick={() => setViewMode('grouped')}
+                                            style={{
+                                                display: 'inline-flex', alignItems: 'center', gap: '5px', padding: '6px 11px', borderRadius: '6px', border: 'none', fontSize: '12px', fontWeight: '700',
+                                                background: viewMode === 'grouped' ? '#ffffff' : 'transparent',
+                                                color: viewMode === 'grouped' ? '#1e3a8a' : '#64748b',
+                                                boxShadow: viewMode === 'grouped' ? '0 1px 3px rgba(0,0,0,0.08)' : 'none'
+                                            }}
+                                        >
+                                            <Layers size={13} /> Organized
+                                        </button>
+                                        <button
+                                            type="button"
+                                            onClick={() => setViewMode('grid')}
+                                            style={{
+                                                display: 'inline-flex', alignItems: 'center', gap: '5px', padding: '6px 11px', borderRadius: '6px', border: 'none', fontSize: '12px', fontWeight: '700',
+                                                background: viewMode === 'grid' ? '#ffffff' : 'transparent',
+                                                color: viewMode === 'grid' ? '#1e3a8a' : '#64748b',
+                                                boxShadow: viewMode === 'grid' ? '0 1px 3px rgba(0,0,0,0.08)' : 'none'
+                                            }}
+                                        >
+                                            <LayoutGrid size={13} /> All Grid
+                                        </button>
+                                    </div>
+                                )}
+
                                 <label style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', fontSize: '13px', fontWeight: '600', color: '#475569' }}>
                                     Sort by:
                                     <select
@@ -162,7 +201,7 @@ export function MenuPage() {
                         </div>
                     </div>
 
-                    {/* Products Grid */}
+                    {/* Products View: Organized Category Sections OR Flat Filtered Grid */}
                     {loading ? (
                         <Loading label="Loading product specifications..." />
                     ) : error ? (
@@ -172,112 +211,55 @@ export function MenuPage() {
                             title="No products matched your search"
                             text="Try another search term or select 'All Products'."
                         />
+                    ) : showGrouped ? (
+                        <div>
+                            {groupedCategories.map((cat, idx) => (
+                                <section key={cat._id} className="vww-cat-section" id={`cat-${cat.slug || idx}`}>
+                                    <div className="vww-cat-section-head">
+                                        <div>
+                                            <span className="vww-section-kicker" style={{ marginBottom: '6px' }}>
+                                                Category {String(idx + 1).padStart(2, '0')} · {cat.items.length} SKUs
+                                            </span>
+                                            <h3 style={{ fontSize: '22px', fontWeight: '800', color: '#0f172a', margin: '4px 0 4px' }}>
+                                                {cat.name}
+                                            </h3>
+                                            {cat.description && (
+                                                <p style={{ fontSize: '13.5px', color: '#64748b', margin: 0, maxWidth: '700px' }}>
+                                                    {cat.description}
+                                                </p>
+                                            )}
+                                        </div>
+                                        <button
+                                            type="button"
+                                            onClick={() => { setCategory(cat._id); window.scrollTo({ top: 320, behavior: 'smooth' }); }}
+                                            style={{
+                                                background: '#eff6ff', border: '1px solid #bfdbfe', color: '#1e3a8a',
+                                                padding: '9px 16px', borderRadius: '8px', fontSize: '13px', fontWeight: '700',
+                                                display: 'inline-flex', alignItems: 'center', gap: '6px'
+                                            }}
+                                        >
+                                            View All {cat.items.length} Items <ArrowRight size={14} />
+                                        </button>
+                                    </div>
+
+                                    <div className="vww-product-grid">
+                                        {cat.items.slice(0, 4).map(item => (
+                                            <ProductCard key={item._id} item={item} onZoom={setActiveModalImage} />
+                                        ))}
+                                    </div>
+                                </section>
+                            ))}
+                        </div>
                     ) : (
                         <div className="vww-product-grid">
-                            {filtered.map(item => {
-                                const inCartItem = cart?.find(x => x.id === item._id);
-                                const inCartQty = inCartItem?.quantity || 0;
-
-                                return (
-                                    <div key={item._id} className="vww-product-card">
-                                        <div
-                                            className="vww-product-media"
-                                            onClick={() => {
-                                                window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
-                                                navigate(`/products/${item.slug || item._id}`);
-                                            }}
-                                            title="Click to view product details & select sizes"
-                                        >
-                                            <img
-                                                loading="lazy"
-                                                src={item.image}
-                                                alt={item.name}
-                                                onError={(e) => { e.target.src = '/vww/branding/Vijay Woollen Works Apparel Solutions.png'; }}
-                                            />
-                                            <div style={{ position: 'absolute', top: '12px', left: '12px', display: 'flex', flexDirection: 'column', gap: '5px' }}>
-                                                <span style={{ background: 'rgba(15, 23, 42, 0.88)', color: '#ffffff', fontSize: '11px', fontWeight: '700', padding: '4px 9px', borderRadius: '6px', backdropFilter: 'blur(4px)' }}>
-                                                    MOQ: {item.prepMinutes || 50} pcs
-                                                </span>
-                                                {item.featured && (
-                                                    <span style={{ background: '#d97706', color: '#ffffff', fontSize: '10px', fontWeight: '800', padding: '3px 7px', borderRadius: '5px', letterSpacing: '0.03em' }}>
-                                                        BESTSELLER
-                                                    </span>
-                                                )}
-                                            </div>
-                                            {inCartQty > 0 && (
-                                                <span style={{ position: 'absolute', top: '12px', right: '12px', background: '#059669', color: '#ffffff', fontSize: '11px', fontWeight: '700', padding: '4px 9px', borderRadius: '6px' }}>
-                                                    In Quote: {inCartQty}
-                                                </span>
-                                            )}
-                                            <div
-                                                onClick={(e) => { e.stopPropagation(); setActiveModalImage({ url: item.image, title: item.name }); }}
-                                                style={{ position: 'absolute', bottom: '10px', right: '10px', background: 'rgba(15,23,42,0.78)', color: '#ffffff', padding: '4px 8px', borderRadius: '6px', fontSize: '10.5px', fontWeight: '600', display: 'flex', alignItems: 'center', gap: '4px', cursor: 'pointer' }}
-                                            >
-                                                <Maximize2 size={11} /> Zoom
-                                            </div>
-                                        </div>
-
-                                        <div className="vww-product-body">
-                                            <small style={{ color: '#1e3a8a', fontSize: '11px', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
-                                                {item.category?.name || 'School Wear'}
-                                            </small>
-                                            <h3 style={{ fontSize: '16px', fontWeight: '700', color: '#0f172a', margin: '6px 0 8px', lineHeight: '1.35' }}>
-                                                <Link to={`/products/${item.slug || item._id}`} onClick={() => window.scrollTo({ top: 0, left: 0, behavior: 'instant' })} style={{ color: 'inherit', textDecoration: 'none' }}>
-                                                    {item.name}
-                                                </Link>
-                                            </h3>
-                                            <p style={{ fontSize: '13px', color: '#64748b', lineHeight: '1.55', marginBottom: '16px', flex: 1, display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>
-                                                {item.description}
-                                            </p>
-
-                                            <div style={{ borderTop: '1px solid #f1f5f9', paddingTop: '14px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '14px' }}>
-                                                <div>
-                                                    <small style={{ display: 'block', fontSize: '10px', color: '#94a3b8', textTransform: 'uppercase', fontWeight: '700', letterSpacing: '0.04em' }}>Mill Wholesale Rate</small>
-                                                    <strong style={{ fontSize: '21px', color: '#0f172a', fontWeight: '800' }}>
-                                                        ₹{item.price} <span style={{ fontSize: '11.5px', fontWeight: '600', color: '#64748b' }}>/ pc</span>
-                                                    </strong>
-                                                </div>
-                                                <a
-                                                    href={`https://wa.me/918427257106?text=Hi%20Vijay%20Woollen%20Works,%20please%20send%20rate%20card%20and%20sample%20details%20for%20${encodeURIComponent(item.name)}.`}
-                                                    target="_blank"
-                                                    rel="noreferrer"
-                                                    onClick={(e) => e.stopPropagation()}
-                                                    title="Inquire via WhatsApp"
-                                                    style={{ background: '#ecfdf5', border: '1px solid #bbf7d0', color: '#15803d', borderRadius: '8px', padding: '8px 12px', display: 'inline-flex', alignItems: 'center', gap: '5px', fontSize: '12.5px', fontWeight: '700', textDecoration: 'none' }}
-                                                >
-                                                    <MessageCircle size={14} /> WhatsApp
-                                                </a>
-                                            </div>
-
-                                            <Link
-                                                to={`/products/${item.slug || item._id}`}
-                                                onClick={() => window.scrollTo({ top: 0, left: 0, behavior: 'instant' })}
-                                                style={{
-                                                    width: '100%',
-                                                    textAlign: 'center',
-                                                    background: '#1e3a8a',
-                                                    color: '#ffffff',
-                                                    borderRadius: '9px',
-                                                    padding: '11px 14px',
-                                                    display: 'flex',
-                                                    alignItems: 'center',
-                                                    justifyContent: 'center',
-                                                    gap: '7px',
-                                                    fontSize: '13.5px',
-                                                    fontWeight: '700',
-                                                    textDecoration: 'none'
-                                                }}
-                                            >
-                                                Select Sizes & Order <ArrowRight size={15} />
-                                            </Link>
-                                        </div>
-                                    </div>
-                                );
-                            })}
+                            {filtered.map(item => (
+                                <ProductCard key={item._id} item={item} onZoom={setActiveModalImage} />
+                            ))}
                         </div>
                     )}
                 </div>
             </section>
+            <FloatingQuoteBar />
 
             {/* FULL-SCREEN ZOOM LIGHTBOX MODAL */}
             {activeModalImage && (

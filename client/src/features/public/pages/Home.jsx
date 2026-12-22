@@ -7,6 +7,8 @@ import {
 } from 'lucide-react';
 import { useFetch, Loading, ErrorState } from '../../../components/UI';
 import { YouTubeSection } from '../../../components/YouTubeSection';
+import { ProductCard } from '../../../components/ProductCard';
+import { FloatingQuoteBar } from '../../../components/FloatingQuoteBar';
 import { useApp } from '../../../context/AppContext';
 import toast from 'react-hot-toast';
 import { api } from '../../../api';
@@ -554,90 +556,7 @@ export function Home() {
                     ) : (
                         <div className="vww-product-grid">
                             {filteredProducts.slice(0, 8).map(item => (
-                                <div
-                                    key={item._id}
-                                    className="vww-product-card"
-                                    style={{ cursor: 'pointer' }}
-                                    onClick={() => {
-                                        window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
-                                        navigate(`/products/${item.slug || item._id}`);
-                                    }}
-                                    title="Click to view details, select sizes & calculate wholesale total"
-                                >
-                                    <div className="vww-product-media">
-                                        <img
-                                            loading="lazy"
-                                            src={item.image}
-                                            alt={item.name}
-                                            onError={(e) => { e.target.src = '/vww/branding/Vijay Woollen Works Apparel Solutions.png'; }}
-                                        />
-                                        <span style={{ position: 'absolute', top: '12px', left: '12px', background: 'rgba(15, 23, 42, 0.88)', color: '#ffffff', fontSize: '11px', fontWeight: '700', padding: '4px 9px', borderRadius: '6px', backdropFilter: 'blur(4px)' }}>
-                                            MOQ: {item.prepMinutes || 50} pcs
-                                        </span>
-                                        <div
-                                            onClick={(e) => { e.stopPropagation(); setActiveModalImage({ url: item.image, title: item.name }); }}
-                                            title="Click to enlarge image"
-                                            style={{ position: 'absolute', bottom: '10px', right: '10px', background: 'rgba(15,23,42,0.78)', color: '#ffffff', padding: '4px 8px', borderRadius: '6px', fontSize: '10.5px', fontWeight: '600', display: 'flex', alignItems: 'center', gap: '4px', cursor: 'pointer' }}
-                                        >
-                                            <Maximize2 size={11} /> Zoom
-                                        </div>
-                                    </div>
-
-                                    <div className="vww-product-body">
-                                        <small style={{ color: '#1e3a8a', fontSize: '11px', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
-                                            {item.category?.name || 'Uniform Wear'}
-                                        </small>
-                                        <h3 style={{ fontSize: '16px', fontWeight: '700', color: '#0f172a', margin: '6px 0 8px', lineHeight: '1.35' }}>
-                                            {item.name}
-                                        </h3>
-                                        <p style={{ fontSize: '13px', color: '#64748b', lineHeight: '1.55', marginBottom: '16px', flex: 1, display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>
-                                            {item.description}
-                                        </p>
-                                        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', borderTop: '1px solid #f1f5f9', paddingTop: '12px', marginBottom: '14px' }}>
-                                            <div>
-                                                <small style={{ display: 'block', fontSize: '10px', color: '#94a3b8', textTransform: 'uppercase', fontWeight: '700' }}>Mill Rate</small>
-                                                <strong style={{ fontSize: '20px', color: '#0f172a', fontWeight: '800' }}>₹{item.price} <span style={{ fontSize: '11px', fontWeight: '600', color: '#64748b' }}>/ pc</span></strong>
-                                            </div>
-                                            <a
-                                                href={`https://wa.me/918427257106?text=Hi%20Vijay%20Woollen%20Works,%20I%20am%20interested%20in%20quotation%20for%20${encodeURIComponent(item.name)}.`}
-                                                target="_blank"
-                                                rel="noreferrer"
-                                                onClick={(e) => e.stopPropagation()}
-                                                title="Inquire via WhatsApp"
-                                                style={{ background: '#ecfdf5', border: '1px solid #bbf7d0', color: '#15803d', borderRadius: '8px', padding: '7px 11px', display: 'inline-flex', alignItems: 'center', gap: '5px', fontSize: '12px', fontWeight: '700', textDecoration: 'none' }}
-                                            >
-                                                <MessageCircle size={14} /> WhatsApp
-                                            </a>
-                                        </div>
-
-                                        <button
-                                            type="button"
-                                            onClick={(e) => {
-                                                e.stopPropagation();
-                                                window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
-                                                navigate(`/products/${item.slug || item._id}`);
-                                            }}
-                                            style={{
-                                                width: '100%',
-                                                textAlign: 'center',
-                                                background: '#1e3a8a',
-                                                color: '#ffffff',
-                                                border: 'none',
-                                                padding: '11px 14px',
-                                                borderRadius: '9px',
-                                                fontSize: '13.5px',
-                                                fontWeight: '700',
-                                                cursor: 'pointer',
-                                                display: 'flex',
-                                                alignItems: 'center',
-                                                justifyContent: 'center',
-                                                gap: '7px'
-                                            }}
-                                        >
-                                            Select Sizes & Order <ArrowRight size={15} />
-                                        </button>
-                                    </div>
-                                </div>
+                                <ProductCard key={item._id} item={item} onZoom={setActiveModalImage} />
                             ))}
                         </div>
                     )}
@@ -966,6 +885,7 @@ export function Home() {
                     )}
                 </div>
             )}
+            <FloatingQuoteBar />
         </div>
     );
 }

@@ -1,0 +1,160 @@
+import { Link, useNavigate } from 'react-router-dom';
+import { ArrowRight, MessageCircle, Maximize2, ShoppingBag, Check } from 'lucide-react';
+import toast from 'react-hot-toast';
+import { useApp } from '../context/AppContext';
+import { getProductSizeProfile } from '../utils/productSizing';
+
+export function ProductCard({ item, onZoom }) {
+    const navigate = useNavigate();
+    const { addCart, cart } = useApp();
+    const { sizeRange, moq, defaultBreakdown } = getProductSizeProfile(item);
+
+    const inCartQty = (cart || [])
+        .filter(x => x.id === item._id)
+        .reduce((sum, x) => sum + (Number(x.quantity) || 0), 0);
+
+    const openDetails = () => {
+        window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+        navigate(`/products/${item.slug || item._id}`);
+    };
+
+    const handleQuickAdd = (e) => {
+        e.stopPropagation();
+        addCart(item, defaultBreakdown, moq, {
+            color: 'Navy Blue (Std)',
+            withEmbroidery: false,
+            notes: 'Quick MOQ Assortment'
+        });
+        toast.success(`Added ${moq} pcs of ${item.name} to Quote Cart`);
+    };
+
+    return (
+        <article className="vww-product-card">
+            <div
+                className="vww-product-media"
+                onClick={openDetails}
+                title="Click to inspect sizes & wholesale specs"
+            >
+                <img
+                    loading="lazy"
+                    src={item.image}
+                    alt={item.name}
+                    onError={(e) => { e.target.src = '/vww/branding/Vijay Woollen Works Apparel Solutions.png'; }}
+                />
+
+                <div style={{ position: 'absolute', top: '10px', left: '10px', display: 'flex', flexDirection: 'column', gap: '4px' }}>
+                    <span style={{ background: 'rgba(15, 23, 42, 0.88)', color: '#ffffff', fontSize: '10.5px', fontWeight: '700', padding: '4px 8px', borderRadius: '6px', backdropFilter: 'blur(4px)' }}>
+                        MOQ: {moq} pcs · {sizeRange}
+                    </span>
+                    {item.featured && (
+                        <span style={{ background: '#d97706', color: '#ffffff', fontSize: '10px', fontWeight: '800', padding: '2px 7px', borderRadius: '5px', width: 'fit-content', letterSpacing: '0.03em' }}>
+                            BESTSELLER
+                        </span>
+                    )}
+                </div>
+
+                {inCartQty > 0 && (
+                    <span style={{ position: 'absolute', top: '10px', right: '10px', background: '#059669', color: '#ffffff', fontSize: '11px', fontWeight: '700', padding: '4px 9px', borderRadius: '6px', boxShadow: '0 2px 8px rgba(5,150,105,0.35)' }}>
+                        In Quote: {inCartQty}
+                    </span>
+                )}
+
+                {onZoom && (
+                    <button
+                        type="button"
+                        onClick={(e) => { e.stopPropagation(); onZoom({ url: item.image, title: item.name }); }}
+                        title="Zoom product photo"
+                        style={{ position: 'absolute', bottom: '10px', right: '10px', background: 'rgba(15,23,42,0.8)', color: '#ffffff', border: 'none', padding: '4px 8px', borderRadius: '6px', fontSize: '10.5px', fontWeight: '600', display: 'flex', alignItems: 'center', gap: '4px', cursor: 'pointer' }}
+                    >
+                        <Maximize2 size={11} /> Zoom
+                    </button>
+                )}
+            </div>
+
+            <div className="vww-product-body">
+                <small style={{ color: '#1e3a8a', fontSize: '11px', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
+                    {item.category?.name || 'Uniform Wear'}
+                </small>
+
+                <h3 style={{ fontSize: '15.5px', fontWeight: '700', color: '#0f172a', margin: '6px 0 6px', lineHeight: '1.35' }}>
+                    <Link
+                        to={`/products/${item.slug || item._id}`}
+                        onClick={() => window.scrollTo({ top: 0, left: 0, behavior: 'instant' })}
+                        style={{ color: 'inherit', textDecoration: 'none' }}
+                    >
+                        {item.name}
+                    </Link>
+                </h3>
+
+                <p style={{ fontSize: '12.5px', color: '#64748b', lineHeight: '1.5', marginBottom: '14px', flex: 1, display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>
+                    {item.description}
+                </p>
+
+                <div style={{ borderTop: '1px solid #f1f5f9', paddingTop: '12px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '12px' }}>
+                    <div>
+                        <small style={{ display: 'block', fontSize: '10px', color: '#94a3b8', textTransform: 'uppercase', fontWeight: '700' }}>Mill Rate</small>
+                        <strong style={{ fontSize: '20px', color: '#0f172a', fontWeight: '800' }}>
+                            ₹{item.price} <span style={{ fontSize: '11px', fontWeight: '600', color: '#64748b' }}>/ pc</span>
+                        </strong>
+                    </div>
+
+                    <a
+                        href={`https://wa.me/918427257106?text=Hi%20Vijay%20Woollen%20Works,%20please%20share%20rate%20card%20for%20${encodeURIComponent(item.name)}.`}
+                        target="_blank"
+                        rel="noreferrer"
+                        onClick={(e) => e.stopPropagation()}
+                        title="Inquire via WhatsApp"
+                        style={{ background: '#ecfdf5', border: '1px solid #bbf7d0', color: '#15803d', borderRadius: '8px', padding: '7px 11px', display: 'inline-flex', alignItems: 'center', gap: '5px', fontSize: '12px', fontWeight: '700', textDecoration: 'none' }}
+                    >
+                        <MessageCircle size={14} /> WhatsApp
+                    </a>
+                </div>
+
+                {/* Dual Action Bar: Quick MOQ Add + Detailed Size Configurator */}
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px' }}>
+                    <button
+                        type="button"
+                        onClick={handleQuickAdd}
+                        title={`Add ${moq} pcs assortment to quote cart`}
+                        style={{
+                            background: inCartQty > 0 ? '#ecfdf5' : '#f1f5f9',
+                            color: inCartQty > 0 ? '#15803d' : '#0f172a',
+                            border: `1px solid ${inCartQty > 0 ? '#86efac' : '#cbd5e1'}`,
+                            borderRadius: '8px',
+                            padding: '10px 8px',
+                            fontSize: '12px',
+                            fontWeight: '700',
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            gap: '5px'
+                        }}
+                    >
+                        {inCartQty > 0 ? <Check size={14} /> : <ShoppingBag size={14} />}
+                        {inCartQty > 0 ? `Add +${moq}` : `Quick +${moq}`}
+                    </button>
+
+                    <Link
+                        to={`/products/${item.slug || item._id}`}
+                        onClick={() => window.scrollTo({ top: 0, left: 0, behavior: 'instant' })}
+                        style={{
+                            background: '#1e3a8a',
+                            color: '#ffffff',
+                            borderRadius: '8px',
+                            padding: '10px 8px',
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            gap: '5px',
+                            fontSize: '12px',
+                            fontWeight: '700',
+                            textDecoration: 'none'
+                        }}
+                    >
+                        Sizes & Order <ArrowRight size={13} />
+                    </Link>
+                </div>
+            </div>
+        </article>
+    );
+}

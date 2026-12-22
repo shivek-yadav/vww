@@ -84,7 +84,7 @@ export function Gallery() {
                                             flexDirection: 'column'
                                         }}
                                     >
-                                        <div style={{ height: 'clamp(240px, 24vw, 360px)', overflow: 'hidden', background: '#0f172a' }}>
+                                        <div style={{ aspectRatio: '4 / 3', width: '100%', overflow: 'hidden', background: '#0b1630' }}>
                                             <img 
                                                 src={imgSrc} 
                                                 alt={g.title} 
