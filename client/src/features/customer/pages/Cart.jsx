@@ -25,6 +25,8 @@ export function Cart() {
     const symbol = settings?.currencySymbol || '₹';
 
     const totalPieces = cart.reduce((acc, item) => acc + (Number(item.quantity) || 0), 0);
+    const gstEstimate = Math.round(cartTotal * 0.05);
+    const totalWithGst = cartTotal + gstEstimate;
 
     const handleApply = (e) => {
         e.preventDefault();
@@ -161,29 +163,71 @@ export function Cart() {
                                                 )}
 
                                                 {/* Lot Actions */}
-                                                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', borderTop: '1px solid #f8fafc', paddingTop: '8px' }}>
-                                                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                                                        <span style={{ fontSize: '12px', color: '#64748b' }}>Total Lot:</span>
-                                                        <strong style={{ fontSize: '14px', color: '#0f172a' }}>{item.quantity} Pieces</strong>
+                                                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '12px', borderTop: '1px solid #f1f5f9', paddingTop: '10px' }}>
+                                                    <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
+                                                        <span style={{ fontSize: '12px', color: '#64748b' }}>Lot Qty:</span>
+                                                        <div style={{ display: 'inline-flex', alignItems: 'center', border: '1px solid #cbd5e1', borderRadius: '6px', overflow: 'hidden', background: '#ffffff' }}>
+                                                            <button
+                                                                type="button"
+                                                                aria-label="Decrease lot by 5 pieces"
+                                                                onClick={() => changeQty(key, Math.max(1, Number(item.quantity) - 5))}
+                                                                style={{ border: 'none', background: '#f8fafc', padding: '5px 9px', cursor: 'pointer', color: '#334155', fontWeight: '700', fontSize: '12px' }}
+                                                            >
+                                                                -5
+                                                            </button>
+                                                            <input
+                                                                type="number"
+                                                                min="1"
+                                                                max="50000"
+                                                                aria-label={`Quantity for ${item.name}`}
+                                                                value={item.quantity}
+                                                                onChange={(e) => {
+                                                                    const val = parseInt(e.target.value, 10);
+                                                                    if (!Number.isNaN(val) && val >= 1) {
+                                                                        changeQty(key, Math.min(50000, val));
+                                                                    }
+                                                                }}
+                                                                style={{ width: '58px', textAlign: 'center', border: 'none', borderLeft: '1px solid #e2e8f0', borderRight: '1px solid #e2e8f0', fontSize: '13px', fontWeight: '800', color: '#0f172a', padding: '4px 2px' }}
+                                                            />
+                                                            <button
+                                                                type="button"
+                                                                aria-label="Increase lot by 5 pieces"
+                                                                onClick={() => changeQty(key, Math.min(50000, Number(item.quantity) + 5))}
+                                                                style={{ border: 'none', background: '#f8fafc', padding: '5px 9px', cursor: 'pointer', color: '#334155', fontWeight: '700', fontSize: '12px' }}
+                                                            >
+                                                                +5
+                                                            </button>
+                                                        </div>
+                                                        <span style={{ fontSize: '11px', fontWeight: '700', color: Number(item.quantity) >= (Number(item.moq) || 50) ? '#15803d' : '#b45309', background: Number(item.quantity) >= (Number(item.moq) || 50) ? '#f0fdf4' : '#fffbeb', border: `1px solid ${Number(item.quantity) >= (Number(item.moq) || 50) ? '#bbf7d0' : '#fde68a'}`, padding: '3px 8px', borderRadius: '6px' }}>
+                                                            {Number(item.quantity) >= (Number(item.moq) || 50) ? `✓ MOQ Met (${Number(item.moq) || 50}+ pcs)` : `⚠ Below MOQ (${Number(item.moq) || 50} pcs min)`}
+                                                        </span>
                                                     </div>
 
-                                                    <button
-                                                        type="button"
-                                                        onClick={() => changeQty(key, 0)}
-                                                        style={{
-                                                            background: 'none',
-                                                            border: 'none',
-                                                            color: '#ef4444',
-                                                            fontSize: '12px',
-                                                            fontWeight: '600',
-                                                            cursor: 'pointer',
-                                                            display: 'flex',
-                                                            alignItems: 'center',
-                                                            gap: '4px'
-                                                        }}
-                                                    >
-                                                        <Trash2 size={13} /> Remove Lot
-                                                    </button>
+                                                    <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
+                                                        <Link
+                                                            to={`/products/${item.slug || item.id}`}
+                                                            style={{ fontSize: '12px', fontWeight: '700', color: '#1e3a8a', textDecoration: 'underline' }}
+                                                        >
+                                                            Edit Sizes & Specs →
+                                                        </Link>
+                                                        <button
+                                                            type="button"
+                                                            onClick={() => changeQty(key, 0)}
+                                                            style={{
+                                                                background: 'none',
+                                                                border: 'none',
+                                                                color: '#ef4444',
+                                                                fontSize: '12px',
+                                                                fontWeight: '600',
+                                                                cursor: 'pointer',
+                                                                display: 'flex',
+                                                                alignItems: 'center',
+                                                                gap: '4px'
+                                                            }}
+                                                        >
+                                                            <Trash2 size={13} /> Remove Lot
+                                                        </button>
+                                                    </div>
                                                 </div>
                                             </div>
                                         );
@@ -259,14 +303,25 @@ export function Cart() {
                                     </div>
 
                                     <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '14px', color: '#475569' }}>
-                                        <span>GST (Apparel HSN 6103/6110):</span>
-                                        <small style={{ color: '#64748b' }}>As applicable on official tax invoice</small>
+                                        <span>Ex-Factory Net Total:</span>
+                                        <strong style={{ color: '#0f172a' }}>{money(cartTotal, symbol)}</strong>
+                                    </div>
+                                    <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '14px', color: '#475569' }}>
+                                        <span>Est. GST (5% HSN 6103/6110):</span>
+                                        <strong style={{ color: '#0f172a' }}>{money(gstEstimate, symbol)}</strong>
+                                    </div>
+                                    <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '13px', color: '#475569' }}>
+                                        <span>Est. Production & Dispatch:</span>
+                                        <span style={{ color: '#1e3a8a', fontWeight: '700' }}>7–14 Working Days</span>
                                     </div>
 
                                     <div style={{ borderTop: '2px solid #0f172a', paddingTop: '14px', marginTop: '6px', display: 'flex', justifyContent: 'space-between', alignItems: 'baseline' }}>
-                                        <span style={{ fontSize: '16px', fontWeight: '800', color: '#0f172a' }}>Estimated Factory Total:</span>
+                                        <div>
+                                            <span style={{ fontSize: '15px', fontWeight: '800', color: '#0f172a', display: 'block' }}>Est. Proforma Total:</span>
+                                            <small style={{ color: '#64748b', fontSize: '11px' }}>Incl. est. 5% GST • Freight extra on bilty</small>
+                                        </div>
                                         <strong style={{ fontSize: '24px', fontWeight: '900', color: '#1e3a8a' }}>
-                                            {money(cartTotal, symbol)}
+                                            {money(totalWithGst, symbol)}
                                         </strong>
                                     </div>
                                 </div>

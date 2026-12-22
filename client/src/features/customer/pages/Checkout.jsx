@@ -10,12 +10,16 @@ import toast from 'react-hot-toast';
 import { api, money } from '../../../api';
 import { useApp } from '../../../context/AppContext';
 import { PageHero, Empty } from '../../../components/UI';
+import { VerifyOtpCard } from '../../auth/components/VerifyOtpCard';
 
 const INDIAN_STATES = [
-    'Punjab', 'Delhi', 'Haryana', 'Uttar Pradesh', 'Bihar', 
-    'Rajasthan', 'Madhya Pradesh', 'Himachal Pradesh', 'Jammu & Kashmir', 
-    'Uttarakhand', 'Maharashtra', 'Gujarat', 'West Bengal', 'Jharkhand', 
-    'Odisha', 'Assam', 'Telangana', 'Karnataka', 'Tamil Nadu', 'Andhra Pradesh'
+    'Andaman & Nicobar Islands', 'Andhra Pradesh', 'Arunachal Pradesh', 'Assam',
+    'Bihar', 'Chandigarh', 'Chhattisgarh', 'Dadra & Nagar Haveli and Daman & Diu',
+    'Delhi', 'Goa', 'Gujarat', 'Haryana', 'Himachal Pradesh', 'Jammu & Kashmir',
+    'Jharkhand', 'Karnataka', 'Kerala', 'Ladakh', 'Lakshadweep', 'Madhya Pradesh',
+    'Maharashtra', 'Manipur', 'Meghalaya', 'Mizoram', 'Nagaland', 'Odisha',
+    'Puducherry', 'Punjab', 'Rajasthan', 'Sikkim', 'Tamil Nadu', 'Telangana',
+    'Tripura', 'Uttar Pradesh', 'Uttarakhand', 'West Bengal'
 ];
 
 export function Checkout() {
@@ -43,6 +47,7 @@ export function Checkout() {
     const [authOrg, setAuthOrg] = useState('');
     const [authPhone, setAuthPhone] = useState('');
     const [authBusy, setAuthBusy] = useState(false);
+    const [pendingOtp, setPendingOtp] = useState(null);
 
     // Institutional Order Request Details
     const [institutionName, setInstitutionName] = useState('');
@@ -68,6 +73,8 @@ export function Checkout() {
 
     const symbol = settings?.currencySymbol || '₹';
     const totalPieces = cart.reduce((acc, item) => acc + (Number(item.quantity) || 0), 0);
+    const gstEstimate = Math.round(cartTotal * 0.05);
+    const totalWithGst = cartTotal + gstEstimate;
 
     // Auto-populate form when user is authenticated
     useEffect(() => {
@@ -89,7 +96,12 @@ export function Checkout() {
         e.preventDefault();
         setAuthBusy(true);
         try {
-            await login({ email: authEmail, password: authPassword });
+            const res = await login({ email: authEmail, password: authPassword });
+            if (res?.requiresVerification) {
+                setPendingOtp({ email: res.email || authEmail, devOtp: res.devOtp });
+                toast('Please verify the OTP sent to your email to complete sign in.');
+                return;
+            }
             toast.success('Welcome back! Details loaded.');
         } catch (e) {
             toast.error(e.message || 'Invalid credentials');
@@ -103,13 +115,18 @@ export function Checkout() {
         e.preventDefault();
         setAuthBusy(true);
         try {
-            await register({
+            const res = await register({
                 name: authName,
                 email: authEmail,
                 password: authPassword,
                 phone: authPhone,
                 orgName: authOrg
             });
+            if (res?.requiresVerification) {
+                setPendingOtp({ email: res.email || authEmail, devOtp: res.devOtp });
+                toast.success('Verification OTP sent! Enter the code below to activate your account.');
+                return;
+            }
             toast.success('Wholesale account created successfully!');
         } catch (e) {
             toast.error(e.message || 'Registration failed');
@@ -126,14 +143,18 @@ export function Checkout() {
             return;
         }
 
-        if (!contactPerson.trim() || !phone.trim()) {
-            toast.error('Please enter contact person name and mobile number');
+        if (!institutionName.trim() || !contactPerson.trim() || !phone.trim() || !email.trim()) {
+            toast.error('Please enter institution name, contact person, WhatsApp mobile, and email address');
             return;
         }
 
         if (transportType !== 'factory_pickup') {
             if (!addressLine.trim() || !city.trim() || !pincode.trim()) {
                 toast.error('Please fill in complete destination address (Street, City, Pincode)');
+                return;
+            }
+            if (!/^\d{6}$/.test(pincode.trim())) {
+                toast.error('Please enter a valid 6-digit numeric PIN code');
                 return;
             }
         }
@@ -374,12 +395,45 @@ export function Checkout() {
                                 {/* AUTHENTICATION GATE (Shown if not logged in) */}
                                 {!user && !allowGuest && (
                                     <div style={{ background: '#ffffff', borderRadius: '16px', border: '2px solid #1e3a8a', padding: '24px', boxShadow: '0 4px 20px rgba(30,58,138,0.08)' }}>
-                                        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', color: '#1e3a8a', fontWeight: '800', fontSize: '18px', marginBottom: '6px' }}>
-                                            <LogIn size={20} /> Client Sign In / Register
+                                        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '10px', marginBottom: '6px' }}>
+                                            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', color: '#1e3a8a', fontWeight: '800', fontSize: '18px' }}>
+                                                <LogIn size={20} /> Client Sign In / Register
+                                            </div>
+                                            <button
+                                                type="button"
+                                                onClick={() => setAllowGuest(true)}
+                                                style={{
+                                                    background: '#eff6ff',
+                                                    border: '1px solid #bfdbfe',
+                                                    color: '#1e3a8a',
+                                                    padding: '8px 14px',
+                                                    borderRadius: '8px',
+                                                    fontSize: '12px',
+                                                    fontWeight: '700',
+                                                    cursor: 'pointer'
+                                                }}
+                                            >
+                                                Continue as Guest Buyer →
+                                            </button>
                                         </div>
                                         <p style={{ color: '#475569', fontSize: '13px', lineHeight: '1.5', margin: '0 0 18px' }}>
-                                            Sign in to save your institution credentials, pre-fill your delivery address, and track your wholesale orders in real-time.
+                                            Sign in to pre-fill your institution GST profile and track production, or click Guest Buyer above to place a quick RFQ without logging in.
                                         </p>
+
+                                        {pendingOtp ? (
+                                            <VerifyOtpCard
+                                                email={pendingOtp.email}
+                                                devOtp={pendingOtp.devOtp}
+                                                title="Verify Email to Load Wholesale Account"
+                                                subtitle="Enter the 6-digit OTP sent to your email so we can attach this order request to your verified account."
+                                                onSuccess={() => {
+                                                    setPendingOtp(null);
+                                                    toast.success('Email verified! Account details loaded.');
+                                                }}
+                                                onCancel={() => setPendingOtp(null)}
+                                            />
+                                        ) : (
+                                        <>
 
                                         {/* Auth Tabs */}
                                         <div style={{ display: 'flex', borderBottom: '1px solid #e2e8f0', marginBottom: '18px' }}>
@@ -519,8 +573,8 @@ export function Checkout() {
                                                     <input 
                                                         type="password" 
                                                         required 
-                                                        minLength="6"
-                                                        placeholder="Create a password"
+                                                        minLength="8"
+                                                        placeholder="Minimum 8 characters"
                                                         value={authPassword}
                                                         onChange={(e) => setAuthPassword(e.target.value)}
                                                         style={{ width: '100%', padding: '9px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '12px' }}
@@ -540,11 +594,28 @@ export function Checkout() {
                                             <button
                                                 type="button"
                                                 onClick={() => setAllowGuest(true)}
-                                                style={{ background: 'none', border: 'none', color: '#64748b', fontSize: '12px', fontWeight: '600', cursor: 'pointer', textDecoration: 'underline' }}
+                                                style={{ background: 'none', border: 'none', color: '#475569', fontSize: '12px', fontWeight: '700', cursor: 'pointer', textDecoration: 'underline' }}
                                             >
                                                 Or continue without account as Guest Buyer →
                                             </button>
                                         </div>
+                                        </>
+                                        )}
+                                    </div>
+                                )}
+
+                                {!user && allowGuest && (
+                                    <div style={{ background: '#eff6ff', border: '1px solid #bfdbfe', borderRadius: '12px', padding: '12px 16px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '8px' }}>
+                                        <span style={{ fontSize: '13px', color: '#1e3a8a', fontWeight: '600' }}>
+                                            Proceeding as <strong>Guest Wholesale Buyer</strong> (No login required)
+                                        </span>
+                                        <button
+                                            type="button"
+                                            onClick={() => setAllowGuest(false)}
+                                            style={{ background: 'none', border: 'none', color: '#1e3a8a', fontWeight: '700', fontSize: '12px', textDecoration: 'underline', cursor: 'pointer' }}
+                                        >
+                                            Sign In Instead
+                                        </button>
                                     </div>
                                 )}
 
@@ -580,7 +651,7 @@ export function Checkout() {
                                         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '16px' }}>
                                             <div>
                                                 <label style={{ display: 'block', fontSize: '12px', fontWeight: '700', color: '#334155', marginBottom: '6px' }}>
-                                                    Institution / School / Business Name:
+                                                    Institution / School / Business Name: *
                                                 </label>
                                                 <input 
                                                     type="text" 
@@ -622,10 +693,11 @@ export function Checkout() {
 
                                             <div>
                                                 <label style={{ display: 'block', fontSize: '12px', fontWeight: '700', color: '#334155', marginBottom: '6px' }}>
-                                                    Email Address (for Quotation / Tax Invoice):
+                                                    Email Address (for Quotation / GST Invoice): *
                                                 </label>
                                                 <input 
                                                     type="email" 
+                                                    required
                                                     placeholder="principal@school.edu.in / buyer@gmail.com"
                                                     value={email}
                                                     onChange={(e) => setEmail(e.target.value)}
@@ -670,7 +742,7 @@ export function Checkout() {
                                             >
                                                 <Truck size={20} color="#1e3a8a" style={{ marginBottom: '6px' }} />
                                                 <strong style={{ fontSize: '13px', color: '#0f172a', display: 'block' }}>Road Transport / Freight</strong>
-                                                <small style={{ color: '#64748b', fontSize: '11px' }}>V-Trans, TCI, Safechem, Bilty Dispatch</small>
+                                                <small style={{ color: '#64748b', fontSize: '11px' }}>V-Trans, TCI, Safexpress, Bilty Dispatch</small>
                                             </button>
 
                                             <button
@@ -767,11 +839,13 @@ export function Checkout() {
                                                     </label>
                                                     <input 
                                                         type="text" 
+                                                        inputMode="numeric"
+                                                        pattern="[0-9]{6}"
                                                         required
                                                         maxLength="6"
-                                                        placeholder="6-digit PIN"
+                                                        placeholder="6-digit numeric PIN"
                                                         value={pincode}
-                                                        onChange={(e) => setPincode(e.target.value)}
+                                                        onChange={(e) => setPincode(e.target.value.replace(/\D/g, '').slice(0, 6))}
                                                         style={{ width: '100%', padding: '10px 14px', borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '13px' }}
                                                     />
                                                 </div>
@@ -915,7 +989,13 @@ export function Checkout() {
                                                     </h5>
                                                     <small style={{ color: '#64748b', fontSize: '11px', display: 'block' }}>
                                                         {item.quantity} pcs @ ₹{item.price}/pc
+                                                        {item.customization?.color ? ` • ${item.customization.color}` : ''}
                                                     </small>
+                                                    {item.customization?.withEmbroidery && (
+                                                        <small style={{ color: '#15803d', fontSize: '10px', display: 'block', fontWeight: '700' }}>
+                                                            ✓ Embroidery ({item.customization.placement || 'Left Chest'})
+                                                        </small>
+                                                    )}
                                                     {item.sizeBreakdown && (
                                                         <small style={{ color: '#1e3a8a', fontSize: '10px', display: 'block', fontWeight: '600' }}>
                                                             {Object.entries(item.sizeBreakdown).map(([s, q]) => `${s}:${q}`).join(', ')}
@@ -947,14 +1027,29 @@ export function Checkout() {
                                         </div>
                                     )}
                                     <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '14px', color: '#475569' }}>
+                                        <span>Ex-Factory Net Total:</span>
+                                        <strong style={{ color: '#0f172a' }}>{money(cartTotal, symbol)}</strong>
+                                    </div>
+                                    <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '14px', color: '#475569' }}>
+                                        <span>Est. GST (5% HSN 6103/6110):</span>
+                                        <strong style={{ color: '#0f172a' }}>{money(gstEstimate, symbol)}</strong>
+                                    </div>
+                                    <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '14px', color: '#475569' }}>
                                         <span>Transport Bilty:</span>
                                         <span style={{ color: '#059669', fontWeight: '600', fontSize: '12px' }}>Paid on Bilty Delivery</span>
                                     </div>
+                                    <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '13px', color: '#475569' }}>
+                                        <span>Est. Dispatch Timeline:</span>
+                                        <strong style={{ color: '#1e3a8a', fontSize: '12px' }}>7–14 Working Days</strong>
+                                    </div>
 
                                     <div style={{ borderTop: '2px solid #0f172a', paddingTop: '12px', marginTop: '6px', display: 'flex', justifyContent: 'space-between', alignItems: 'baseline' }}>
-                                        <span style={{ fontSize: '15px', fontWeight: '800', color: '#0f172a' }}>Estimated Factory Total:</span>
+                                        <div>
+                                            <span style={{ fontSize: '15px', fontWeight: '800', color: '#0f172a', display: 'block' }}>Est. Proforma Total:</span>
+                                            <small style={{ color: '#64748b', fontSize: '10px' }}>Incl. est. 5% GST</small>
+                                        </div>
                                         <strong style={{ fontSize: '24px', fontWeight: '900', color: '#1e3a8a' }}>
-                                            {money(cartTotal, symbol)}
+                                            {money(totalWithGst, symbol)}
                                         </strong>
                                     </div>
                                 </div>

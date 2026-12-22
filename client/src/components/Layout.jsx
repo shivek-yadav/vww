@@ -46,7 +46,6 @@ export function Header() {
     const links = [
         { to: '/', label: 'Home' },
         { to: '/products', label: 'Product Catalog' },
-        { to: '/wholesale-quote', label: 'Bulk Quotation' },
         { to: '/about', label: 'About Factory' },
         { to: '/showcase', label: 'Showcase' },
         { to: '/contact', label: 'Contact & Orders' }

@@ -521,7 +521,7 @@ export function Home() {
                             </p>
                         </div>
                         <Link to="/products" style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', background: '#eff6ff', border: '1px solid #bfdbfe', color: '#1e3a8a', padding: '10px 16px', borderRadius: '8px', fontWeight: '700', fontSize: '13.5px', textDecoration: 'none' }}>
-                            View Full Catalog ({products.length} Products) <ArrowUpRight size={16} />
+                            View Full Catalog {products.length > 0 ? `(${products.length} Products)` : ''} <ArrowUpRight size={16} />
                         </Link>
                     </div>
 
@@ -531,7 +531,7 @@ export function Home() {
                             className={`vww-cat-pill ${selectedCategory === 'all' ? 'is-active' : ''}`}
                             onClick={() => setSelectedCategory('all')}
                         >
-                            All Categories ({products.length})
+                            All Categories {products.length > 0 ? `(${products.length})` : ''}
                         </button>
                         {categories.map(cat => (
                             <button
@@ -567,7 +567,7 @@ export function Home() {
                             className="vww-btn-primary"
                             style={{ padding: '13px 28px' }}
                         >
-                            Browse All {products.length} Products & Size Charts <ArrowRight size={17} />
+                            Browse All {products.length > 0 ? `${products.length} ` : ''}Products & Size Charts <ArrowRight size={17} />
                         </Link>
                     </div>
                 </div>

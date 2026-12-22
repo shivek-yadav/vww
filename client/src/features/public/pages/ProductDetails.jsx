@@ -11,21 +11,23 @@ import toast from 'react-hot-toast';
 import { api, money } from '../../../api';
 import { useApp } from '../../../context/AppContext';
 import { Loading } from '../../../components/UI';
+import { detectDefaultColor, getTechnicalSpecs } from '../../../utils/productSizing';
 
-// Size sets for institutional knitwear & apparel
+// Size sets for institutional knitwear & apparel (includes Chest & Length inches)
 const NUMERIC_SIZES = [
-    { label: 'Size 20', sub: 'Age 3-4 (Nursery)' },
-    { label: 'Size 22', sub: 'Age 5-6 (KG / Class 1)' },
-    { label: 'Size 24', sub: 'Age 7-8 (Class 2-3)' },
-    { label: 'Size 26', sub: 'Age 9-10 (Class 4-5)' },
-    { label: 'Size 28', sub: 'Age 11-12 (Class 6-7)' },
-    { label: 'Size 30', sub: 'Age 13-14 (Class 8-9)' },
-    { label: 'Size 32', sub: 'Age 15-16 (Class 10-11)' },
-    { label: 'Size 34', sub: 'Adult XS / Class 12' },
-    { label: 'Size 36', sub: 'Adult S (Chest 36")' },
-    { label: 'Size 38', sub: 'Adult M (Chest 38")' },
-    { label: 'Size 40', sub: 'Adult L (Chest 40")' },
-    { label: 'Size 42', sub: 'Adult XL (Chest 42")' }
+    { label: 'Size 20', sub: 'Chest 24" · Age 3–4' },
+    { label: 'Size 22', sub: 'Chest 26" · Age 5–6' },
+    { label: 'Size 24', sub: 'Chest 28" · Age 7–8' },
+    { label: 'Size 26', sub: 'Chest 30" · Age 9–10' },
+    { label: 'Size 28', sub: 'Chest 32" · Age 11–12' },
+    { label: 'Size 30', sub: 'Chest 34" · Age 13–14' },
+    { label: 'Size 32', sub: 'Chest 35" · Age 15–16' },
+    { label: 'Size 34', sub: 'Chest 36" · Adult XS' },
+    { label: 'Size 36', sub: 'Chest 38" · Adult S' },
+    { label: 'Size 38', sub: 'Chest 40" · Adult M' },
+    { label: 'Size 40', sub: 'Chest 42" · Adult L' },
+    { label: 'Size 42', sub: 'Chest 44" · Adult XL' },
+    { label: 'Size 44', sub: 'Chest 46" · Adult 2XL' }
 ];
 
 const ALPHA_SIZES = [
@@ -72,7 +74,10 @@ export function ProductDetails() {
     const [sizeQuantities, setSizeQuantities] = useState({});
     const [selectedColor, setSelectedColor] = useState('Navy Blue');
     const [withEmbroidery, setWithEmbroidery] = useState(false);
+    const [embroideryPlacement, setEmbroideryPlacement] = useState('Left Chest Crest');
+    const [embroideryText, setEmbroideryText] = useState('');
     const [customNotes, setCustomNotes] = useState('');
+    const [allowGuestSample, setAllowGuestSample] = useState(false);
 
     // Sample Request Modal State
     const [showSampleModal, setShowSampleModal] = useState(false);
@@ -165,6 +170,7 @@ export function ProductDetails() {
                 if (!active) return;
                 const p = res.data.data;
                 setProduct(p);
+                setSelectedColor(detectDefaultColor(p));
                 window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
                 if (p?.name) {
                     const seoTitle = `${p.name} (Wholesale ₹${p.price}) | Vijay Woollen Work`;
@@ -317,6 +323,10 @@ export function ProductDetails() {
             toast.error('Please enter the number of pieces for at least one size.');
             return;
         }
+        if (!meetsMoq) {
+            toast.error(`Minimum Order Quantity is ${moq} pcs. Add ${moq - totalPieces} more pieces or request a Sample Piece.`);
+            return;
+        }
 
         const breakdown = {};
         Object.entries(sizeQuantities).forEach(([k, v]) => {
@@ -326,7 +336,11 @@ export function ProductDetails() {
         const customization = {
             color: selectedColor,
             withEmbroidery,
-            notes: customNotes
+            ...(withEmbroidery ? { placement: embroideryPlacement, monogram: embroideryText.trim() } : {}),
+            notes: [
+                customNotes.trim(),
+                withEmbroidery && embroideryText.trim() ? `Embroidery (${embroideryPlacement}): ${embroideryText.trim()}` : ''
+            ].filter(Boolean).join(' · ')
         };
 
         addCart(
@@ -341,6 +355,17 @@ export function ProductDetails() {
         if (redirectAfter) {
             navigate('/checkout');
         }
+    };
+
+    const handleTopUpMoq = () => {
+        const deficit = moq - totalPieces;
+        if (deficit <= 0) return;
+        const targetLabel = availableSizes[Math.min(3, availableSizes.length - 1)]?.label || availableSizes[0].label;
+        setSizeQuantities(prev => ({
+            ...prev,
+            [targetLabel]: (prev[targetLabel] || 0) + deficit
+        }));
+        toast.success(`Added ${deficit} pcs to ${targetLabel} to meet MOQ (${moq} pcs)`);
     };
 
     // Submit Sample Request
@@ -532,30 +557,29 @@ export function ProductDetails() {
                             </div>
                         </div>
 
-                        {/* Technical Manufacturing Specifications */}
-                        <div style={{ background: '#ffffff', borderRadius: '16px', border: '1px solid #e2e8f0', padding: '22px', marginTop: '20px', boxShadow: '0 2px 8px rgba(0,0,0,0.03)' }}>
-                            <h3 style={{ fontSize: '15px', fontWeight: '800', color: '#0f172a', marginBottom: '14px', display: 'flex', alignItems: 'center', gap: '8px' }}>
-                                <Layers size={18} color="#1e3a8a" /> Technical Knitwear Specifications
-                            </h3>
-                            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px', fontSize: '12px' }}>
-                                <div style={{ background: '#f8fafc', padding: '10px 12px', borderRadius: '8px' }}>
-                                    <span style={{ color: '#64748b', display: 'block', fontSize: '10px' }}>Yarn Blend</span>
-                                    <strong style={{ color: '#0f172a' }}>100% Cashmilon / Woollen Blend</strong>
+                        {/* Technical Manufacturing Specifications (Category-Aware) */}
+                        {(() => {
+                            const tech = getTechnicalSpecs(product);
+                            return (
+                                <div style={{ background: '#ffffff', borderRadius: '16px', border: '1px solid #e2e8f0', padding: '22px', marginTop: '20px', boxShadow: '0 2px 8px rgba(0,0,0,0.03)' }}>
+                                    <h3 style={{ fontSize: '15px', fontWeight: '800', color: '#0f172a', marginBottom: '14px', display: 'flex', alignItems: 'center', gap: '8px' }}>
+                                        <Layers size={18} color="#1e3a8a" /> {tech.heading}
+                                    </h3>
+                                    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px', fontSize: '12px' }}>
+                                        {tech.specs.map((spec) => (
+                                            <div key={spec.label} style={{ background: '#f8fafc', padding: '10px 12px', borderRadius: '8px' }}>
+                                                <span style={{ color: '#64748b', display: 'block', fontSize: '10px' }}>{spec.label}</span>
+                                                <strong style={{ color: '#0f172a' }}>{spec.value}</strong>
+                                            </div>
+                                        ))}
+                                    </div>
+                                    <div style={{ marginTop: '12px', paddingTop: '10px', borderTop: '1px solid #f1f5f9', fontSize: '11.5px', color: '#475569', display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: '8px' }}>
+                                        <span>⏱ Dispatch Timeline: <strong>~7–14 Working Days</strong></span>
+                                        <span>🧾 Billing: <strong>+5% GST Invoice (HSN 6103/6110)</strong></span>
+                                    </div>
                                 </div>
-                                <div style={{ background: '#f8fafc', padding: '10px 12px', borderRadius: '8px' }}>
-                                    <span style={{ color: '#64748b', display: 'block', fontSize: '10px' }}>Knitting Gauge</span>
-                                    <strong style={{ color: '#0f172a' }}>10GG / 12GG Computerized Flat</strong>
-                                </div>
-                                <div style={{ background: '#f8fafc', padding: '10px 12px', borderRadius: '8px' }}>
-                                    <span style={{ color: '#64748b', display: 'block', fontSize: '10px' }}>Anti-Pilling Grade</span>
-                                    <strong style={{ color: '#0f172a' }}>Grade 4+ Tested (Lint Resistant)</strong>
-                                </div>
-                                <div style={{ background: '#f8fafc', padding: '10px 12px', borderRadius: '8px' }}>
-                                    <span style={{ color: '#64748b', display: 'block', fontSize: '10px' }}>Dyeing Fastness</span>
-                                    <strong style={{ color: '#0f172a' }}>Reactive Fast Colors (No Bleed)</strong>
-                                </div>
-                            </div>
-                        </div>
+                            );
+                        })()}
                     </div>
 
                     {/* RIGHT COLUMN: Wholesale Ordering, Size Matrix & Sample Request */}
@@ -592,8 +616,13 @@ export function ProductDetails() {
                                     <span style={{ color: '#475569', fontSize: '13px', fontWeight: '600' }}>/ piece (ex-factory)</span>
                                 </div>
                                 {withEmbroidery && (
-                                    <small style={{ color: '#2563eb', fontWeight: '700', fontSize: '11px' }}>
+                                    <small style={{ color: '#2563eb', fontWeight: '700', fontSize: '11px', display: 'block' }}>
                                         Includes ₹15/pc Computerized Logo Embroidery
+                                    </small>
+                                )}
+                                {/size\s*\d+\s*:\s*₹/i.test(product.description || '') && (
+                                    <small style={{ color: '#475569', fontSize: '10.5px', display: 'block', marginTop: '3px' }}>
+                                        Starting base rate shown; size-wise adult tier rates (34–44) confirmed on formal GST proforma invoice.
                                     </small>
                                 )}
                             </div>
@@ -662,6 +691,37 @@ export function ProductDetails() {
                                     style={{ width: '18px', height: '18px', cursor: 'pointer', accentColor: '#1e3a8a' }}
                                 />
                             </div>
+                            {withEmbroidery && (
+                                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px', marginTop: '12px', paddingTop: '12px', borderTop: '1px solid #e2e8f0' }}>
+                                    <div>
+                                        <label style={{ display: 'block', fontSize: '11px', fontWeight: '700', color: '#334155', marginBottom: '4px' }}>
+                                            Logo Placement
+                                        </label>
+                                        <select
+                                            value={embroideryPlacement}
+                                            onChange={(e) => setEmbroideryPlacement(e.target.value)}
+                                            style={{ width: '100%', padding: '7px 8px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '12px', background: '#ffffff' }}
+                                        >
+                                            <option>Left Chest Crest</option>
+                                            <option>Pocket Badge</option>
+                                            <option>Back Center</option>
+                                            <option>Sleeve Monogram</option>
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label style={{ display: 'block', fontSize: '11px', fontWeight: '700', color: '#334155', marginBottom: '4px' }}>
+                                            School / Monogram Text
+                                        </label>
+                                        <input
+                                            type="text"
+                                            placeholder="e.g. DPS Crest / Org Name"
+                                            value={embroideryText}
+                                            onChange={(e) => setEmbroideryText(e.target.value)}
+                                            style={{ width: '100%', padding: '7px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '12px' }}
+                                        />
+                                    </div>
+                                </div>
+                            )}
                         </div>
 
                         {/* INTERACTIVE SIZE & QUANTITY MATRIX */}
@@ -692,7 +752,7 @@ export function ProductDetails() {
                                             cursor: 'pointer'
                                         }}
                                     >
-                                        Uniform (20-42)
+                                        Uniform (20-44)
                                     </button>
                                     <button
                                         type="button"
@@ -805,9 +865,18 @@ export function ProductDetails() {
                                     Meets MOQ Requirement ({totalPieces} / {moq} pcs qualified for factory wholesale rate)
                                 </div>
                             ) : (
-                                <div style={{ background: 'rgba(245, 158, 11, 0.2)', border: '1px solid #f59e0b', color: '#fde68a', padding: '6px 10px', borderRadius: '6px', fontSize: '11px', display: 'flex', alignItems: 'center', gap: '6px', fontWeight: '600' }}>
-                                    <AlertTriangle size={14} color="#fbbf24" />
-                                    Minimum Order Quantity is {moq} pcs. Add {moq - totalPieces} more pieces to qualify.
+                                <div style={{ background: 'rgba(245, 158, 11, 0.2)', border: '1px solid #f59e0b', color: '#fde68a', padding: '8px 10px', borderRadius: '6px', fontSize: '11px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '8px', fontWeight: '600' }}>
+                                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
+                                        <AlertTriangle size={14} color="#fbbf24" />
+                                        Minimum Order Quantity is {moq} pcs. Add {moq - totalPieces} more pieces to order.
+                                    </span>
+                                    <button
+                                        type="button"
+                                        onClick={handleTopUpMoq}
+                                        style={{ background: '#fbbf24', color: '#0f172a', border: 'none', borderRadius: '5px', padding: '4px 9px', fontSize: '11px', fontWeight: '800', cursor: 'pointer' }}
+                                    >
+                                        Fill +{moq - totalPieces} pcs
+                                    </button>
                                 </div>
                             )}
                         </div>
@@ -817,43 +886,45 @@ export function ProductDetails() {
                             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: '10px' }}>
                                 <button
                                     type="button"
+                                    disabled={!meetsMoq}
                                     onClick={() => handleAddToCart(false)}
                                     style={{
-                                        background: '#1e3a8a',
+                                        background: meetsMoq ? '#1e3a8a' : '#94a3b8',
                                         color: '#ffffff',
                                         border: 'none',
                                         borderRadius: '8px',
                                         padding: '13px 18px',
                                         fontSize: '13px',
                                         fontWeight: '800',
-                                        cursor: 'pointer',
+                                        cursor: meetsMoq ? 'pointer' : 'not-allowed',
                                         display: 'flex',
                                         alignItems: 'center',
                                         justifyContent: 'center',
                                         gap: '6px',
-                                        boxShadow: '0 4px 12px rgba(30, 58, 138, 0.25)'
+                                        boxShadow: meetsMoq ? '0 4px 12px rgba(30, 58, 138, 0.25)' : 'none'
                                     }}
                                 >
-                                    <ShoppingBag size={17} /> Add to Order Request
+                                    <ShoppingBag size={17} /> {meetsMoq ? 'Add to Order Request' : `Min ${moq} pcs Required`}
                                 </button>
 
                                 <button
                                     type="button"
+                                    disabled={!meetsMoq}
                                     onClick={() => handleAddToCart(true)}
                                     style={{
-                                        background: '#059669',
+                                        background: meetsMoq ? '#059669' : '#94a3b8',
                                         color: '#ffffff',
                                         border: 'none',
                                         borderRadius: '8px',
                                         padding: '13px 18px',
                                         fontSize: '13px',
                                         fontWeight: '800',
-                                        cursor: 'pointer',
+                                        cursor: meetsMoq ? 'pointer' : 'not-allowed',
                                         display: 'flex',
                                         alignItems: 'center',
                                         justifyContent: 'center',
                                         gap: '6px',
-                                        boxShadow: '0 4px 12px rgba(5, 150, 105, 0.25)'
+                                        boxShadow: meetsMoq ? '0 4px 12px rgba(5, 150, 105, 0.25)' : 'none'
                                     }}
                                 >
                                     Proceed to Checkout →
@@ -1045,16 +1116,25 @@ export function ProductDetails() {
                                     </button>
                                 </div>
                             </div>
-                        ) : !user ? (
+                        ) : !user && !allowGuestSample ? (
                             <div>
-                                <div style={{ display: 'flex', alignItems: 'center', gap: '8px', color: '#1e3a8a', marginBottom: '6px' }}>
-                                    <ShieldCheck size={22} color="#1e3a8a" />
-                                    <h3 style={{ fontSize: '18px', fontWeight: '800', color: '#0f172a', margin: 0 }}>
-                                        Client Sign In Required
-                                    </h3>
+                                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px', flexWrap: 'wrap', marginBottom: '8px' }}>
+                                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px', color: '#1e3a8a' }}>
+                                        <ShieldCheck size={22} color="#1e3a8a" />
+                                        <h3 style={{ fontSize: '18px', fontWeight: '800', color: '#0f172a', margin: 0 }}>
+                                            Request Sample Swatch
+                                        </h3>
+                                    </div>
+                                    <button
+                                        type="button"
+                                        onClick={() => setAllowGuestSample(true)}
+                                        style={{ background: '#ecfdf5', border: '1px solid #86efac', color: '#15803d', borderRadius: '6px', padding: '6px 12px', fontSize: '12px', fontWeight: '700', cursor: 'pointer' }}
+                                    >
+                                        Request as Guest →
+                                    </button>
                                 </div>
                                 <p style={{ color: '#64748b', fontSize: '12px', margin: '0 0 16px', lineHeight: '1.5' }}>
-                                    Please sign in or register your school / institution before requesting a sample piece of <strong>{product.name}</strong>. This allows you to track courier dispatches, get factory updates, and manage bulk quotes in your client portal.
+                                    Sign in to track sample courier status in your portal, or click <strong>Request as Guest</strong> above to submit directly without an account.
                                 </p>
 
                                 {/* Tab switcher: Sign In vs Register */}
@@ -1253,20 +1333,27 @@ export function ProductDetails() {
                                     Order a fabric sample piece of <strong>{product.name}</strong> to inspect yarn gauge, weight, and stitch quality before bulk order.
                                 </p>
 
-                                {/* Verified Client Banner */}
-                                <div style={{ background: '#f0fdf4', border: '1px solid #bbf7d0', padding: '8px 12px', borderRadius: '8px', marginBottom: '14px', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                                        <div style={{ width: '24px', height: '24px', borderRadius: '50%', background: '#16a34a', color: '#ffffff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '11px', fontWeight: '800' }}>
-                                            {user.name ? user.name.trim().charAt(0).toUpperCase() : 'U'}
+                                {/* Client Banner */}
+                                {user ? (
+                                    <div style={{ background: '#f0fdf4', border: '1px solid #bbf7d0', padding: '8px 12px', borderRadius: '8px', marginBottom: '14px', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                                        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                                            <div style={{ width: '24px', height: '24px', borderRadius: '50%', background: '#16a34a', color: '#ffffff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '11px', fontWeight: '800' }}>
+                                                {user.name ? user.name.trim().charAt(0).toUpperCase() : 'U'}
+                                            </div>
+                                            <div style={{ fontSize: '12px', color: '#166534' }}>
+                                                Client: <strong>{user.name}</strong> {user.orgName ? `(${user.orgName})` : ''}
+                                            </div>
                                         </div>
-                                        <div style={{ fontSize: '12px', color: '#166534' }}>
-                                            Client: <strong>{user.name}</strong> {user.orgName ? `(${user.orgName})` : ''}
-                                        </div>
+                                        <span style={{ fontSize: '10px', background: '#dcfce7', color: '#15803d', fontWeight: '800', padding: '2px 6px', borderRadius: '4px' }}>
+                                            Verified
+                                        </span>
                                     </div>
-                                    <span style={{ fontSize: '10px', background: '#dcfce7', color: '#15803d', fontWeight: '800', padding: '2px 6px', borderRadius: '4px' }}>
-                                        Verified
-                                    </span>
-                                </div>
+                                ) : (
+                                    <div style={{ background: '#eff6ff', border: '1px solid #bfdbfe', padding: '8px 12px', borderRadius: '8px', marginBottom: '14px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', fontSize: '12px', color: '#1e3a8a' }}>
+                                        <span>Submitting as <strong>Guest Institutional Buyer</strong></span>
+                                        <button type="button" onClick={() => setAllowGuestSample(false)} style={{ background: 'none', border: 'none', color: '#1e3a8a', fontWeight: '700', textDecoration: 'underline', fontSize: '11px' }}>Sign In Instead</button>
+                                    </div>
+                                )}
 
                                 {/* Automatically Selected Product & Color Card (No redundant dropdowns) */}
                                 <div style={{ 
@@ -1494,23 +1581,24 @@ export function ProductDetails() {
                         </button>
                         <button
                             type="button"
+                            disabled={!meetsMoq}
                             onClick={() => handleAddToCart(true)}
                             style={{
-                                background: '#1e3a8a',
+                                background: meetsMoq ? '#1e3a8a' : '#94a3b8',
                                 color: '#ffffff',
                                 border: 'none',
                                 padding: '8px 16px',
                                 borderRadius: '6px',
                                 fontSize: '12px',
                                 fontWeight: '700',
-                                cursor: 'pointer',
+                                cursor: meetsMoq ? 'pointer' : 'not-allowed',
                                 display: 'flex',
                                 alignItems: 'center',
                                 gap: '4px',
                                 whiteSpace: 'nowrap'
                             }}
                         >
-                            <ShoppingBag size={14} /> Order
+                            <ShoppingBag size={14} /> {meetsMoq ? 'Order' : `Min ${moq}`}
                         </button>
                     </div>
                 </div>

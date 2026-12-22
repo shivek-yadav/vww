@@ -13,7 +13,12 @@ export function MenuPage() {
     const [search, setSearch] = useState('');
     const [sortBy, setSortBy] = useState('featured');
     const [viewMode, setViewMode] = useState('grouped'); // 'grouped' | 'grid'
+    const [visibleCount, setVisibleCount] = useState(48);
     const [activeModalImage, setActiveModalImage] = useState(null);
+
+    useEffect(() => {
+        setVisibleCount(48);
+    }, [category, search, sortBy, viewMode]);
 
     useEffect(() => {
         const qCat = searchParams.get('category');
@@ -74,7 +79,7 @@ export function MenuPage() {
                     <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: '16px', marginBottom: '24px' }}>
                         <div>
                             <h2 style={{ fontSize: '28px', fontWeight: '800', color: '#0f172a', margin: 0 }}>
-                                Browse Catalog ({filtered.length} {filtered.length === 1 ? 'Item' : 'Items'})
+                                {loading ? 'Browse Catalog' : `Browse Catalog (${filtered.length} ${filtered.length === 1 ? 'Item' : 'Items'})`}
                             </h2>
                             <small style={{ color: '#64748b', fontSize: '13.5px', display: 'block', marginTop: '4px' }}>
                                 Direct Ludhiana mill rates · GST: 03AWNPV3468J1ZX · Minimum Order Quantities (MOQ) apply
@@ -123,34 +128,37 @@ export function MenuPage() {
 
                             {/* View Mode, Sort + Clear */}
                             <div style={{ display: 'flex', gap: '10px', alignItems: 'center', flexWrap: 'wrap' }}>
-                                {category === 'all' && !search.trim() && sortBy === 'featured' && (
-                                    <div style={{ display: 'inline-flex', background: '#f1f5f9', padding: '3px', borderRadius: '8px', border: '1px solid #e2e8f0' }}>
-                                        <button
-                                            type="button"
-                                            onClick={() => setViewMode('grouped')}
-                                            style={{
-                                                display: 'inline-flex', alignItems: 'center', gap: '5px', padding: '6px 11px', borderRadius: '6px', border: 'none', fontSize: '12px', fontWeight: '700',
-                                                background: viewMode === 'grouped' ? '#ffffff' : 'transparent',
-                                                color: viewMode === 'grouped' ? '#1e3a8a' : '#64748b',
-                                                boxShadow: viewMode === 'grouped' ? '0 1px 3px rgba(0,0,0,0.08)' : 'none'
-                                            }}
-                                        >
-                                            <Layers size={13} /> Organized
-                                        </button>
-                                        <button
-                                            type="button"
-                                            onClick={() => setViewMode('grid')}
-                                            style={{
-                                                display: 'inline-flex', alignItems: 'center', gap: '5px', padding: '6px 11px', borderRadius: '6px', border: 'none', fontSize: '12px', fontWeight: '700',
-                                                background: viewMode === 'grid' ? '#ffffff' : 'transparent',
-                                                color: viewMode === 'grid' ? '#1e3a8a' : '#64748b',
-                                                boxShadow: viewMode === 'grid' ? '0 1px 3px rgba(0,0,0,0.08)' : 'none'
-                                            }}
-                                        >
-                                            <LayoutGrid size={13} /> All Grid
-                                        </button>
-                                    </div>
-                                )}
+                                <div style={{ display: 'inline-flex', background: '#f1f5f9', padding: '3px', borderRadius: '8px', border: '1px solid #e2e8f0' }}>
+                                    <button
+                                        type="button"
+                                        onClick={() => {
+                                            setViewMode('grouped');
+                                            setCategory('all');
+                                            setSearch('');
+                                            setSortBy('featured');
+                                        }}
+                                        style={{
+                                            display: 'inline-flex', alignItems: 'center', gap: '5px', padding: '6px 11px', borderRadius: '6px', border: 'none', fontSize: '12px', fontWeight: '700', cursor: 'pointer',
+                                            background: showGrouped ? '#ffffff' : 'transparent',
+                                            color: showGrouped ? '#1e3a8a' : '#64748b',
+                                            boxShadow: showGrouped ? '0 1px 3px rgba(0,0,0,0.08)' : 'none'
+                                        }}
+                                    >
+                                        <Layers size={13} /> Organized
+                                    </button>
+                                    <button
+                                        type="button"
+                                        onClick={() => setViewMode('grid')}
+                                        style={{
+                                            display: 'inline-flex', alignItems: 'center', gap: '5px', padding: '6px 11px', borderRadius: '6px', border: 'none', fontSize: '12px', fontWeight: '700', cursor: 'pointer',
+                                            background: !showGrouped ? '#ffffff' : 'transparent',
+                                            color: !showGrouped ? '#1e3a8a' : '#64748b',
+                                            boxShadow: !showGrouped ? '0 1px 3px rgba(0,0,0,0.08)' : 'none'
+                                        }}
+                                    >
+                                        <LayoutGrid size={13} /> All Grid
+                                    </button>
+                                </div>
 
                                 <label style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', fontSize: '13px', fontWeight: '600', color: '#475569' }}>
                                     Sort by:
@@ -183,7 +191,7 @@ export function MenuPage() {
                                 className={`vww-cat-pill ${category === 'all' ? 'is-active' : ''}`}
                                 onClick={() => setCategory('all')}
                             >
-                                All Products ({items.length})
+                                All Products ({loading ? '...' : items.length})
                             </button>
                             {categories.map(c => {
                                 const isActive = category === c._id || category === c.slug;
@@ -251,11 +259,40 @@ export function MenuPage() {
                             ))}
                         </div>
                     ) : (
-                        <div className="vww-product-grid">
-                            {filtered.map(item => (
-                                <ProductCard key={item._id} item={item} onZoom={setActiveModalImage} />
-                            ))}
-                        </div>
+                        <>
+                            <div className="vww-product-grid">
+                                {filtered.slice(0, visibleCount).map(item => (
+                                    <ProductCard key={item._id} item={item} onZoom={setActiveModalImage} />
+                                ))}
+                            </div>
+                            {filtered.length > visibleCount && (
+                                <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '10px', marginTop: '36px' }}>
+                                    <small style={{ color: '#64748b', fontSize: '13px', fontWeight: '600' }}>
+                                        Showing {Math.min(visibleCount, filtered.length)} of {filtered.length} wholesale styles
+                                    </small>
+                                    <button
+                                        type="button"
+                                        onClick={() => setVisibleCount(v => v + 48)}
+                                        style={{
+                                            background: '#1e3a8a',
+                                            color: '#ffffff',
+                                            border: 'none',
+                                            borderRadius: '10px',
+                                            padding: '12px 26px',
+                                            fontSize: '14px',
+                                            fontWeight: '700',
+                                            cursor: 'pointer',
+                                            display: 'inline-flex',
+                                            alignItems: 'center',
+                                            gap: '8px',
+                                            boxShadow: '0 4px 12px rgba(30,58,138,0.2)'
+                                        }}
+                                    >
+                                        Load More Styles ({filtered.length - visibleCount} remaining) <ArrowRight size={15} />
+                                    </button>
+                                </div>
+                            )}
+                        </>
                     )}
                 </div>
             </section>

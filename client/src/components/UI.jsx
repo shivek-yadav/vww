@@ -31,7 +31,26 @@ export function useFetch(url, initial = []) {
     return { data, loading, error, reload: () => setRefresh(n => n + 1), setData };
 }
 export function SectionTitle({ eyebrow, title, description, center = false }) { return <div className={`section-heading ${center ? 'center' : ''}`}><div className="eyebrow"><span className="eyebrow-rule"/>{eyebrow}</div><h2>{title}</h2>{description && <p>{description}</p>}</div>; }
-export function PageHero({ eyebrow, title, description, image }) { return <section className="page-hero" style={{ backgroundImage: `linear-gradient(90deg, rgba(15, 23, 42, 0.92), rgba(30, 58, 138, 0.78)), url("${image || '/vww/branding/Vijay Woollen Works Apparel Solutions.png'}")`, backgroundSize: 'cover', backgroundPosition: 'center' }}><div className="container"><div className="eyebrow light"><span className="eyebrow-rule"/>{eyebrow}</div><h1>{title}</h1>{description && <p>{description}</p>}<div className="hero-breadcrumb"><Link to="/">Home</Link><span>/</span><span>{title}</span></div></div></section>; }
+export function PageHero({ eyebrow, title, description, image }) {
+    return (
+        <section
+            className="page-hero"
+            style={{
+                backgroundImage: `linear-gradient(110deg, rgba(7, 16, 36, 0.95) 0%, rgba(15, 31, 68, 0.9) 55%, rgba(15, 23, 42, 0.88) 100%), url("${image || '/vww/branding/Vijay Woollen Works Apparel Solutions.png'}")`,
+                backgroundSize: 'cover',
+                backgroundPosition: 'center',
+                borderBottom: '1px solid rgba(148, 163, 184, 0.2)'
+            }}
+        >
+            <div className="container">
+                <div className="eyebrow light"><span className="eyebrow-rule" />{eyebrow}</div>
+                <h1 style={{ color: '#ffffff', textShadow: '0 2px 14px rgba(0,0,0,0.45)' }}>{title}</h1>
+                {description && <p style={{ color: '#e2e8f0', textShadow: '0 1px 8px rgba(0,0,0,0.35)' }}>{description}</p>}
+                <div className="hero-breadcrumb"><Link to="/">Home</Link><span>/</span><span>{title}</span></div>
+            </div>
+        </section>
+    );
+}
 export function Loading({ label = 'Loading Vijay Woollen Work catalog...' }) { return <div className="loading-state"><span className="spinner"/>{label}</div>; }
 export function ErrorState({ message }) { return <div className="empty-state"><h3>We couldn't load this just yet.</h3><p>{message || 'Please make sure the API and database are running, then refresh.'}</p></div>; }
 export function Empty({ title = 'Nothing here yet', text = 'Come back soon for updated knitwear & uniform lines.' }) { return <div className="empty-state"><h3>{title}</h3><p>{text}</p></div>; }

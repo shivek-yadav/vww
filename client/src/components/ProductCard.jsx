@@ -2,7 +2,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { ArrowRight, MessageCircle, Maximize2, ShoppingBag, Check } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { useApp } from '../context/AppContext';
-import { getProductSizeProfile } from '../utils/productSizing';
+import { getProductSizeProfile, detectDefaultColor } from '../utils/productSizing';
 
 export function ProductCard({ item, onZoom }) {
     const navigate = useNavigate();
@@ -20,12 +20,13 @@ export function ProductCard({ item, onZoom }) {
 
     const handleQuickAdd = (e) => {
         e.stopPropagation();
+        const color = detectDefaultColor(item);
         addCart(item, defaultBreakdown, moq, {
-            color: 'Navy Blue (Std)',
+            color,
             withEmbroidery: false,
             notes: 'Quick MOQ Assortment'
         });
-        toast.success(`Added ${moq} pcs of ${item.name} to Quote Cart`);
+        toast.success(`Added ${moq} pcs (${color}) to Quote Cart`);
     };
 
     return (

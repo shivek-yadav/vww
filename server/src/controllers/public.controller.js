@@ -57,7 +57,15 @@ export const get_menu_slug = wrap(async (req, res) => {
 });
 export const get_gallery = wrap(async (req, res) => res.json({ data: await GalleryImage.find({ published: true }).sort({ sortOrder: 1, createdAt: -1 }).lean() }));
 export const get_faqs = wrap(async (req, res) => res.json({ data: await FAQ.find({ published: true }).sort({ sortOrder: 1 }).lean() }));
-export const get_testimonials = wrap(async (req, res) => res.json({ data: await Testimonial.find({ published: true }).sort({ createdAt: -1 }).limit(12).lean() }));
+export const get_testimonials = wrap(async (req, res) => {
+    const rows = await Testimonial.find({ published: true }).sort({ createdAt: -1 }).limit(24).lean();
+    const clean = rows.filter(r => {
+        const text = String(r.quote || r.comment || '').trim();
+        const name = String(r.name || '').trim();
+        return text.length >= 6 && !/test\s*mode/i.test(name);
+    }).slice(0, 12);
+    res.json({ data: clean });
+});
 export const get_pages_slug = wrap(async (req, res) => {
     const data = await PageContent.findOne({ slug: req.params.slug, published: true }).lean();
     if (!data)

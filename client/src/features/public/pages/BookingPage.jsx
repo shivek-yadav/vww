@@ -16,7 +16,7 @@ export function BookingPage() {
         cityState: '',
         category: 'School Uniform Sweaters',
         quantity: '100 pcs',
-        sizes: '24, 26, 28',
+        sizes: '',
         notes: ''
     });
     const [busy, setBusy] = useState(false);
@@ -247,7 +247,7 @@ export function BookingPage() {
                                         <input 
                                             value={form.sizes} 
                                             onChange={e => setForm({ ...form, sizes: e.target.value })} 
-                                            placeholder="e.g. 24 (30 pcs), 26 (70 pcs), 28 (40 pcs)"
+                                            placeholder="e.g. 24 (30 pcs), 26 (70 pcs), 28 (40 pcs) or M, L, XL"
                                             style={{ width: '100%', padding: '9px 12px', border: '1px solid #cbd5e1', borderRadius: '6px', fontSize: '14px' }}
                                         />
                                     </div>
