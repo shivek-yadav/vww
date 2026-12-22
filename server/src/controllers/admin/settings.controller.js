@@ -1,8 +1,12 @@
 /** Admin settings controllers. */
 import { z } from 'zod';
 import { SiteSettings } from '../../models/index.js';
-import { wrap, parse } from '../../lib/utils.js';
+import { wrap, parse, isSafeUrl } from '../../lib/utils.js';
 import { log } from '../../services/audit.service.js';
+
+const safeUrlField = (maxLen) =>
+    z.string().trim().max(maxLen).refine(isSafeUrl, { message: 'URL must start with https://, http://, or /' }).optional();
+
 export const get_settings = wrap(async (req, res) => res.json({ data: await SiteSettings.findOne({ key: 'primary' }) }));
 export const patch_settings = wrap(async (req, res) => {
     const schema = z.object({
@@ -12,9 +16,10 @@ export const patch_settings = wrap(async (req, res) => {
         email: z.string().email().optional(),
         address: z.string().max(300).optional(),
         city: z.string().max(100).optional(),
-        mapUrl: z.string().max(2000).optional(),
-        instagram: z.string().max(500).optional(),
-        facebook: z.string().max(500).optional(),
+        mapUrl: safeUrlField(2000),
+        instagram: safeUrlField(500),
+        facebook: safeUrlField(500),
+        youtube: safeUrlField(500),
         openingHours: z.array(z.object({ day: z.string(), open: z.string(), close: z.string(), closed: z.boolean().optional() })).max(7).optional(),
         bookingEnabled: z.boolean().optional(),
         orderingEnabled: z.boolean().optional(),
@@ -30,8 +35,8 @@ export const patch_settings = wrap(async (req, res) => {
         heroTitle: z.string().max(200).optional(),
         heroSubtitle: z.string().max(300).optional(),
         heroBadge: z.string().max(100).optional(),
-        heroImage: z.string().max(1000).optional(),
-        reservationMaxGuests: z.number().int().min(1).max(20).optional(),
+        heroImage: safeUrlField(1000),
+        reservationMaxGuests: z.number().int().min(1).max(10000).optional(),
         minReservationLeadHours: z.number().min(0).max(72).optional()
     });
     const d = parse(schema, req.body);

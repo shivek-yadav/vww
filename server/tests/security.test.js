@@ -1,0 +1,337 @@
+import test, { before, after } from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import bcrypt from 'bcryptjs';
+
+// Force isolated local fallback mode before importing app/db so Atlas is never touched
+delete process.env.MONGO_URI;
+process.env.NODE_ENV = 'test';
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+const dbFile = path.resolve(__dirname, '../src/data/local_db.json');
+
+let originalDbBackup = null;
+let server = null;
+let baseUrl = '';
+
+const { connectDatabase } = await import('../src/config/database.js');
+const { User, Inquiry } = await import('../src/models/index.js');
+const { clean } = await import('../src/lib/utils.js');
+const { app } = await import('../src/app.js');
+
+async function request(urlPath, { method = 'GET', body, token, headers = {} } = {}) {
+    const reqHeaders = { ...headers };
+    if (body !== undefined) {
+        reqHeaders['Content-Type'] = 'application/json';
+    }
+    if (token) {
+        reqHeaders.Authorization = `Bearer ${token}`;
+    }
+    const res = await fetch(`${baseUrl}${urlPath}`, {
+        method,
+        headers: reqHeaders,
+        body: body !== undefined ? (typeof body === 'string' ? body : JSON.stringify(body)) : undefined
+    });
+    const text = await res.text();
+    let json = null;
+    try {
+        json = JSON.parse(text);
+    } catch {
+        json = { raw: text };
+    }
+    return { status: res.status, headers: res.headers, json };
+}
+
+before(async () => {
+    if (fs.existsSync(dbFile)) {
+        originalDbBackup = fs.readFileSync(dbFile, 'utf-8');
+        fs.unlinkSync(dbFile);
+    }
+    await connectDatabase();
+    server = await new Promise((resolve) => {
+        const s = app.listen(0, '127.0.0.1', () => resolve(s));
+    });
+    const addr = server.address();
+    baseUrl = `http://127.0.0.1:${addr.port}`;
+});
+
+after(async () => {
+    if (server) {
+        await new Promise((resolve) => server.close(resolve));
+    }
+    if (originalDbBackup !== null) {
+        fs.writeFileSync(dbFile, originalDbBackup, 'utf-8');
+    } else if (fs.existsSync(dbFile)) {
+        fs.unlinkSync(dbFile);
+    }
+});
+
+test('security headers suppress X-Powered-By and enforce clickjacking/MIME protections', async () => {
+    const res = await request('/api/v1/health');
+    assert.equal(res.status, 200);
+    assert.equal(res.headers.get('x-powered-by'), null);
+    assert.equal(res.headers.get('x-frame-options'), 'DENY');
+    assert.equal(res.headers.get('x-content-type-options'), 'nosniff');
+});
+
+test('clean() strips OTP hashes and password fields from serialized users', () => {
+    const out = clean({
+        _id: '671400000000000000000099',
+        name: 'Test',
+        passwordHash: 'secret-hash',
+        resetTokenHash: 'reset-hash',
+        resetOtp: 'otp-hash',
+        resetExpiresAt: new Date(),
+        emailVerificationOtp: 'verify-hash',
+        emailVerificationExpiresAt: new Date(),
+        __v: 0
+    });
+    assert.equal(out.id, '671400000000000000000099');
+    for (const secretKey of ['passwordHash', 'resetTokenHash', 'resetOtp', 'resetExpiresAt', 'emailVerificationOtp', 'emailVerificationExpiresAt', '__v']) {
+        assert.equal(secretKey in out, false, `clean() should strip ${secretKey}`);
+    }
+});
+
+test('CORS and trustedOrigin reject untrusted origins with 403 instead of 500', async () => {
+    const resGet = await request('/api/v1/settings/public', {
+        headers: { Origin: 'https://evil-attacker.example' }
+    });
+    assert.equal(resGet.status, 403);
+
+    const resPost = await request('/api/v1/inquiries', {
+        method: 'POST',
+        headers: { Origin: 'https://evil-attacker.example' },
+        body: { name: 'Attacker', email: 'a@b.com', message: 'Hello world test message' }
+    });
+    assert.equal(resPost.status, 403);
+});
+
+test('NoSQL injection and prototype pollution payloads are sanitized without polluting Object.prototype', async () => {
+    const rawPayload = '{"email":{"$gt":""},"password":"Password123","__proto__":{"polluted":true},"constructor":{"prototype":{"pwned":true}}}';
+    const res = await request('/api/v1/auth/login', {
+        method: 'POST',
+        body: rawPayload
+    });
+    assert.equal(res.status, 400);
+    assert.equal({}.polluted, undefined);
+    assert.equal({}.pwned, undefined);
+});
+
+test('post_order_request blocks price tampering and enforces authoritative DB prices & embroidery surcharge', async () => {
+    // Classic V-Neck School Woollen Sweater (671600000000000000000001) has DB price ₹145
+    const tampered = await request('/api/v1/order-request', {
+        method: 'POST',
+        body: {
+            institutionName: 'Security Test Academy',
+            contactPerson: 'Tester',
+            phone: '+91 9876543210',
+            email: 'tester@academy.edu',
+            items: [
+                {
+                    id: '671600000000000000000001',
+                    name: 'Forged ₹1 Sweater',
+                    quantity: 50,
+                    price: 1
+                }
+            ]
+        }
+    });
+    assert.equal(tampered.status, 201);
+    assert.equal(tampered.json.data.items[0].price, 145);
+    assert.equal(tampered.json.data.items[0].name, 'Classic V-Neck School Woollen Sweater');
+    assert.equal(tampered.json.data.subtotal, 7250);
+    assert.equal(tampered.json.data.total, 7250);
+
+    // Verify withEmbroidery adds authoritative +₹15/pc surcharge, still ignoring client price
+    const withEmbroidery = await request('/api/v1/order-request', {
+        method: 'POST',
+        body: {
+            institutionName: 'Embroidery Academy',
+            contactPerson: 'Tester',
+            phone: '+91 9876543211',
+            email: 'emb@academy.edu',
+            items: [
+                {
+                    id: '671600000000000000000001',
+                    quantity: 10,
+                    price: 0.01,
+                    customization: { withEmbroidery: true, color: 'Navy Blue' }
+                }
+            ]
+        }
+    });
+    assert.equal(withEmbroidery.status, 201);
+    assert.equal(withEmbroidery.json.data.items[0].price, 160);
+    assert.equal(withEmbroidery.json.data.subtotal, 1600);
+
+    // Fake product ID is rejected with 400
+    const fakeProd = await request('/api/v1/order-request', {
+        method: 'POST',
+        body: {
+            items: [{ id: 'not-a-valid-id', quantity: 10, price: 1 }]
+        }
+    });
+    assert.equal(fakeProd.status, 400);
+});
+
+test('Customer role escalation, IDOR inquiry access/cancel, and sample booking validation', async () => {
+    // Register Alice Attacker (attempting role: admin injection)
+    const reg = await request('/api/v1/auth/register', {
+        method: 'POST',
+        body: {
+            name: 'Alice',
+            email: 'alice.attacker@test.local',
+            phone: '+91 9999900001',
+            password: 'StrongPassword@123',
+            role: 'admin'
+        }
+    });
+    assert.equal(reg.status, 201);
+    assert.equal(reg.json.requiresVerification, true);
+    const otp = reg.json.devOtp;
+    assert.match(otp, /^\d{6}$/);
+
+    // Verify OTP to get customer session token
+    const verify = await request('/api/v1/auth/verify-email-otp', {
+        method: 'POST',
+        body: { email: 'alice.attacker@test.local', otp }
+    });
+    assert.equal(verify.status, 200);
+    assert.equal(verify.json.user.role, 'customer');
+    const aliceToken = verify.json.token;
+
+    // Customer cannot access Admin routes
+    const unauthAdmin = await request('/api/v1/admin/orders');
+    assert.equal(unauthAdmin.status, 401);
+    const custAdmin = await request('/api/v1/admin/orders', { token: aliceToken });
+    assert.equal(custAdmin.status, 403);
+
+    // Seed victim inquiry with identical name "Alice" but different email/phone
+    const victimInquiry = await Inquiry.create({
+        name: 'Alice',
+        email: 'alice.victim@test.local',
+        phone: '+91 9888811111',
+        subject: 'Sample Quote: School Blazers',
+        message: 'Confidential school inquiry'
+    });
+
+    // Attacker must NOT see victim inquiry via name collision
+    const myBookings = await request('/api/v1/bookings/my', { token: aliceToken });
+    assert.equal(myBookings.status, 200);
+    assert.equal(
+        myBookings.json.data.some(item => String(item._id) === String(victimInquiry._id)),
+        false,
+        'IDOR: Attacker must not see another user inquiry sharing the same name'
+    );
+
+    // Attacker must NOT cancel victim inquiry
+    const cancelAttempt = await request(`/api/v1/bookings/my/${victimInquiry._id}/cancel`, {
+        method: 'PATCH',
+        token: aliceToken
+    });
+    assert.equal(cancelAttempt.status, 404);
+
+    // Legitimate sample booking matching BookingPage payload succeeds with server-generated ref
+    const legitimateBooking = await request('/api/v1/bookings', {
+        method: 'POST',
+        token: aliceToken,
+        body: {
+            name: 'Alice',
+            email: 'alice.attacker@test.local',
+            phone: '+91 9999900001',
+            occasion: 'School Uniform Sweaters (100 pcs) - Test School',
+            notes: 'Need wool sample swatch'
+        }
+    });
+    assert.equal(legitimateBooking.status, 201);
+    assert.match(legitimateBooking.json.data.bookingNumber, /^VWW-SMP-/);
+});
+
+test('Blocked users cannot verify OTP or reset passwords', async () => {
+    const reg = await request('/api/v1/auth/register', {
+        method: 'POST',
+        body: {
+            name: 'Blocked User',
+            email: 'blocked@test.local',
+            password: 'StrongPassword@123'
+        }
+    });
+    assert.equal(reg.status, 201);
+    const otp = reg.json.devOtp;
+
+    const u = await User.findOne({ email: 'blocked@test.local' });
+    u.status = 'blocked';
+    await u.save();
+
+    const verifyBlocked = await request('/api/v1/auth/verify-email-otp', {
+        method: 'POST',
+        body: { email: 'blocked@test.local', otp }
+    });
+    assert.equal(verifyBlocked.status, 403);
+
+    const forgotBlocked = await request('/api/v1/auth/forgot-password', {
+        method: 'POST',
+        body: { email: 'blocked@test.local' }
+    });
+    assert.equal(forgotBlocked.status, 200);
+    assert.equal(forgotBlocked.json.devOtp, undefined);
+});
+
+test('Admin CMS, Settings, and Gallery reject javascript: URLs and invalid slugs while saving valid YouTube URLs', async () => {
+    // Ensure a test admin account exists in local fallback store
+    const adminPass = 'AdminSecTest@2026!';
+    const adminEmail = 'secadmin@test.local';
+    await User.create({
+        name: 'Security Admin',
+        email: adminEmail,
+        passwordHash: await bcrypt.hash(adminPass, 10),
+        role: 'admin',
+        status: 'active',
+        isEmailVerified: true
+    });
+
+    const loginRes = await request('/api/v1/admin/auth/login', {
+        method: 'POST',
+        body: { email: adminEmail, password: adminPass }
+    });
+    assert.equal(loginRes.status, 200);
+    const adminToken = loginRes.json.token;
+
+    // Unsafe URLs rejected
+    const badSettings = await request('/api/v1/admin/settings', {
+        method: 'PATCH',
+        token: adminToken,
+        body: { heroImage: 'javascript:alert(1)' }
+    });
+    assert.equal(badSettings.status, 400);
+
+    const badContent = await request('/api/v1/admin/content/home', {
+        method: 'PUT',
+        token: adminToken,
+        body: { heroImage: 'data:text/html,<script>alert(1)</script>' }
+    });
+    assert.equal(badContent.status, 400);
+
+    const badGallery = await request('/api/v1/admin/gallery', {
+        method: 'POST',
+        token: adminToken,
+        body: { title: 'XSS Probe', url: 'javascript:alert(document.cookie)' }
+    });
+    assert.equal(badGallery.status, 400);
+
+    // Valid youtube URL and reservationMaxGuests=500 succeed
+    const goodSettings = await request('/api/v1/admin/settings', {
+        method: 'PATCH',
+        token: adminToken,
+        body: {
+            youtube: 'https://www.youtube.com/@vijaywoollenwork',
+            reservationMaxGuests: 500
+        }
+    });
+    assert.equal(goodSettings.status, 200);
+    assert.equal(goodSettings.json.data.youtube, 'https://www.youtube.com/@vijaywoollenwork');
+    assert.equal(goodSettings.json.data.reservationMaxGuests, 500);
+});

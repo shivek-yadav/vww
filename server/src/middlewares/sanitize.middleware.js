@@ -1,25 +1,41 @@
 /**
- * NoSQL Injection Sanitization Middleware
- * Recursively strips keys starting with '$' or containing '.' from req.body, req.query, and req.params.
- * This neutralizes malicious NoSQL query operators (like $gt, $ne, $where, $regex) sent via user input.
+ * Input Sanitization Middleware
+ * Recursively strips NoSQL query operators ('$*', '*.*'), prototype-pollution keys
+ * ('__proto__', 'constructor', 'prototype'), and null bytes from req.body, req.query, and req.params.
  */
 
-function sanitizeObject(obj) {
+const BLOCKED_KEYS = new Set(['__proto__', 'constructor', 'prototype']);
+
+function sanitizeObject(obj, depth = 0) {
+    if (depth > 20) {
+        return undefined;
+    }
+
+    if (typeof obj === 'string') {
+        return obj.replace(/\0/g, '');
+    }
+
     if (!obj || typeof obj !== 'object') {
         return obj;
     }
 
+    if (obj instanceof Date) {
+        return obj;
+    }
+
     if (Array.isArray(obj)) {
-        return obj.map(item => sanitizeObject(item));
+        return obj.map(item => sanitizeObject(item, depth + 1));
     }
 
     const clean = {};
     for (const key of Object.keys(obj)) {
-        // Strip keys starting with $ or containing a period (.)
-        if (key.startsWith('$') || key.includes('.')) {
+        if (BLOCKED_KEYS.has(key) || key.startsWith('$') || key.includes('.')) {
             continue;
         }
-        clean[key] = sanitizeObject(obj[key]);
+        const sanitizedVal = sanitizeObject(obj[key], depth + 1);
+        if (sanitizedVal !== undefined) {
+            clean[key] = sanitizedVal;
+        }
     }
     return clean;
 }

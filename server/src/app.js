@@ -54,7 +54,9 @@ app.use(cors({
     if (isAllowedOrigin(origin)) {
       return callback(null, true);
     }
-    return callback(new Error('Not allowed by CORS'));
+    const err = new Error('Not allowed by CORS');
+    err.status = 403;
+    return callback(err);
   },
   credentials: true,
   methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
@@ -104,7 +106,10 @@ const globalApiLimit = rateLimit({
   limit: isProd ? 300 : 1000,
   standardHeaders: 'draft-7',
   legacyHeaders: false,
-  skip: (req) => ['/api/v1/health', '/api/v1/keepalive', '/api/v1/ping', '/api/v1/warmup', '/api/v1/cron/warmup'].includes(req.path),
+  skip: (req) => {
+    const cleanPath = (req.originalUrl || req.path || '').split('?')[0];
+    return ['/api/v1/health', '/api/v1/keepalive', '/api/v1/ping', '/api/v1/warmup', '/api/v1/cron/warmup'].includes(cleanPath);
+  },
   message: {
     message: 'Too many requests from this IP. Please slow down and try again later.',
   },
@@ -155,11 +160,27 @@ const orderLimit = rateLimit({
   },
 });
 
+// Strict OTP & Password Reset brute-force limiter
+const otpLimit = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: isProd ? 10 : 100,
+  standardHeaders: 'draft-7',
+  legacyHeaders: false,
+  message: {
+    message: 'Too many verification or password reset attempts. Please wait 15 minutes before trying again.',
+  },
+});
+
 // API routes with attached rate limiters
 app.use('/api/v1/inquiries', formLimit);
 app.use('/api/v1/order-request', orderLimit);
 app.use('/api/v1/orders', orderLimit);
 app.use('/api/v1/bookings', orderLimit);
+app.use('/api/v1/auth/verify-email-otp', otpLimit);
+app.use('/api/v1/auth/resend-verification-otp', otpLimit);
+app.use('/api/v1/auth/forgot-password', otpLimit);
+app.use('/api/v1/auth/verify-reset-otp', otpLimit);
+app.use('/api/v1/auth/reset-password', otpLimit);
 app.use('/api/v1/auth', authLimit, authRoutes);
 app.use('/api/v1/admin/auth/login', adminAuthLimit);
 

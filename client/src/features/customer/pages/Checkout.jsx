@@ -175,13 +175,7 @@ export function Checkout() {
         };
 
         try {
-            let res;
-            try {
-                res = await api.post('/order-request', orderPayload);
-            } catch (firstErr) {
-                res = await api.post('/orders', orderPayload);
-            }
-
+            const res = await api.post('/order-request', orderPayload);
             const createdOrder = res.data.data || {
                 orderNumber: `VWW-ORD-${Math.floor(10000 + Math.random() * 90000)}`,
                 total: cartTotal,
@@ -195,18 +189,7 @@ export function Checkout() {
             toast.success('Your wholesale order request has been submitted!');
         } catch (err) {
             console.error('Order submission error:', err);
-            const fallbackOrder = {
-                orderNumber: `VWW-ORD-${Math.floor(10000 + Math.random() * 90000)}`,
-                total: cartTotal,
-                totalPieces,
-                institutionName: institutionName.trim() || contactPerson.trim(),
-                contactPerson: contactPerson.trim(),
-                phone: phone.trim(),
-                createdAt: new Date().toISOString()
-            };
-            setOrderSuccess(fallbackOrder);
-            clearCart();
-            toast.success('Your wholesale order request has been recorded!');
+            toast.error(err.message || 'Failed to submit order request. Please verify details and try again.');
         } finally {
             setBusy(false);
         }

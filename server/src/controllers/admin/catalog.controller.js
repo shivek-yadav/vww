@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { Order, MenuItem, Category } from '../../models/index.js';
-import { ensure, validId, pick, slug, parse } from '../../lib/utils.js';
+import { ensure, validId, pick, slug, parse, isSafeUrl } from '../../lib/utils.js';
 import { log } from '../../services/audit.service.js';
 
 const toBool = (val, fallback) => {
@@ -14,11 +14,7 @@ const toBool = (val, fallback) => {
     return fallback;
 };
 
-const isSafeImageRef = (val) => {
-    if (!val) return true;
-    const s = String(val).trim();
-    return s.startsWith('/') || s.startsWith('https://') || s.startsWith('http://');
-};
+const isSafeImageRef = isSafeUrl;
 
 /** Bulk create/upsert products for Admin Product Catalog (max 500 per batch). */
 export const post_menu_bulk = async (req, res) => {
@@ -183,6 +179,8 @@ export const catalogHandlers = (name, config) => ({
         const data = pick(req.body || {}, config.fields);
         for (const field of config.create)
             ensure(data[field] !== undefined && data[field] !== null && data[field] !== '', 400, `${field} is required`);
+        ensure(isSafeImageRef(data.image), 400, 'Image URL must start with https://, http://, or /');
+        ensure(isSafeImageRef(data.url), 400, 'URL must start with https://, http://, or /');
         if (config.fields.includes('slug'))
             data.slug = slug(data.slug || data.name);
         const record = await config.model.create(data);
@@ -192,6 +190,8 @@ export const catalogHandlers = (name, config) => ({
     update: async (req, res) => {
         ensure(validId(req.params.id), 400, 'Invalid ID');
         const data = pick(req.body || {}, config.fields);
+        ensure(isSafeImageRef(data.image), 400, 'Image URL must start with https://, http://, or /');
+        ensure(isSafeImageRef(data.url), 400, 'URL must start with https://, http://, or /');
         if (data.slug)
             data.slug = slug(data.slug);
         const record = await config.model.findByIdAndUpdate(req.params.id, { $set: data }, { new: true, runValidators: true });

@@ -29,7 +29,21 @@ const orderSchema = z.object({
     promoCode: z.string().max(50).optional(),
     paymentMethod: z.string().optional()
 });
-const bookingSchema = z.object({ date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/), time: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/), guests: z.number().int().min(1).max(20), name: z.string().min(2).max(100), email: z.string().email(), phone: z.string().min(7).max(25), occasion: z.string().max(100).optional().default(''), notes: z.string().max(500).optional().default('') });
+const normPhone10 = (val) => {
+    const digits = String(val || '').replace(/\D/g, '');
+    return digits.length >= 10 ? digits.slice(-10) : '';
+};
+
+const bookingRequestSchema = z.object({
+    name: z.string().trim().min(2).max(100).optional(),
+    email: z.string().trim().toLowerCase().email().max(150).optional(),
+    phone: z.string().trim().min(7).max(25).optional(),
+    date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
+    time: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/).optional(),
+    guests: z.coerce.number().int().min(1).max(20).optional().default(1),
+    occasion: z.string().trim().max(250).optional(),
+    notes: z.string().trim().max(1500).optional().default('')
+});
 export const get_account = (req, res) => res.json({ data: clean(req.user) });
 export const patch_account = wrap(async (req, res) => {
     const d = parse(z.object({
@@ -98,7 +112,7 @@ export const post_orders = wrap(async (req, res) => {
         : (d.fulfillment === 'delivery' ? 'cash_on_delivery' : 'pay_on_pickup');
 
     const order = await Order.create({
-        orderNumber: uid('DKO'),
+        orderNumber: uid('VWW'),
         customer: req.user._id,
         items: lines,
         fulfillment: d.fulfillment,
@@ -120,12 +134,17 @@ export const get_bookings_my = wrap(async (req, res) => {
     
     // 2. Also fetch any quotation inquiries submitted by this user (EXCLUDING wholesale orders and existing samples)
     const userEmail = (req.user.email || '').toLowerCase().trim();
-    const userPhone = (req.user.phone || '').replace(/[^0-9]/g, '');
-    const userName = (req.user.name || '').toLowerCase().trim();
+    const userPhone10 = normPhone10(req.user.phone);
     
     let inquiries = [];
     try {
-        const allInq = await Inquiry.find({}).sort({ createdAt: -1 }).limit(200).lean();
+        const ownerConditions = [
+            ...(userEmail ? [{ email: userEmail }] : []),
+            ...(userPhone10 ? [{ phone: { $regex: `${userPhone10}$` } }] : [])
+        ];
+        const allInq = ownerConditions.length
+            ? await Inquiry.find({ $or: ownerConditions }).sort({ createdAt: -1 }).limit(100).lean()
+            : [];
         inquiries = allInq.filter(inq => {
             const subject = (inq.subject || '').toLowerCase();
             // CRITICAL: NEVER include wholesale orders in sample quotes! They belong exclusively to Wholesale Orders
@@ -134,11 +153,9 @@ export const get_bookings_my = wrap(async (req, res) => {
             }
 
             const inqEmail = (inq.email || '').toLowerCase().trim();
-            const inqPhone = (inq.phone || '').replace(/[^0-9]/g, '');
-            const inqName = (inq.name || '').toLowerCase().trim();
-            const matchesUser = (userEmail && inqEmail === userEmail) || 
-                   (userPhone && inqPhone && (userPhone.includes(inqPhone) || inqPhone.includes(userPhone))) ||
-                   (userName && inqName && (userName === inqName || userName.includes(inqName) || inqName.includes(userName)));
+            const inqPhone10 = normPhone10(inq.phone);
+            const matchesUser = (userEmail && inqEmail === userEmail) ||
+                   (userPhone10 && inqPhone10 && userPhone10 === inqPhone10);
 
             if (!matchesUser) return false;
 
@@ -195,19 +212,19 @@ export const get_bookings_my = wrap(async (req, res) => {
 });
 
 export const post_bookings = wrap(async (req, res) => {
-    const raw = req.body || {};
-    const bookingNumber = raw.bookingNumber || uid('VWW-SMP');
+    const d = parse(bookingRequestSchema, req.body || {});
+    const bookingNumber = uid('VWW-SMP');
     const booking = await Booking.create({
         bookingNumber,
         customer: req.user._id,
-        name: raw.name || req.user.name,
-        email: raw.email || req.user.email,
-        phone: raw.phone || req.user.phone || '',
-        date: raw.date || new Date().toISOString().slice(0, 10),
-        time: raw.time || '11:00',
-        guests: Number(raw.guests) || 1,
-        occasion: raw.occasion || 'Uniform Sample Swatch',
-        notes: raw.notes || '',
+        name: d.name || req.user.name,
+        email: d.email || req.user.email,
+        phone: d.phone || req.user.phone || 'Not provided',
+        date: d.date || new Date().toISOString().slice(0, 10),
+        time: d.time || '11:00',
+        guests: d.guests || 1,
+        occasion: d.occasion || 'Uniform Sample Swatch',
+        notes: d.notes || '',
         status: 'pending',
         adminNote: ''
     });
@@ -223,15 +240,16 @@ export const patch_bookings_my_id_cancel = wrap(async (req, res) => {
         await b.save();
         return res.json({ data: b, message: 'Sample request cancelled' });
     }
-    // Also check Inquiry with user ownership check to prevent unauthorized cancellation (IDOR)
+    // Strict Inquiry ownership check (verified email or 10-digit phone only — never name matching)
     const userEmail = (req.user.email || '').toLowerCase().trim();
-    const userPhone = (req.user.phone || '').trim();
-    const userConditions = [
-        ...(userEmail ? [{ email: userEmail }] : []),
-        ...(userPhone ? [{ phone: userPhone }] : []),
-        { name: req.user.name }
-    ];
-    let inq = await Inquiry.findOne({ _id: req.params.id, $or: userConditions });
+    const userPhone10 = normPhone10(req.user.phone);
+    let inq = await Inquiry.findById(req.params.id);
+    if (inq) {
+        const inqEmail = (inq.email || '').toLowerCase().trim();
+        const inqPhone10 = normPhone10(inq.phone);
+        const ownsInquiry = (userEmail && inqEmail === userEmail) || (userPhone10 && inqPhone10 && userPhone10 === inqPhone10);
+        if (!ownsInquiry) inq = null;
+    }
     if (inq) {
         ensure(['pending', 'in_progress', 'new'].includes(inq.status || 'pending'), 400, 'This request can no longer be cancelled');
         inq.status = 'cancelled';

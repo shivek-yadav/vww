@@ -9,6 +9,14 @@ import { sendVerificationOtpEmail, sendPasswordResetOtpEmail } from '../services
 
 const email = z.string().trim().toLowerCase().email().max(150);
 const password = z.string().min(8).max(128);
+const otpCode = z.string().trim().regex(/^\d{6}$/, 'OTP must be a 6-digit numeric code');
+
+const generateOtp = () => String(crypto.randomInt(100000, 1000000));
+const hashValue = (val) => crypto.createHash('sha256').update(String(val)).digest('hex');
+const safeHashEquals = (storedHex, candidateHex) => {
+    if (!storedHex || !candidateHex || storedHex.length !== candidateHex.length) return false;
+    return crypto.timingSafeEqual(Buffer.from(storedHex, 'utf8'), Buffer.from(candidateHex, 'utf8'));
+};
 
 /**
  * Customer Registration:
@@ -31,9 +39,9 @@ export const post_register = wrap(async (req, res) => {
     if (await User.exists({ email: d.email }))
         throw httpError(409, 'Email is already registered');
 
-    // Generate 6-digit numeric OTP
-    const otp = Math.floor(100000 + Math.random() * 900000).toString();
-    const otpHash = crypto.createHash('sha256').update(otp).digest('hex');
+    // Generate 6-digit numeric CSPRNG OTP
+    const otp = generateOtp();
+    const otpHash = hashValue(otp);
     const otpExpires = new Date(Date.now() + 15 * 60 * 1000); // 15 mins
 
     const user = await User.create({ 
@@ -78,8 +86,8 @@ export const post_login = wrap(async (req, res) => {
     // Check if user email is verified
     if (user.isEmailVerified === false) {
         // First-time login verification required
-        const otp = Math.floor(100000 + Math.random() * 900000).toString();
-        user.emailVerificationOtp = crypto.createHash('sha256').update(otp).digest('hex');
+        const otp = generateOtp();
+        user.emailVerificationOtp = hashValue(otp);
         user.emailVerificationExpiresAt = new Date(Date.now() + 15 * 60 * 1000);
         await user.save();
 
@@ -106,11 +114,12 @@ export const post_login = wrap(async (req, res) => {
 export const post_verify_email_otp = wrap(async (req, res) => {
     const d = parse(z.object({ 
         email, 
-        otp: z.string().trim().min(6).max(6) 
+        otp: otpCode 
     }), req.body);
 
     const user = await User.findOne({ email: d.email }).select('+emailVerificationOtp +passwordHash');
     if (!user) throw httpError(404, 'User account not found');
+    if (user.status !== 'active') throw httpError(403, 'Account is inactive or suspended');
 
     if (user.isEmailVerified) {
         user.lastLogin = new Date();
@@ -123,9 +132,8 @@ export const post_verify_email_otp = wrap(async (req, res) => {
         throw httpError(400, 'Verification code has expired. Please request a new code.');
     }
 
-    const otpHash = crypto.createHash('sha256').update(d.otp).digest('hex');
-    const isMatch = (user.emailVerificationOtp === otpHash || user.emailVerificationOtp === d.otp);
-    if (!isMatch) {
+    const otpHash = hashValue(d.otp);
+    if (!safeHashEquals(user.emailVerificationOtp, otpHash)) {
         throw httpError(400, 'Invalid verification code. Please check your email and try again.');
     }
 
@@ -150,13 +158,14 @@ export const post_resend_verification_otp = wrap(async (req, res) => {
     const d = parse(z.object({ email }), req.body);
     const user = await User.findOne({ email: d.email }).select('+emailVerificationOtp');
     if (!user) throw httpError(404, 'User account not found');
+    if (user.status !== 'active') throw httpError(403, 'Account is inactive or suspended');
 
     if (user.isEmailVerified) {
         return res.json({ message: 'Email is already verified. Please sign in.' });
     }
 
-    const otp = Math.floor(100000 + Math.random() * 900000).toString();
-    user.emailVerificationOtp = crypto.createHash('sha256').update(otp).digest('hex');
+    const otp = generateOtp();
+    user.emailVerificationOtp = hashValue(otp);
     user.emailVerificationExpiresAt = new Date(Date.now() + 15 * 60 * 1000);
     await user.save();
 
@@ -191,11 +200,11 @@ export const post_forgot_password = wrap(async (req, res) => {
     let devUrl = null;
 
     if (user && user.status === 'active') {
-        const otp = Math.floor(100000 + Math.random() * 900000).toString();
+        const otp = generateOtp();
         const token = crypto.randomBytes(32).toString('hex');
         
-        user.resetOtp = crypto.createHash('sha256').update(otp).digest('hex');
-        user.resetTokenHash = crypto.createHash('sha256').update(token).digest('hex');
+        user.resetOtp = hashValue(otp);
+        user.resetTokenHash = hashValue(token);
         user.resetExpiresAt = new Date(Date.now() + 15 * 60 * 1000);
         await user.save();
 
@@ -221,17 +230,16 @@ export const post_forgot_password = wrap(async (req, res) => {
 export const post_verify_reset_otp = wrap(async (req, res) => {
     const d = parse(z.object({ 
         email, 
-        otp: z.string().trim().min(6).max(6) 
+        otp: otpCode 
     }), req.body);
 
     const user = await User.findOne({ email: d.email }).select('+resetOtp +resetTokenHash +resetExpiresAt');
-    if (!user || !user.resetExpiresAt || new Date() > user.resetExpiresAt) {
+    if (!user || user.status !== 'active' || !user.resetExpiresAt || new Date() > user.resetExpiresAt) {
         throw httpError(400, 'Reset code has expired. Please request a new one.');
     }
 
-    const otpHash = crypto.createHash('sha256').update(d.otp).digest('hex');
-    const isMatch = (user.resetOtp === otpHash || user.resetOtp === d.otp);
-    if (!isMatch) {
+    const otpHash = hashValue(d.otp);
+    if (!safeHashEquals(user.resetOtp, otpHash)) {
         throw httpError(400, 'Invalid reset code. Please check your email and try again.');
     }
 
@@ -245,22 +253,21 @@ export const post_verify_reset_otp = wrap(async (req, res) => {
 export const post_reset_password = wrap(async (req, res) => {
     const d = parse(z.object({ 
         email: email.optional(),
-        otp: z.string().trim().optional(),
-        token: z.string().optional(),
+        otp: otpCode.optional(),
+        token: z.string().trim().regex(/^[a-f0-9]{64}$/i).optional(),
         password 
     }), req.body);
 
     let user = null;
 
-    if (d.token && d.token.length === 64) {
-        const hash = crypto.createHash('sha256').update(d.token).digest('hex');
-        user = await User.findOne({ resetTokenHash: hash, resetExpiresAt: { $gt: new Date() } }).select('+resetTokenHash');
+    if (d.token) {
+        const hash = hashValue(d.token);
+        user = await User.findOne({ resetTokenHash: hash, resetExpiresAt: { $gt: new Date() }, status: 'active' }).select('+resetTokenHash');
     } else if (d.email && d.otp) {
-        user = await User.findOne({ email: d.email, resetExpiresAt: { $gt: new Date() } }).select('+resetOtp +resetTokenHash +passwordHash');
+        user = await User.findOne({ email: d.email, resetExpiresAt: { $gt: new Date() }, status: 'active' }).select('+resetOtp +resetTokenHash +passwordHash');
         if (user) {
-            const otpHash = crypto.createHash('sha256').update(d.otp.trim()).digest('hex');
-            const isMatch = (user.resetOtp === otpHash || user.resetOtp === d.otp.trim() || user.resetTokenHash === d.token);
-            if (!isMatch) user = null;
+            const otpHash = hashValue(d.otp);
+            if (!safeHashEquals(user.resetOtp, otpHash)) user = null;
         }
     }
 

@@ -5,11 +5,27 @@ export const uid = (prefix) => `${prefix}-${new Date().toISOString().slice(0, 10
 export const slug = (str) => String(str || '').toLowerCase().trim().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 export const validId = (id) => /^[a-f\d]{24}$/i.test(String(id));
 export const pick = (obj, keys) => Object.fromEntries(keys.filter(k => obj[k] !== undefined).map(k => [k, obj[k]]));
+export const isSafeUrl = (val) => {
+    if (!val) return true;
+    const s = String(val).trim();
+    if (s.startsWith('//')) return false;
+    return s.startsWith('/') || s.startsWith('https://') || s.startsWith('http://');
+};
 export const clean = (doc) => {
     const d = doc?.toObject?.() || doc;
     if (!d)
         return null;
-    const { _id, __v, passwordHash, resetTokenHash, ...safe } = d;
+    const {
+        _id,
+        __v,
+        passwordHash,
+        resetTokenHash,
+        resetOtp,
+        resetExpiresAt,
+        emailVerificationOtp,
+        emailVerificationExpiresAt,
+        ...safe
+    } = d;
     return { id: String(_id), ...safe };
 };
 export const ensure = (condition, status, message) => {

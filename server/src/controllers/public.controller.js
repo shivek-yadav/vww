@@ -1,7 +1,7 @@
 /** Business controllers for public. Route wiring is kept separately. */
 import { z } from 'zod';
 import { Category, MenuItem, GalleryImage, FAQ, Testimonial, PageContent, SiteSettings, Inquiry, Order, User, Coupon } from '../models/index.js';
-import { wrap, parse, httpError } from '../lib/utils.js';
+import { wrap, parse, httpError, ensure, validId } from '../lib/utils.js';
 const publicSettings = (s) => s ? {
     restaurantName: s.restaurantName,
     tagline: s.tagline,
@@ -70,52 +70,138 @@ export const post_inquiries = wrap(async (req, res) => {
     res.status(201).json({ message: 'Thank you! We will get back to you shortly.' });
 });
 
+const orderItemSchema = z.object({
+    id: z.string().trim().max(64).optional(),
+    _id: z.string().trim().max(64).optional(),
+    productId: z.string().trim().max(64).optional(),
+    name: z.string().trim().max(200).optional(),
+    quantity: z.coerce.number().int().min(1).max(50000),
+    sizeBreakdown: z.record(z.string().max(40), z.coerce.number().int().min(0).max(50000)).optional(),
+    customization: z.object({
+        color: z.string().max(80).optional(),
+        withEmbroidery: z.boolean().optional(),
+        embroidery: z.boolean().optional(),
+        note: z.string().max(500).optional(),
+        instructions: z.string().max(500).optional()
+    }).passthrough().optional()
+});
+
+const orderRequestSchema = z.object({
+    items: z.array(orderItemSchema).min(1, 'At least one product item is required').max(100),
+    fulfillment: z.enum(['road_transport', 'express_courier', 'factory_pickup', 'pickup', 'delivery']).optional().default('road_transport'),
+    address: z.object({
+        name: z.string().trim().max(120).optional(),
+        orgName: z.string().trim().max(180).optional(),
+        phone: z.string().trim().max(30).optional(),
+        email: z.string().trim().max(150).optional(),
+        line1: z.string().trim().max(300).optional(),
+        city: z.string().trim().max(100).optional(),
+        state: z.string().trim().max(100).optional(),
+        pincode: z.string().trim().max(20).optional(),
+        gstin: z.string().trim().max(30).optional(),
+        transportPreference: z.string().trim().max(180).optional()
+    }).optional(),
+    institutionName: z.string().trim().max(180).optional(),
+    contactPerson: z.string().trim().max(120).optional(),
+    name: z.string().trim().max(120).optional(),
+    phone: z.string().trim().max(30).optional(),
+    email: z.string().trim().max(150).optional(),
+    gstin: z.string().trim().max(30).optional(),
+    notes: z.string().trim().max(1500).optional().default(''),
+    promoCode: z.string().trim().max(50).optional(),
+    paymentMethod: z.enum(['bank_transfer', 'advance_bilty', 'upi', 'pay_on_pickup', 'cash_on_delivery', 'upi_on_delivery', 'card_on_delivery']).optional().default('bank_transfer')
+});
+
 export const post_order_request = wrap(async (req, res) => {
-    const body = req.body || {};
-    const items = body.items || [];
-    if (!items.length) {
-        return res.status(400).json({ message: 'At least one product item is required' });
-    }
+    const d = parse(orderRequestSchema, req.body || {});
+    const requestedIds = d.items.map(it => it.id || it._id || it.productId || '');
+    ensure(requestedIds.every(validId), 400, 'Each order item must reference a valid catalog product');
+
+    const uniqueIds = [...new Set(requestedIds)];
+    const dbProducts = await MenuItem.find({ _id: { $in: uniqueIds }, published: true, available: true }).lean();
+    const productById = new Map(dbProducts.map(p => [String(p._id), p]));
+
+    const resolvedItems = d.items.map((it, idx) => {
+        const prod = productById.get(requestedIds[idx]);
+        ensure(prod, 400, 'One or more selected products are unavailable or no longer published');
+        const hasEmbroidery = it.customization?.withEmbroidery === true;
+        const authoritativeUnitPrice = Math.round((Number(prod.price) + (hasEmbroidery ? 15 : 0)) * 100) / 100;
+        return {
+            product: prod._id,
+            name: prod.name,
+            quantity: it.quantity,
+            price: authoritativeUnitPrice,
+            sizeBreakdown: it.sizeBreakdown || {},
+            customization: it.customization || {}
+        };
+    });
 
     const orderNumber = `VWW-${Date.now().toString().slice(-6)}`;
-    const totalPieces = items.reduce((acc, it) => acc + (Number(it.quantity) || 1), 0);
-    const subtotal = items.reduce((acc, it) => acc + (Number(it.price) || 0) * (Number(it.quantity) || 1), 0);
+    const totalPieces = resolvedItems.reduce((acc, it) => acc + it.quantity, 0);
+    const subtotal = Math.round(resolvedItems.reduce((acc, it) => acc + it.price * it.quantity, 0) * 100) / 100;
 
+    let discount = 0;
+    let appliedPromoCode = '';
+    const requestedPromo = String(d.promoCode || '').trim().toUpperCase();
+    if (requestedPromo) {
+        const coupon = await Coupon.findOne({ code: requestedPromo, active: true }).lean();
+        if (coupon && (!coupon.expiresAt || new Date(coupon.expiresAt) >= new Date()) && subtotal >= Number(coupon.minOrderValue || 0)) {
+            const rawDiscount = (subtotal * Number(coupon.discountPercent || 0)) / 100;
+            const cappedDiscount = Number(coupon.maxDiscount || 0) > 0 ? Math.min(rawDiscount, Number(coupon.maxDiscount)) : rawDiscount;
+            discount = Math.round(Math.min(subtotal, cappedDiscount) * 100) / 100;
+            appliedPromoCode = coupon.code;
+        } else {
+            const settings = (await SiteSettings.findOne({ key: 'primary' }).lean()) || (await SiteSettings.findOne().lean()) || {};
+            if (settings.promoCode && settings.promoCode.trim().toUpperCase() === requestedPromo) {
+                const pct = Number(settings.promoDiscount || 10);
+                discount = Math.round(Math.min(subtotal, (subtotal * pct) / 100) * 100) / 100;
+                appliedPromoCode = settings.promoCode.trim().toUpperCase();
+            }
+        }
+    }
+    const total = Math.max(0, Math.round((subtotal - discount) * 100) / 100);
+
+    const rawOrderEmail = d.address?.email || d.email || '';
+    const normalizedOrderEmail = rawOrderEmail.toLowerCase().trim();
     let customerId = req.user?._id || null;
-    if (!customerId && (body.address?.email || body.email)) {
-        const orderEmail = (body.address?.email || body.email).toLowerCase().trim();
-        const existingUser = await User.findOne({ email: orderEmail });
+    if (!customerId && normalizedOrderEmail) {
+        const existingUser = await User.findOne({ email: normalizedOrderEmail }).select('_id').lean();
         if (existingUser) customerId = existingUser._id;
     }
+
+    const orderAddress = d.address ? {
+        ...d.address,
+        name: d.address.name || d.contactPerson || d.name || 'Direct Client',
+        orgName: d.address.orgName || d.institutionName || '',
+        phone: d.address.phone || d.phone || '',
+        email: normalizedOrderEmail || d.address.email || '',
+        gstin: (d.address.gstin || d.gstin || '').toUpperCase()
+    } : {
+        name: d.contactPerson || d.name || 'Direct Client',
+        orgName: d.institutionName || '',
+        phone: d.phone || '',
+        email: normalizedOrderEmail,
+        gstin: (d.gstin || '').toUpperCase(),
+        line1: 'Direct Factory Dispatch',
+        city: 'Ludhiana',
+        state: 'Punjab',
+        pincode: '141008'
+    };
 
     const orderDoc = {
         orderNumber,
         customer: customerId,
-        items: items.map(it => ({
-            name: it.name,
-            quantity: Number(it.quantity) || 1,
-            price: Number(it.price) || 0,
-            sizeBreakdown: it.sizeBreakdown || {},
-            customization: it.customization || {}
-        })),
-        fulfillment: body.fulfillment || 'road_transport',
-        address: body.address || {
-            name: body.contactPerson || body.name || 'Direct Client',
-            orgName: body.institutionName || '',
-            phone: body.phone || '',
-            email: body.email || '',
-            line1: 'Direct Factory Dispatch',
-            city: 'Ludhiana',
-            state: 'Punjab',
-            pincode: '141008'
-        },
-        notes: body.notes || '',
+        items: resolvedItems,
+        fulfillment: d.fulfillment,
+        address: orderAddress,
+        notes: d.notes,
         subtotal,
         deliveryFee: 0,
-        discount: 0,
-        total: subtotal,
+        discount,
+        promoCode: appliedPromoCode,
+        total,
         totalPieces,
-        paymentMethod: body.paymentMethod || 'bank_transfer',
+        paymentMethod: d.paymentMethod,
         paymentStatus: 'unpaid',
         status: 'placed'
     };
@@ -124,13 +210,13 @@ export const post_order_request = wrap(async (req, res) => {
 
     // Also log into CRM Inquiry leads for factory management
     try {
-        const itemSummary = items.map(it => `${it.name} (${it.quantity} pcs)`).join(', ');
+        const itemSummary = resolvedItems.map(it => `${it.name} (${it.quantity} pcs @ ₹${it.price})`).join(', ');
         await Inquiry.create({
-            name: body.contactPerson || body.name || body.institutionName || 'Wholesale Client',
-            email: body.email || 'orders@vijaywoollenworks.com',
-            phone: body.phone || '',
-            subject: `Wholesale Order Request: ${orderNumber} - ${totalPieces} pcs (${body.institutionName || 'Institutional Order'})`,
-            message: `Institution: ${body.institutionName || 'N/A'}\nContact: ${body.contactPerson || body.name}\nPhone: ${body.phone}\nDestination: ${body.address?.city || ''}, ${body.address?.state || ''} (PIN: ${body.address?.pincode || ''})\nLogistics: ${body.fulfillment}\nPayment Preference: ${body.paymentMethod}\nItems:\n${itemSummary}\nEstimated Total: ₹${subtotal}\nSpecial Notes: ${body.notes || 'None'}`
+            name: orderAddress.name || orderAddress.orgName || 'Wholesale Client',
+            email: orderAddress.email || 'orders@vijaywoollenworks.com',
+            phone: orderAddress.phone || '',
+            subject: `Wholesale Order Request: ${orderNumber} - ${totalPieces} pcs (${orderAddress.orgName || 'Institutional Order'})`,
+            message: `Institution: ${orderAddress.orgName || 'N/A'}\nContact: ${orderAddress.name}\nPhone: ${orderAddress.phone}\nDestination: ${orderAddress.city || ''}, ${orderAddress.state || ''} (PIN: ${orderAddress.pincode || ''})\nLogistics: ${d.fulfillment}\nPayment Preference: ${d.paymentMethod}\nItems:\n${itemSummary}\nSubtotal: ₹${subtotal}${discount ? `\nDiscount (${appliedPromoCode}): -₹${discount}` : ''}\nTotal: ₹${total}\nSpecial Notes: ${d.notes || 'None'}`
         });
     } catch (e) {
         // Non-blocking inquiry creation
@@ -143,12 +229,12 @@ export const post_order_request = wrap(async (req, res) => {
 });
 
 export const validate_coupon = wrap(async (req, res) => {
-    const code = (req.query.code || req.body?.code || '').trim().toUpperCase();
+    const code = String(req.query.code || req.body?.code || '').trim().toUpperCase().slice(0, 50);
     if (!code) throw httpError(400, 'Please provide a coupon code');
 
     // Check Coupon model
     const coupon = await Coupon.findOne({ code, active: true }).lean();
-    if (coupon) {
+    if (coupon && (!coupon.expiresAt || new Date(coupon.expiresAt) >= new Date())) {
         return res.json({
             valid: true,
             code: coupon.code,
@@ -159,7 +245,7 @@ export const validate_coupon = wrap(async (req, res) => {
     }
 
     // Check SiteSettings fallback promoCode
-    const settings = (await SiteSettings.findOne().lean()) || {};
+    const settings = (await SiteSettings.findOne({ key: 'primary' }).lean()) || (await SiteSettings.findOne().lean()) || {};
     if (settings.promoCode && settings.promoCode.trim().toUpperCase() === code) {
         return res.json({
             valid: true,
