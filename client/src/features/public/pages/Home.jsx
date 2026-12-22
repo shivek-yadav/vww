@@ -891,7 +891,7 @@ export function Home() {
             </section>
 
             {/* YOUTUBE FACTORY & PRODUCT VIDEO SHOWCASE */}
-            <YouTubeSection homePageData={homePageData} />
+            <YouTubeSection homePageData={pageData} />
 
             {/* VERIFIED CLIENT TESTIMONIALS */}
             {reviews.length > 0 && (

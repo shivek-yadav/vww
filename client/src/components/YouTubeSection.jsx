@@ -7,8 +7,8 @@ import { extractYouTubeId, getYouTubeEmbedUrl, getYouTubeThumbUrl } from '../uti
 export function YouTubeSection({ homePageData = null }) {
     const { settings } = useApp();
     // Fetch only if parent didn't pass homePageData
-    const { data: fetchedHome } = useFetch(homePageData ? null : '/pages/home');
-    const sourceData = homePageData || fetchedHome;
+    const { data: fetchedHome } = useFetch(homePageData && !Array.isArray(homePageData) ? null : '/pages/home', null);
+    const sourceData = (homePageData && !Array.isArray(homePageData) ? homePageData : null) || fetchedHome;
     const [playingId, setPlayingId] = useState('');
 
     let videos = [];

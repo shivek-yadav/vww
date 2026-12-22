@@ -5,9 +5,13 @@ import { api, money, photoFallback } from '../api';
 import { useApp } from '../context/AppContext';
 import toast from 'react-hot-toast';
 export function useFetch(url, initial = []) {
-    const [data, setData] = useState(initial), [loading, setLoading] = useState(true), [error, setError] = useState('');
+    const [data, setData] = useState(initial), [loading, setLoading] = useState(Boolean(url)), [error, setError] = useState('');
     const [refresh, setRefresh] = useState(0);
     useEffect(() => {
+        if (!url) {
+            setLoading(false);
+            return;
+        }
         let live = true;
         setLoading(true);
         api.get(url).then(r => {
