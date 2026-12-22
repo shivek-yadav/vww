@@ -5,7 +5,7 @@
       "destination": "https://vww-1.onrender.com/api/v1/$1"
     },
     {
-      "source": "/(.*)",
+      "source": "/((?!_vercel/|api/).*)",
       "destination": "/index.html"
     }
   ]

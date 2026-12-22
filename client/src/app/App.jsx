@@ -172,7 +172,7 @@ export default function App() {
           }}
         />
 
-        <Analytics />
+        <Analytics mode={import.meta.env.PROD ? 'production' : 'development'} />
       </BrowserRouter>
     </AppProvider>
   );
