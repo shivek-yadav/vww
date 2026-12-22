@@ -145,7 +145,7 @@ export const post_verify_email_otp = wrap(async (req, res) => {
 
     const token = issueCookie(res, user);
     res.json({ 
-        message: 'Email verified successfully! Welcome to Vijay Woollen Works.', 
+        message: 'Email verified successfully! Welcome to Vijay Woollen Work.', 
         token, 
         user: clean(user) 
     });

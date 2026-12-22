@@ -167,12 +167,12 @@ export function ProductDetails() {
                 setProduct(p);
                 window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
                 if (p?.name) {
-                    const seoTitle = `${p.name} (Wholesale ₹${p.price}) | Vijay Woollen Works`;
+                    const seoTitle = `${p.name} (Wholesale ₹${p.price}) | Vijay Woollen Work`;
                     document.title = seoTitle;
                     const descEl = document.querySelector('meta[name="description"]');
                     const seoDesc = p.description
                         ? `${p.name} — ₹${p.price}/pc wholesale rate. ${p.description.slice(0, 140)}`
-                        : `${p.name} wholesale school uniform and winter knitwear directly from Vijay Woollen Works, Ludhiana.`;
+                        : `${p.name} wholesale school uniform and winter knitwear directly from Vijay Woollen Work, Ludhiana.`;
                     if (descEl) descEl.setAttribute('content', seoDesc);
                     const ogTitle = document.querySelector('meta[property="og:title"]');
                     if (ogTitle) ogTitle.setAttribute('content', seoTitle);
@@ -407,7 +407,7 @@ export function ProductDetails() {
         .join(', ');
 
     const waText = encodeURIComponent(
-        `Hi Vijay Woollen Works,\nI am interested in placing an order request for:\n*${product.name}*\n` +
+        `Hi Vijay Woollen Work,\nI am interested in placing an order request for:\n*${product.name}*\n` +
         `Category: ${product.category?.name || 'Uniform'}\n` +
         `Total Quantity: ${totalPieces} pcs\n` +
         `Size Breakdown: ${sizeDetailsSummary || 'To be decided'}\n` +
@@ -567,7 +567,7 @@ export function ProductDetails() {
                                     {product.category?.name || 'Institutional Uniforms'}
                                 </span>
                                 <span style={{ color: '#059669', fontSize: '12px', fontWeight: '700', display: 'flex', alignItems: 'center', gap: '4px' }}>
-                                    <Award size={14} /> Official Vijay Woollen Works Catalog
+                                    <Award size={14} /> Official Vijay Woollen Work Catalog
                                 </span>
                             </div>
 

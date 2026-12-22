@@ -10,7 +10,7 @@ export function AccountLayout() {
     return (
         <>
             <PageHero 
-                eyebrow="VIJAY WOOLLEN WORKS CLIENT PORTAL" 
+                eyebrow="VIJAY WOOLLEN WORK CLIENT PORTAL" 
                 title="Client Account & Orders" 
                 description="Manage your institution profile, track wholesale uniform production, and monitor sample requests."
             />

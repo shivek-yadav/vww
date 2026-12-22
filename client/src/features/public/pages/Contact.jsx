@@ -23,7 +23,7 @@ export function Contact() {
         try {
             const finalPhone = phoneNum.trim() ? `${countryCode} ${phoneNum.trim()}` : '';
             const r = await api.post('/inquiries', { ...form, phone: finalPhone });
-            toast.success('Your message has been sent to Vijay Woollen Works! We will reply promptly.');
+            toast.success('Your message has been sent to Vijay Woollen Work! We will reply promptly.');
             setForm({ name: '', email: '', subject: 'Wholesale Order Quotation', message: '' });
             setPhoneNum('');
         } catch (e) {
@@ -52,7 +52,7 @@ export function Contact() {
                             Manufacturing Office & Dispatch
                         </div>
                         <h2 style={{ fontSize: '30px', fontWeight: '800', color: '#0f172a', marginBottom: '20px' }}>
-                            Vijay Woollen Works (VWW)
+                            Vijay Woollen Work (VWW)
                         </h2>
 
                         <div style={{ display: 'flex', flexDirection: 'column', gap: '18px', marginBottom: '32px' }}>
@@ -118,7 +118,7 @@ export function Contact() {
                                 Official GST proforma invoices with HSN codes and verified banking details are provided directly on company letterhead:
                             </p>
                             <div style={{ fontSize: '13px', lineHeight: '1.8', color: '#0f172a' }}>
-                                <div><strong>Entity:</strong> Vijay Woollen Works</div>
+                                <div><strong>Entity:</strong> Vijay Woollen Work</div>
                                 <div><strong>Proprietor:</strong> Vijay Pratap</div>
                                 <div><strong>GSTIN (Punjab):</strong> 03AWNPV3468J1ZX</div>
                                 <div><strong>MSME Reg:</strong> Verified Udyam Manufacturing Unit</div>

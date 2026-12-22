@@ -7,11 +7,11 @@ export function About() {
 
     const dynamicAbout = {
         eyebrow: pageData?.subtitle || "MANUFACTURING EXCELLENCE SINCE INCEPTION",
-        title: pageData?.title || "About Vijay Woollen Works",
+        title: pageData?.title || "About Vijay Woollen Work",
         description: pageData?.description || "Ludhiana’s specialized manufacturer and supplier of School Uniforms, Winter Knitwear, Corporate Attire & Workwear.",
         image: pageData?.heroImage || "/vww/branding/Vijay Woollen Works Apparel Solutions.png",
         storyHeading: "Crafting Durability & Comfort from Ludhiana’s Textile Heartland",
-        storyParagraph1: "Located at Purana Bazaar, Buhrampuri, Ludhiana, Vijay Woollen Works (VWW) is a dedicated manufacturer and supplier of premier winter wear and institutional uniforms. Ludhiana is globally celebrated as India's knitwear capital, providing us direct access to high-grade acrylic, wool-blend yarns, and modern textile machinery.",
+        storyParagraph1: "Located at Purana Bazaar, Buhrampuri, Ludhiana, Vijay Woollen Work (VWW) is a dedicated manufacturer and supplier of premier winter wear and institutional uniforms. Ludhiana is globally celebrated as India's knitwear capital, providing us direct access to high-grade acrylic, wool-blend yarns, and modern textile machinery.",
         storyParagraph2: "From standard V-neck school uniform pullovers and double-ply winter knitwear to heavy-duty industrial safety jackets and college hoodies, every garment undergoes rigorous quality testing for anti-pilling, color-fastness, and stitching strength.",
         gst: "03AWNPV3468J1ZX",
         msme: "Govt. Registered Enterprise",

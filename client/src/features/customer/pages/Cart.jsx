@@ -297,7 +297,7 @@ export function Cart() {
                                 <div style={{ marginTop: '24px', background: '#f8fafc', padding: '16px', borderRadius: '10px', border: '1px solid #e2e8f0', fontSize: '12px', color: '#64748b', display: 'flex', flexDirection: 'column', gap: '8px' }}>
                                     <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                                         <Factory size={15} color="#1e3a8a" />
-                                        <span>Direct Manufacturer: <strong>Vijay Woollen Works</strong></span>
+                                        <span>Direct Manufacturer: <strong>Vijay Woollen Work</strong></span>
                                     </div>
                                     <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                                         <Shield size={15} color="#059669" />

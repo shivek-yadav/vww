@@ -266,7 +266,7 @@ export function BulkProductUploadModal({ categories = [], onClose, onSuccess }) 
                     categoryId: defaultCategoryId || '',
                     price: '',
                     prepMinutes: 50,
-                    description: `${cleanName} - Factory direct wholesale supply from Vijay Woollen Works.`,
+                    description: `${cleanName} - Factory direct wholesale supply from Vijay Woollen Work.`,
                     image: r.data?.data?.url || '',
                     slug: '',
                     available: true,

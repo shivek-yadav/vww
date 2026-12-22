@@ -52,28 +52,28 @@ function NotFound() { return <div className="container notfound"><h1>404</h1><h2
 
 const ROUTE_SEO = {
     '/': {
-        title: 'Vijay Woollen Works | Manufacturer of School Uniforms & Winter Knitwear in Ludhiana',
+        title: 'Vijay Woollen Work | Manufacturer of School Uniforms & Winter Knitwear in Ludhiana',
         description: 'Direct Ludhiana factory wholesale supplier of School Uniform Sweaters, Blazers, Shirts, Pants, Skirts, NCC Sweaters, Tracksuits & Corporate Apparel.'
     },
     '/products': {
-        title: 'Uniform & Knitwear Product Catalog | Vijay Woollen Works',
+        title: 'Uniform & Knitwear Product Catalog | Vijay Woollen Work',
         description: 'Browse 300+ factory-direct school uniform sweaters, full dress sets, blazers, polo t-shirts, tracksuits & ladies winter knitwear with wholesale rates.'
     },
     '/about': {
-        title: 'About Our Ludhiana Factory | Vijay Woollen Works',
+        title: 'About Our Ludhiana Factory | Vijay Woollen Work',
         description: 'MSME Udyam & GST registered school uniform and winter knitwear manufacturing unit in Purana Bazaar, Ludhiana, Punjab since 2016.'
     },
     '/showcase': {
-        title: 'Factory Showcase, Rate Lists & YouTube Videos | Vijay Woollen Works',
-        description: 'View official Vijay Woollen Works wholesale rate lists, uniform manufacturing showcase, packaging, and factory production videos.'
+        title: 'Factory Showcase, Rate Lists & YouTube Videos | Vijay Woollen Work',
+        description: 'View official Vijay Woollen Work wholesale rate lists, uniform manufacturing showcase, packaging, and factory production videos.'
     },
     '/wholesale-quote': {
-        title: 'Request Bulk Wholesale Quotation & Samples | Vijay Woollen Works',
+        title: 'Request Bulk Wholesale Quotation & Samples | Vijay Woollen Work',
         description: 'Submit wholesale bulk requirements for school sweaters, blazers, shirts, pants, or private label manufacturing directly to our Ludhiana factory.'
     },
     '/contact': {
-        title: 'Contact Factory & Wholesale Inquiries | Vijay Woollen Works',
-        description: 'Contact Vijay Woollen Works in Ludhiana, Punjab (+91 84272 57106) for wholesale school uniform orders, samples, and pan-India dispatch.'
+        title: 'Contact Factory & Wholesale Inquiries | Vijay Woollen Work',
+        description: 'Contact Vijay Woollen Work in Ludhiana, Punjab (+91 84272 57106) for wholesale school uniform orders, samples, and pan-India dispatch.'
     }
 };
 

@@ -236,7 +236,7 @@ export function ForgotPassword() {
                     </div>
                     <h3 style={{ fontSize: '20px', fontWeight: '800', color: '#0f172a', margin: '0 0 8px 0' }}>Password Reset Complete!</h3>
                     <p style={{ fontSize: '14px', color: '#64748b', lineHeight: '1.6', margin: '0 0 24px 0' }}>
-                        Your password has been securely updated. You can now sign in to your Vijay Woollen Works account with your new password.
+                        Your password has been securely updated. You can now sign in to your Vijay Woollen Work account with your new password.
                     </p>
                     <Link
                         to="/login"

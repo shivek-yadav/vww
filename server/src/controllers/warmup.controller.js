@@ -72,7 +72,7 @@ export async function executeWarmup(req, res) {
         // 5. Store & Factory Settings (/api/v1/settings)
         pingTask('/api/v1/settings (Factory Info & Controls)', async () => {
             const settings = await SiteSettings.findOne({ key: 'primary' }).lean();
-            return settings ? `Loaded ${settings.restaurantName || 'Vijay Woollen Works'} live settings` : 'Default settings active';
+            return settings ? `Loaded ${settings.restaurantName || 'Vijay Woollen Work'} live settings` : 'Default settings active';
         }),
 
         // 6. Home Page Dynamic Content (/api/v1/pages/home)
@@ -138,7 +138,7 @@ export async function executeWarmup(req, res) {
         status: allSuccessful ? 'all_apis_warmed' : 'partially_warmed',
         success: allSuccessful,
         warm: true,
-        message: 'All Vijay Woollen Works backend APIs, database connections, and operational pipelines have been automatically triggered and warmed up.',
+        message: 'All Vijay Woollen Work backend APIs, database connections, and operational pipelines have been automatically triggered and warmed up.',
         server: {
             uptimeSeconds: Math.floor(process.uptime()),
             timestamp: new Date().toISOString(),

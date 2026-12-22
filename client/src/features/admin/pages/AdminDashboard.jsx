@@ -130,7 +130,7 @@ export function AdminDashboard() {
     return (
         <>
             <AdminHeading
-                title="Vijay Woollen Works Operations"
+                title="Vijay Woollen Work Operations"
                 subtitle="Live factory management dashboard: wholesale production orders, institutional sample requests, and financial analytics."
                 action={
                     <span className="admin-date">

@@ -18,7 +18,7 @@ if (process.env.NODE_ENV !== 'test') {
         } else {
             console.log('Database mode: MongoDB Atlas connected');
         }
-        app.listen(port, '0.0.0.0', () => console.log(`Vijay Woollen Works API listening on port ${port}`));
+        app.listen(port, '0.0.0.0', () => console.log(`Vijay Woollen Work API listening on port ${port}`));
     }
     catch (e) {
         console.error('Server startup failed:', e.message);

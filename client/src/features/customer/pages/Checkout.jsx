@@ -145,7 +145,7 @@ export function Checkout() {
             contactPerson: contactPerson.trim(),
             name: contactPerson.trim(),
             phone: phone.trim(),
-            email: email.trim() || user?.email || 'orders@vijaywoollenworks.com',
+            email: email.trim() || user?.email || 'orders@vijaywoollenwork.in',
             gstin: gstin.trim().toUpperCase(),
             items: cart.map(x => ({
                 id: x.id,
@@ -200,7 +200,7 @@ export function Checkout() {
         if (!orderSuccess) return '';
         const num = orderSuccess.orderNumber || 'New Request';
         return encodeURIComponent(
-            `Hi Vijay Woollen Works,\n` +
+            `Hi Vijay Woollen Work,\n` +
             `I have submitted Wholesale Order Request *#${num}* on your website.\n` +
             `Institution: ${institutionName || 'Self'}\n` +
             `Contact: ${contactPerson} (${phone})\n` +
@@ -214,7 +214,7 @@ export function Checkout() {
     return (
         <>
             <PageHero
-                eyebrow="OFFICIAL VIJAY WOOLLEN WORKS — FACTORY DISPATCH"
+                eyebrow="OFFICIAL VIJAY WOOLLEN WORK — FACTORY DISPATCH"
                 title="Submit Wholesale Order Request"
                 description="Sign in to save your institution details, track loom production, and receive official GST proforma quotations."
             />
@@ -275,7 +275,7 @@ export function Checkout() {
                                     Our production desk will verify your requested sizes, yarn availability, and delivery schedule. An official GST proforma quotation and verified company payment instructions will be sent directly to your registered WhatsApp / Email.
                                 </p>
                                 <div style={{ display: 'flex', flexWrap: 'wrap', gap: '16px', fontSize: '12px', color: '#475569', borderTop: '1px solid #dbeafe', paddingTop: '10px' }}>
-                                    <span><strong>Manufacturer:</strong> Vijay Woollen Works</span>
+                                    <span><strong>Manufacturer:</strong> Vijay Woollen Work</span>
                                     <span><strong>GSTIN:</strong> 03AWNPV3468J1ZX</span>
                                     <span><strong>Factory Unit:</strong> Ludhiana, Punjab</span>
                                 </div>
@@ -711,7 +711,7 @@ export function Checkout() {
                                         {transportType === 'factory_pickup' ? (
                                             <div style={{ background: '#f8fafc', padding: '16px', borderRadius: '10px', border: '1px solid #e2e8f0', fontSize: '13px', color: '#334155' }}>
                                                 <strong style={{ color: '#1e3a8a', display: 'block', marginBottom: '4px' }}>Factory Pickup Location:</strong>
-                                                Vijay Woollen Works, B-V-1209, Purana Bazaar, Buhrampuri, Ludhiana - 141008, Punjab.
+                                                Vijay Woollen Work, B-V-1209, Purana Bazaar, Buhrampuri, Ludhiana - 141008, Punjab.
                                                 <div style={{ marginTop: '8px', color: '#64748b', fontSize: '12px' }}>
                                                     Our team will notify you as soon as the lot is inspected and packed for pickup.
                                                 </div>

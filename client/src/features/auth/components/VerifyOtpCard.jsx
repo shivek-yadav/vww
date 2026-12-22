@@ -34,7 +34,7 @@ export function VerifyOtpCard({ email, devOtp, onSuccess, onCancel, title = 'Ver
         setBusy(true);
         try {
             const user = await verifyEmailOtp({ email, otp: cleanOtp });
-            toast.success('Email verified successfully! Welcome to Vijay Woollen Works.');
+            toast.success('Email verified successfully! Welcome to Vijay Woollen Work.');
             if (onSuccess) onSuccess(user);
         } catch (err) {
             toast.error(err.message || 'Verification failed. Please check the code.');

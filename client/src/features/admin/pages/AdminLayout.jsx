@@ -24,7 +24,7 @@ export function AdminLayout() {
                         />
                     </span>
                     <span>
-                        <strong>VIJAY WOOLLEN WORKS</strong>
+                        <strong>VIJAY WOOLLEN WORK</strong>
                         <small>FACTORY & CRM PORTAL</small>
                     </span>
                 </Link>
@@ -74,7 +74,7 @@ export function AdminLayout() {
                         <MenuIcon />
                     </button>
                     <span className="admin-topbar-label">
-                        Factory Management <span>/</span> Vijay Woollen Works
+                        Factory Management <span>/</span> Vijay Woollen Work
                     </span>
                     <div className="admin-topbar-right">
                         <span className="admin-live-dot" /> Live factory dashboard

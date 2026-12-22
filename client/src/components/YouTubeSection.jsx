@@ -36,7 +36,7 @@ export function YouTubeSection({ homePageData = null }) {
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', flexWrap: 'wrap', gap: '16px', marginBottom: '36px' }}>
                     <div style={{ maxWidth: '700px' }}>
                         <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', background: 'rgba(239, 68, 68, 0.16)', border: '1px solid rgba(239, 68, 68, 0.45)', color: '#fca5a5', padding: '5px 12px', borderRadius: '50px', fontSize: '12px', fontWeight: '700', letterSpacing: '0.05em', textTransform: 'uppercase' }}>
-                            <Youtube size={15} /> Vijay Woollen Works Official YouTube
+                            <Youtube size={15} /> Vijay Woollen Work Official YouTube
                         </span>
                         <h2 style={{ fontSize: 'clamp(26px, 3vw, 34px)', fontWeight: '800', color: '#ffffff', marginTop: '10px', marginBottom: '8px' }}>
                             {heading}
@@ -93,7 +93,7 @@ export function YouTubeSection({ homePageData = null }) {
                                         {isPlaying ? (
                                             <iframe
                                                 src={embedUrl}
-                                                title={v.title || 'Vijay Woollen Works YouTube Video'}
+                                                title={v.title || 'Vijay Woollen Work YouTube Video'}
                                                 style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', border: 'none' }}
                                                 allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
                                                 allowFullScreen
@@ -107,7 +107,7 @@ export function YouTubeSection({ homePageData = null }) {
                                             >
                                                 <img
                                                     src={thumb}
-                                                    alt={v.title || 'Vijay Woollen Works Video'}
+                                                    alt={v.title || 'Vijay Woollen Work Video'}
                                                     loading="lazy"
                                                     style={{ width: '100%', height: '100%', objectFit: 'cover', opacity: 0.9 }}
                                                 />
@@ -127,7 +127,7 @@ export function YouTubeSection({ homePageData = null }) {
                                     <div style={{ padding: '16px 18px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '12px' }}>
                                         <div>
                                             <strong style={{ display: 'block', fontSize: '15px', color: '#ffffff', lineHeight: '1.35' }}>
-                                                {v.title || 'Vijay Woollen Works Factory Showcase'}
+                                                {v.title || 'Vijay Woollen Work Factory Showcase'}
                                             </strong>
                                             <small style={{ color: '#94a3b8', fontSize: '12px' }}>
                                                 {v.description || 'Ludhiana Manufacturing & Wholesale Showcase'}

@@ -17,7 +17,7 @@ export function AuthPanel({ title, subtitle, children }) {
             >
                 <div>
                     <span className="eyebrow light" style={{ color: '#fbbf24', display: 'inline-flex', alignItems: 'center', gap: '6px', fontSize: '11px', letterSpacing: '0.1em', textTransform: 'uppercase', fontWeight: '700', marginBottom: '12px' }}>
-                        <Factory size={14} /> VIJAY WOOLLEN WORKS · B2B CLIENT PORTAL
+                        <Factory size={14} /> VIJAY WOOLLEN WORK · B2B CLIENT PORTAL
                     </span>
                     <h2 style={{ fontSize: '28px', fontWeight: '800', lineHeight: '1.25', margin: '0 0 16px', color: '#ffffff' }}>
                         Direct Ludhiana Mill Rates & Production Tracking

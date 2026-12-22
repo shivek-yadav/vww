@@ -25,7 +25,7 @@ export const prettyDate = (s) => s ? new Date(s).toLocaleDateString('en-IN', { d
 export const photoFallback = '/vww/branding/Vijay Woollen Works Apparel Solutions.png';
 
 export const initialSettings = {
-  restaurantName: 'Vijay Woollen Works',
+  restaurantName: 'Vijay Woollen Work',
   tagline: 'Knitwear & Uniforms Manufacturer',
   phone: '+91 84272 57106',
   email: 'vijaywoolenwork@gmail.com',

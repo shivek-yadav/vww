@@ -52,7 +52,7 @@ const defaultOffers = {
         subtitle: 'Heavy-duty school woollen sweaters, pullovers & cardigans in bulk batches.',
         moq: 'MOQ: 50+',
         image: '/vww/offers/Vijay Woollen Works Annual Bumper Offer (1).png',
-        whatsappMsg: 'Hi Vijay Woollen Works, please share details for the Annual Bumper Offer.'
+        whatsappMsg: 'Hi Vijay Woollen Work, please share details for the Annual Bumper Offer.'
     },
     card2: {
         badge: 'PRE-WINTER DISCOUNT',
@@ -60,17 +60,17 @@ const defaultOffers = {
         subtitle: 'Early bird factory production booking for schools and institutions.',
         moq: 'MOQ: 100+',
         image: '/vww/offers/Vijay Woollen Works Wholesale Offer.png',
-        whatsappMsg: 'Hi Vijay Woollen Works, please share details for Pre-Winter Bulk Booking.'
+        whatsappMsg: 'Hi Vijay Woollen Work, please share details for Pre-Winter Bulk Booking.'
     }
 };
 
 const defaultAbout = {
     eyebrow: 'MANUFACTURING EXCELLENCE SINCE INCEPTION',
-    title: 'About Vijay Woollen Works',
+    title: 'About Vijay Woollen Work',
     description: 'Ludhiana’s specialized manufacturer and supplier of School Uniforms, Winter Knitwear, Corporate Attire & Workwear.',
     heroImage: '/vww/branding/Vijay Woollen Works Apparel Solutions.png',
     storyHeading: 'Crafting Durability & Comfort from Ludhiana’s Textile Heartland',
-    storyParagraph1: "Located at Purana Bazaar, Buhrampuri, Ludhiana, Vijay Woollen Works (VWW) is a dedicated manufacturer and supplier of premier winter wear and institutional uniforms. Ludhiana is globally celebrated as India's knitwear capital, providing us direct access to high-grade acrylic, wool-blend yarns, and modern textile machinery.",
+    storyParagraph1: "Located at Purana Bazaar, Buhrampuri, Ludhiana, Vijay Woollen Work (VWW) is a dedicated manufacturer and supplier of premier winter wear and institutional uniforms. Ludhiana is globally celebrated as India's knitwear capital, providing us direct access to high-grade acrylic, wool-blend yarns, and modern textile machinery.",
     storyParagraph2: "From standard V-neck school uniform pullovers and double-ply winter knitwear to heavy-duty industrial safety jackets and college hoodies, every garment undergoes rigorous quality testing for anti-pilling, color-fastness, and stitching strength.",
     gst: '03AWNPV3468J1ZX',
     msme: 'Govt. Registered Enterprise',
@@ -940,7 +940,7 @@ export function AdminContent() {
                                         type="text"
                                         value={aboutData.title}
                                         onChange={e => setAboutData(p => ({ ...p, title: e.target.value }))}
-                                        placeholder="About Vijay Woollen Works"
+                                        placeholder="About Vijay Woollen Work"
                                     />
                                 </label>
                                 <label>

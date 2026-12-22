@@ -56,7 +56,7 @@ export function Register() {
                 toast('Please enter the 6-digit OTP sent to your email.', { icon: '✉️' });
                 return;
             }
-            toast.success('Your wholesale account is ready! Welcome to Vijay Woollen Works.');
+            toast.success('Your wholesale account is ready! Welcome to Vijay Woollen Work.');
             navigate('/account');
         } catch (err) {
             toast.error(err.message || 'Registration failed');

@@ -56,7 +56,7 @@ export function ResetPassword() {
     return (
         <AuthPanel 
             title={done ? "Password Reset Complete" : "Create New Password"} 
-            subtitle={done ? "Your password has been reset successfully." : "Choose a secure password for your Vijay Woollen Works account."}
+            subtitle={done ? "Your password has been reset successfully." : "Choose a secure password for your Vijay Woollen Work account."}
         >
             {done ? (
                 <div style={{ textAlign: 'center', padding: '16px 0' }}>

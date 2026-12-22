@@ -35,7 +35,7 @@ export function Login() {
                 toast('Please enter the verification code sent to your email.', { icon: '✉️' });
                 return;
             }
-            toast.success('Welcome back to Vijay Woollen Works!');
+            toast.success('Welcome back to Vijay Woollen Work!');
             navigate(location.state?.from || '/account', { replace: true });
         } catch (err) {
             toast.error(err.message || 'Login failed');

@@ -15,7 +15,7 @@ export function AdminSettings() {
     useEffect(() => {
         if (data?._id) {
             setForm({
-                restaurantName: data.restaurantName || 'Vijay Woollen Works',
+                restaurantName: data.restaurantName || 'Vijay Woollen Work',
                 tagline: data.tagline || 'Premier Manufacturer of Uniforms & Winter Knitwear',
                 phone: data.phone || '+91 84272 57106',
                 email: data.email || 'vijaywoolenwork@gmail.com',

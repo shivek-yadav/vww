@@ -71,7 +71,7 @@ export function BookingPage() {
                             Transparent Pricing & Pan-India Dispatch
                         </h2>
                         <p style={{ color: '#475569', fontSize: '15px', lineHeight: '1.7', marginBottom: '20px' }}>
-                            At <strong>Vijay Woollen Works</strong>, every order quotation is drafted transparently detailing yarn composition, rate per piece, 5% GST breakdown, and estimated railway parcel or road cargo transport charges.
+                            At <strong>Vijay Woollen Work</strong>, every order quotation is drafted transparently detailing yarn composition, rate per piece, 5% GST breakdown, and estimated railway parcel or road cargo transport charges.
                         </p>
 
                         <div style={{ display: 'flex', flexDirection: 'column', gap: '14px', marginBottom: '28px' }}>

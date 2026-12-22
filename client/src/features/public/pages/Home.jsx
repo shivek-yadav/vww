@@ -54,7 +54,7 @@ const defaultOffersData = {
         subtitle: 'Special reduced rate contracts for complete school sets (Sweaters, Blazers, Ties, and Belts). Pre-book your season demand with 50% advance and guaranteed dispatch schedule.',
         moq: 'MOQ: 50+',
         image: '/vww/offers/Vijay Woollen Works Annual Bumper Offer (1).png',
-        whatsappMsg: 'Hi Vijay Woollen Works, please share details for the Annual Bumper Offer.'
+        whatsappMsg: 'Hi Vijay Woollen Work, please share details for the Annual Bumper Offer.'
     },
     card2: {
         badge: 'PRE-WINTER DISCOUNT',
@@ -62,7 +62,7 @@ const defaultOffersData = {
         subtitle: 'Lock in factory rates on V-neck school uniform pullovers and athletic tracksuits before peak season yarn price spikes. Free sample swatch dispatch for institutional committees.',
         moq: 'MOQ: 100+',
         image: '/vww/offers/Vijay Woollen Works Wholesale Offer.png',
-        whatsappMsg: 'Hi Vijay Woollen Works, please share details for Pre-Winter Bulk Booking.'
+        whatsappMsg: 'Hi Vijay Woollen Work, please share details for Pre-Winter Bulk Booking.'
     }
 };
 
@@ -413,7 +413,7 @@ export function Home() {
                                 <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
                                     <div style={{ display: 'flex', gap: '10px' }}>
                                         <a
-                                            href={`https://wa.me/918427257106?text=${encodeURIComponent(offersData.card1?.whatsappMsg || 'Hi Vijay Woollen Works, please share details for the Annual Bumper Offer.')}`}
+                                            href={`https://wa.me/918427257106?text=${encodeURIComponent(offersData.card1?.whatsappMsg || 'Hi Vijay Woollen Work, please share details for the Annual Bumper Offer.')}`}
                                             target="_blank"
                                             rel="noreferrer"
                                             style={{ flex: 1, textAlign: 'center', background: '#16a34a', color: '#ffffff', padding: '11px 14px', borderRadius: '8px', fontWeight: '700', fontSize: '13.5px', textDecoration: 'none', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '6px' }}
@@ -470,7 +470,7 @@ export function Home() {
                                 </p>
                                 <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
                                     <a
-                                        href={`https://wa.me/918427257106?text=${encodeURIComponent(offersData.card2?.whatsappMsg || 'Hi Vijay Woollen Works, please share details for Pre-Winter Bulk Booking.')}`}
+                                        href={`https://wa.me/918427257106?text=${encodeURIComponent(offersData.card2?.whatsappMsg || 'Hi Vijay Woollen Work, please share details for Pre-Winter Bulk Booking.')}`}
                                         target="_blank"
                                         rel="noreferrer"
                                         style={{ textAlign: 'center', background: '#16a34a', color: '#ffffff', padding: '11px 14px', borderRadius: '8px', fontWeight: '700', fontSize: '13.5px', textDecoration: 'none', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '6px' }}

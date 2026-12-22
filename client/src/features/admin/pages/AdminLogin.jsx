@@ -35,11 +35,11 @@ export function AdminLogin() {
                 <div className="brand-logo-wrap">
                     <img
                         src="/vww/branding/Vijay Woollen Works Logo.png"
-                        alt="Vijay Woollen Works"
+                        alt="Vijay Woollen Work"
                         onError={(e) => { e.target.style.display = 'none'; }}
                     />
                 </div>
-                <span>Vijay Woollen Works</span>
+                <span>Vijay Woollen Work</span>
                 <small>Factory Management & CRM Console</small>
             </div>
 

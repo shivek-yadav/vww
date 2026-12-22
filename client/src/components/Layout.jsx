@@ -98,16 +98,16 @@ export function Header() {
             {/* Site Header */}
             <header className="site-header">
                 <div className="container nav-inner">
-                    <Link to="/" className="brand" aria-label="Vijay Woollen Works Home" style={{ minWidth: 0 }}>
+                    <Link to="/" className="brand" aria-label="Vijay Woollen Work Home" style={{ minWidth: 0 }}>
                         <img 
                             src="/vww/branding/Vijay Woollen Works Logo.png" 
-                            alt="Vijay Woollen Works" 
+                            alt="Vijay Woollen Work" 
                             style={{ height: '44px', width: 'auto', objectFit: 'contain', flexShrink: 0 }}
                             onError={(e) => { e.target.style.display = 'none'; }}
                         />
                         <span className="brand-copy" style={{ minWidth: 0 }}>
                             <strong style={{ whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-                                VIJAY WOOLLEN WORKS
+                                VIJAY WOOLLEN WORK
                             </strong>
                             <small className="brand-tagline">
                                 UNIFORMS & WINTER KNITWEAR MANUFACTURER
@@ -245,8 +245,8 @@ export function Header() {
             <aside className={`mobile-drawer ${mobile ? 'is-open' : ''}`} aria-hidden={!mobile}>
                 <div className="drawer-head">
                     <Link to="/" className="brand" onClick={() => setMobile(false)} style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                        <img src="/vww/branding/Vijay Woollen Works Logo.png" alt="Vijay Woollen Works" style={{ height: '36px', width: 'auto' }} />
-                        <span style={{ fontSize: '15px', fontWeight: '800', color: '#0f172a' }}>VIJAY WOOLLEN WORKS</span>
+                        <img src="/vww/branding/Vijay Woollen Works Logo.png" alt="Vijay Woollen Work" style={{ height: '36px', width: 'auto' }} />
+                        <span style={{ fontSize: '15px', fontWeight: '800', color: '#0f172a' }}>VIJAY WOOLLEN WORK</span>
                     </Link>
                     <button className="drawer-close" onClick={() => setMobile(false)} aria-label="Close menu">
                         <X size={22} />
@@ -363,7 +363,7 @@ export function Footer() {
                     <div>
                         <Link to="/" className="footer-logo" style={{ display: 'inline-flex', alignItems: 'center', gap: '10px' }}>
                             <img src="/vww/branding/Vijay Woollen Works Logo.png" alt="VWW" style={{ height: '38px', width: 'auto', background: '#ffffff', padding: '3px', borderRadius: '8px' }} />
-                            <span>VIJAY WOOLLEN WORKS</span>
+                            <span>VIJAY WOOLLEN WORK</span>
                         </Link>
                         <p>
                             India's trusted manufacturer and wholesaler of School Uniforms, Winter Sweaters, College Hoodies, Corporate Uniforms, and Industrial Workwear. Direct factory dispatch from Ludhiana, Punjab.
@@ -423,7 +423,7 @@ export function Footer() {
                 </div>
 
                 <div className="footer-bottom" style={{ borderTop: '1px solid #1e293b', paddingTop: '20px', marginTop: '30px', display: 'flex', justifyContent: 'space-between', fontSize: '12px' }}>
-                    <span>© {new Date().getFullYear()} Vijay Woollen Works (VWW). All rights reserved. GST: 03AWNPV3468J1ZX.</span>
+                    <span>© {new Date().getFullYear()} Vijay Woollen Work (VWW). All rights reserved. GST: 03AWNPV3468J1ZX.</span>
                     <span>
                         Ludhiana, Punjab · Textile & Knitwear Manufacturing Capital
                     </span>

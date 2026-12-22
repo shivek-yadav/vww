@@ -20,16 +20,16 @@ function getFromAddress() {
     if (raw) return raw;
     const smtpUser = cleanEnv(process.env.SMTP_USER);
     return smtpUser
-        ? `"Vijay Woollen Works" <${smtpUser}>`
-        : '"Vijay Woollen Works" <noreply@vijaywoollenwork.in>';
+        ? `"Vijay Woollen Work" <${smtpUser}>`
+        : '"Vijay Woollen Work" <noreply@vijaywoollenwork.in>';
 }
 
 function parseFromParts(fromStr) {
     const match = String(fromStr || '').match(/^(?:"?([^"<]+)"?\s*)?<([^>]+)>$/);
     if (match) {
-        return { name: (match[1] || 'Vijay Woollen Works').trim(), email: match[2].trim() };
+        return { name: (match[1] || 'Vijay Woollen Work').trim(), email: match[2].trim() };
     }
-    return { name: 'Vijay Woollen Works', email: String(fromStr || 'noreply@vijaywoollenwork.in').trim() };
+    return { name: 'Vijay Woollen Work', email: String(fromStr || 'noreply@vijaywoollenwork.in').trim() };
 }
 
 function getTransporter() {
@@ -205,7 +205,7 @@ function getEmailTemplate({ title, headline, name, message, otp, ctaUrl, ctaText
                                 <div style="display: inline-block; background: #ffffff; color: #1e3a8a; font-weight: 900; font-size: 20px; width: 44px; height: 44px; line-height: 44px; border-radius: 12px; margin-bottom: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.2);">
                                     VWW
                                 </div>
-                                <h1 style="margin: 0 0 6px 0; font-size: 20px; letter-spacing: 1.5px; font-weight: 800; text-transform: uppercase;">VIJAY WOOLLEN WORKS</h1>
+                                <h1 style="margin: 0 0 6px 0; font-size: 20px; letter-spacing: 1.5px; font-weight: 800; text-transform: uppercase;">VIJAY WOOLLEN WORK</h1>
                                 <p style="margin: 0; font-size: 11px; letter-spacing: 1.5px; color: #93c5fd; text-transform: uppercase; font-weight: 600;">Ludhiana · Uniforms & Winter Knitwear Manufacturer</p>
                             </td>
                         </tr>
@@ -244,7 +244,7 @@ function getEmailTemplate({ title, headline, name, message, otp, ctaUrl, ctaText
                         <!-- Footer -->
                         <tr>
                             <td style="background-color: #f8fafc; border-top: 1px solid #e2e8f0; padding: 24px 32px; font-size: 11.5px; color: #64748b; text-align: center; line-height: 1.6;">
-                                <p style="margin: 0 0 4px 0;"><strong>Vijay Woollen Works (VWW)</strong> · B-V-1209, Purana Bazaar, Buhrampuri, Ludhiana - 141008, Punjab</p>
+                                <p style="margin: 0 0 4px 0;"><strong>Vijay Woollen Work (VWW)</strong> · B-V-1209, Purana Bazaar, Buhrampuri, Ludhiana - 141008, Punjab</p>
                                 <p style="margin: 0 0 4px 0;">GSTIN: 03AWNPV3468J1ZX · MSME Registered · Call: +91 84272 57106</p>
                                 <p style="margin: 8px 0 0 0; color: #94a3b8; font-size: 11px;">This is an automated system message. Please do not reply directly to this email.</p>
                             </td>
@@ -262,15 +262,15 @@ function getEmailTemplate({ title, headline, name, message, otp, ctaUrl, ctaText
  * Sends a 6-digit email verification OTP to a user.
  */
 export async function sendVerificationOtpEmail(toEmail, name, otp) {
-    const subject = `[Vijay Woollen Works] ${otp} is your Email Verification Code`;
-    const text = `Welcome to Vijay Woollen Works! Your 6-digit email verification code is: ${otp}. It expires in 15 minutes.`;
+    const subject = `[Vijay Woollen Work] ${otp} is your Email Verification Code`;
+    const text = `Welcome to Vijay Woollen Work! Your 6-digit email verification code is: ${otp}. It expires in 15 minutes.`;
     const html = getEmailTemplate({
-        title: 'Verify Your Email - Vijay Woollen Works',
+        title: 'Verify Your Email - Vijay Woollen Work',
         headline: 'Verify Your Account Email',
         name,
-        message: 'Thank you for registering on the Vijay Woollen Works wholesale platform. To activate your wholesale purchasing and sample request features, please verify your email address using the one-time password (OTP) below:',
+        message: 'Thank you for registering on the Vijay Woollen Work wholesale platform. To activate your wholesale purchasing and sample request features, please verify your email address using the one-time password (OTP) below:',
         otp,
-        note: 'Security Note: If you did not create an account with Vijay Woollen Works, please safely disregard this email.'
+        note: 'Security Note: If you did not create an account with Vijay Woollen Work, please safely disregard this email.'
     });
 
     const result = await dispatchEmail({
@@ -295,13 +295,13 @@ export async function sendVerificationOtpEmail(toEmail, name, otp) {
  * Sends a 6-digit password reset OTP and direct link to a user.
  */
 export async function sendPasswordResetOtpEmail(toEmail, name, otp, resetUrl) {
-    const subject = `[Vijay Woollen Works] ${otp} is your Password Reset Code`;
-    const text = `You requested a password reset for Vijay Woollen Works. Your 6-digit reset code is: ${otp}. Valid for 15 minutes. Or reset at: ${resetUrl}`;
+    const subject = `[Vijay Woollen Work] ${otp} is your Password Reset Code`;
+    const text = `You requested a password reset for Vijay Woollen Work. Your 6-digit reset code is: ${otp}. Valid for 15 minutes. Or reset at: ${resetUrl}`;
     const html = getEmailTemplate({
-        title: 'Password Reset - Vijay Woollen Works',
+        title: 'Password Reset - Vijay Woollen Work',
         headline: 'Reset Your Password',
         name,
-        message: 'We received a request to reset your password for Vijay Woollen Works. You can enter the 6-digit OTP code on the reset page or click the link below to set a new password:',
+        message: 'We received a request to reset your password for Vijay Woollen Work. You can enter the 6-digit OTP code on the reset page or click the link below to set a new password:',
         otp,
         ctaUrl: resetUrl,
         ctaText: 'Reset Password Directly',

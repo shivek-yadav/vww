@@ -3,7 +3,7 @@ const { Schema, model } = mongoose;
 const config = { timestamps: true };
 export const SiteSettings = model('SiteSettings', new Schema({
     key: { type: String, unique: true, default: 'primary' },
-    restaurantName: { type: String, default: 'Vijay Woollen Works' },
+    restaurantName: { type: String, default: 'Vijay Woollen Work' },
     tagline: { type: String, default: 'Manufacturer of School Uniforms & Winter Knitwear' },
     phone: { type: String, default: '+91 84272 57106' },
     email: { type: String, default: 'vijaywoolenwork@gmail.com' },

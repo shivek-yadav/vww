@@ -55,8 +55,8 @@ const initialMenu = [
 ];
 
 const initialGallery = [
-  { _id: '671700000000000000000001', title: 'Vijay Woollen Works Apparel Solutions', category: 'Manufacturing', url: '/vww/branding/Vijay Woollen Works Apparel Solutions.png', sortOrder: 0, published: true },
-  { _id: '671700000000000000000002', title: 'Vijay Woollen Works Uniform Solutions', category: 'Uniforms', url: '/vww/categories/Vijay Woollen Works Uniform Solutions.png', sortOrder: 1, published: true }
+  { _id: '671700000000000000000001', title: 'Vijay Woollen Work Apparel Solutions', category: 'Manufacturing', url: '/vww/branding/Vijay Woollen Works Apparel Solutions.png', sortOrder: 0, published: true },
+  { _id: '671700000000000000000002', title: 'Vijay Woollen Work Uniform Solutions', category: 'Uniforms', url: '/vww/categories/Vijay Woollen Works Uniform Solutions.png', sortOrder: 1, published: true }
 ];
 
 const initialFaqs = [
@@ -74,7 +74,7 @@ const initialPages = [
   {
     _id: '671a00000000000000000001',
     slug: 'home',
-    title: 'Vijay Woollen Works',
+    title: 'Vijay Woollen Work',
     subtitle: 'Manufacturer of School Uniforms & Winter Knitwear',
     description: 'Direct factory production from Ludhiana, Punjab for schools, colleges, corporates and dealers.',
     heroImage: '/vww/branding/Vijay Woollen Works Apparel Solutions.png',
@@ -83,7 +83,7 @@ const initialPages = [
   {
     _id: '671a00000000000000000002',
     slug: 'about',
-    title: 'About Vijay Woollen Works',
+    title: 'About Vijay Woollen Work',
     subtitle: 'MANUFACTURING EXCELLENCE IN LUDHIANA',
     description: 'Ludhiana’s trusted manufacturer and wholesaler of school uniforms, winter sweaters, blazers, and industrial wear.',
     heroImage: '/vww/branding/Vijay Woollen Works Apparel Solutions.png',
@@ -98,7 +98,7 @@ const initialOpeningHours = [
 const initialSettings = {
   _id: '671b00000000000000000001',
   key: 'primary',
-  restaurantName: 'Vijay Woollen Works',
+  restaurantName: 'Vijay Woollen Work',
   tagline: 'Manufacturer of School Uniforms & Winter Knitwear',
   phone: '+91 84272 57106',
   email: 'vijaywoolenwork@gmail.com',

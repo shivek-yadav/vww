@@ -213,7 +213,7 @@ export const post_order_request = wrap(async (req, res) => {
         const itemSummary = resolvedItems.map(it => `${it.name} (${it.quantity} pcs @ ₹${it.price})`).join(', ');
         await Inquiry.create({
             name: orderAddress.name || orderAddress.orgName || 'Wholesale Client',
-            email: orderAddress.email || 'orders@vijaywoollenworks.com',
+            email: orderAddress.email || 'orders@vijaywoollenwork.in',
             phone: orderAddress.phone || '',
             subject: `Wholesale Order Request: ${orderNumber} - ${totalPieces} pcs (${orderAddress.orgName || 'Institutional Order'})`,
             message: `Institution: ${orderAddress.orgName || 'N/A'}\nContact: ${orderAddress.name}\nPhone: ${orderAddress.phone}\nDestination: ${orderAddress.city || ''}, ${orderAddress.state || ''} (PIN: ${orderAddress.pincode || ''})\nLogistics: ${d.fulfillment}\nPayment Preference: ${d.paymentMethod}\nItems:\n${itemSummary}\nSubtotal: ₹${subtotal}${discount ? `\nDiscount (${appliedPromoCode}): -₹${discount}` : ''}\nTotal: ₹${total}\nSpecial Notes: ${d.notes || 'None'}`

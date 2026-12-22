@@ -101,7 +101,7 @@ export const post_menu_bulk = async (req, res) => {
             ? Math.round(Number(moqRaw))
             : 50;
 
-        const description = String(row.description || '').trim() || `${name} - Direct factory wholesale supply from Vijay Woollen Works, Ludhiana.`;
+        const description = String(row.description || '').trim() || `${name} - Direct factory wholesale supply from Vijay Woollen Work, Ludhiana.`;
 
         const payload = {
             name: name.slice(0, 160),
