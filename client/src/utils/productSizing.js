@@ -18,7 +18,7 @@ export function getTechnicalSpecs(item) {
         return {
             heading: 'Fleece & Sportswear Specifications',
             specs: [
-                { label: 'Fabric GSM', value: /\b(tracksuit|tracksuits)\b/i.test(primaryText) ? '240–280 GSM Superpoly / NS Lycra' : '320+ GSM Brushed Cotton-Fleece' },
+                { label: 'Fabric GSM', value: /\b(tracksuit|tracksuits)\b/i.test(String(item?.name || '')) ? '240–280 GSM Superpoly / NS Lycra' : '320+ GSM Brushed Cotton-Fleece' },
                 { label: 'Treatment', value: 'Bio-Washed & Pre-Shrunk Finish' },
                 { label: 'Stitching', value: 'Double-Needle Reinforced Coverstitch' },
                 { label: 'Color Fastness', value: 'Grade 4+ Lab Tested (No Bleed)' }
