@@ -82,7 +82,7 @@ export function AdminSettings() {
                                 {[
                                     boolean('announcementEnabled', 'Display top announcement banner on storefront'),
                                     text('announcement', 'Announcement Bar Message (shown to all visitors)'),
-                                    text('promoCode', 'Active Promo / Coupon Code (e.g. ROYAL10)'),
+                                    text('promoCode', 'Active Promo / Coupon Code (e.g. VWWSEASON)'),
                                     { key: 'promoDiscount', label: 'Promo Discount Percentage (%)', type: 'number' }
                                 ].map(f => (
                                     <Field key={f.key} field={f} value={form[f.key]} onChange={v => set(f.key, v)} />

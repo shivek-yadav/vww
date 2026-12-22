@@ -28,9 +28,9 @@ export function useFetch(url, initial = []) {
 }
 export function SectionTitle({ eyebrow, title, description, center = false }) { return <div className={`section-heading ${center ? 'center' : ''}`}><div className="eyebrow"><span className="eyebrow-rule"/>{eyebrow}</div><h2>{title}</h2>{description && <p>{description}</p>}</div>; }
 export function PageHero({ eyebrow, title, description, image }) { return <section className="page-hero" style={{ backgroundImage: `linear-gradient(90deg, rgba(15, 23, 42, 0.92), rgba(30, 58, 138, 0.78)), url("${image || '/vww/branding/Vijay Woollen Works Apparel Solutions.png'}")`, backgroundSize: 'cover', backgroundPosition: 'center' }}><div className="container"><div className="eyebrow light"><span className="eyebrow-rule"/>{eyebrow}</div><h1>{title}</h1>{description && <p>{description}</p>}<div className="hero-breadcrumb"><Link to="/">Home</Link><span>/</span><span>{title}</span></div></div></section>; }
-export function Loading({ label = 'Preparing something lovely...' }) { return <div className="loading-state"><span className="spinner"/>{label}</div>; }
+export function Loading({ label = 'Loading Vijay Woollen Works catalog...' }) { return <div className="loading-state"><span className="spinner"/>{label}</div>; }
 export function ErrorState({ message }) { return <div className="empty-state"><h3>We couldn't load this just yet.</h3><p>{message || 'Please make sure the API and database are running, then refresh.'}</p></div>; }
-export function Empty({ title = 'Nothing here yet', text = 'Come back soon for something wonderful.' }) { return <div className="empty-state"><h3>{title}</h3><p>{text}</p></div>; }
+export function Empty({ title = 'Nothing here yet', text = 'Come back soon for updated knitwear & uniform lines.' }) { return <div className="empty-state"><h3>{title}</h3><p>{text}</p></div>; }
 export function Status({ value }) { return <span className={`status status-${value}`}>{String(value || 'pending').replaceAll('_', ' ')}</span>; }
 export function FoodCard({ item }) {
     const { addCart, settings, cart } = useApp();
@@ -42,13 +42,9 @@ export function FoodCard({ item }) {
             <div className="food-image-wrap">
                 <img loading="lazy" src={item.image || photoFallback} alt={item.name} />
                 <div className="food-tags">
-                    {item.vegetarian ? (
-                        <span className="food-tag veg"><Leaf size={12} /> Veg</span>
-                    ) : (
-                        <span className="food-tag nonveg">Non-veg</span>
-                    )}
+                    <span className="food-tag veg"><Award size={12} /> Factory Direct</span>
                     {item.popular && <span className="food-tag best">Bestseller</span>}
-                    {item.featured && <span className="food-tag chef"><Award size={12} /> Factory Pick</span>}
+                    {item.featured && <span className="food-tag chef"><Award size={12} /> Top Line</span>}
                 </div>
                 {!item.available && (
                     <div className="sold-out-overlay">
@@ -58,8 +54,8 @@ export function FoodCard({ item }) {
             </div>
             <div className="food-body">
                 <div className="food-overline">
-                    {item.category?.name || 'House Speciality'}
-                    {item.prepMinutes ? ` · ${item.prepMinutes} mins` : ''}
+                    {item.category?.name || 'School & Winter Uniform'}
+                    {item.prepMinutes ? ` · MOQ ${item.prepMinutes} pcs` : ''}
                 </div>
                 <h3>{item.name}</h3>
                 <p>{item.description}</p>

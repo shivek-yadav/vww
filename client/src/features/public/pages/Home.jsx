@@ -6,6 +6,7 @@ import {
     Download, Factory, Tag, Layers, Star, Maximize2, X
 } from 'lucide-react';
 import { useFetch, Loading, ErrorState } from '../../../components/UI';
+import { YouTubeSection } from '../../../components/YouTubeSection';
 import { useApp } from '../../../context/AppContext';
 import toast from 'react-hot-toast';
 import { api } from '../../../api';
@@ -888,6 +889,9 @@ export function Home() {
                     </div>
                 </div>
             </section>
+
+            {/* YOUTUBE FACTORY & PRODUCT VIDEO SHOWCASE */}
+            <YouTubeSection homePageData={homePageData} />
 
             {/* VERIFIED CLIENT TESTIMONIALS */}
             {reviews.length > 0 && (

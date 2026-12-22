@@ -1,9 +1,10 @@
 import { useState } from 'react';
-import { FileText, ChevronRight, Save, Layers, Tag, Info, Sliders, ShieldCheck } from 'lucide-react';
+import { FileText, ChevronRight, Save, Layers, Tag, Info, Sliders, ShieldCheck, Youtube, Plus, Trash2 } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { api } from '../../../api';
 import { useFetch } from '../../../components/UI';
 import { AdminHeading, Modal, ImageField } from '../components/AdminShared';
+import { extractYouTubeId, getYouTubeThumbUrl } from '../../../utils/youtube';
 
 const defaultSlides = [
     {
@@ -89,7 +90,11 @@ export function AdminContent() {
         description: '',
         published: true,
         slides: defaultSlides,
-        offers: defaultOffers
+        offers: defaultOffers,
+        youtubeChannelUrl: 'https://www.youtube.com/@vijaywoollenwork',
+        youtubeHeading: 'Watch Our Factory & Product Videos on YouTube',
+        youtubeSubtitle: 'See our Ludhiana knitting machines, wholesale school sweater & blazer manufacturing, quality checks, and pan-India dispatch in action.',
+        youtubeVideos: []
     });
 
     // State for About Page
@@ -136,7 +141,11 @@ export function AdminContent() {
                     ...parsedBody.offers,
                     card1: { ...defaultOffers.card1, ...(parsedBody.offers?.card1 || {}) },
                     card2: { ...defaultOffers.card2, ...(parsedBody.offers?.card2 || {}) }
-                } : defaultOffers
+                } : defaultOffers,
+                youtubeChannelUrl: parsedBody.youtubeChannelUrl || 'https://www.youtube.com/@vijaywoollenwork',
+                youtubeHeading: parsedBody.youtubeHeading || 'Watch Our Factory & Product Videos on YouTube',
+                youtubeSubtitle: parsedBody.youtubeSubtitle || 'See our Ludhiana knitting machines, wholesale school sweater & blazer manufacturing, quality checks, and pan-India dispatch in action.',
+                youtubeVideos: Array.isArray(parsedBody.youtubeVideos) ? parsedBody.youtubeVideos : []
             });
         } else if (slug === 'about') {
             setActiveTab('story');
@@ -179,7 +188,11 @@ export function AdminContent() {
                     published: homeData.published,
                     body: JSON.stringify({
                         slides: homeData.slides,
-                        offers: homeData.offers
+                        offers: homeData.offers,
+                        youtubeChannelUrl: homeData.youtubeChannelUrl,
+                        youtubeHeading: homeData.youtubeHeading,
+                        youtubeSubtitle: homeData.youtubeSubtitle,
+                        youtubeVideos: homeData.youtubeVideos
                     })
                 };
             } else if (selected === 'about') {
@@ -339,6 +352,26 @@ export function AdminContent() {
                                 }}
                             >
                                 <Tag size={16} /> Bumper Offers Section
+                            </button>
+                            <button
+                                type="button"
+                                onClick={() => setActiveTab('videos')}
+                                style={{
+                                    padding: '10px 18px',
+                                    border: 'none',
+                                    background: 'none',
+                                    cursor: 'pointer',
+                                    fontWeight: '700',
+                                    fontSize: '14px',
+                                    display: 'flex',
+                                    alignItems: 'center',
+                                    gap: '8px',
+                                    borderBottom: activeTab === 'videos' ? '2px solid #dc2626' : 'none',
+                                    color: activeTab === 'videos' ? '#dc2626' : '#64748b',
+                                    marginBottom: '-2px'
+                                }}
+                            >
+                                <Youtube size={16} /> YouTube Videos ({homeData.youtubeVideos?.length || 0})
                             </button>
                             <button
                                 type="button"
@@ -634,7 +667,145 @@ export function AdminContent() {
                             </div>
                         )}
 
-                        {/* TAB 3: GENERAL */}
+                        {/* TAB 3: YOUTUBE VIDEOS */}
+                        {activeTab === 'videos' && (
+                            <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+                                <div style={{ background: '#fef2f2', border: '1px solid #fecaca', borderRadius: '10px', padding: '14px' }}>
+                                    <h4 style={{ margin: '0 0 10px', fontSize: '14px', fontWeight: '800', color: '#991b1b', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                                        <Youtube size={17} /> YouTube Channel & Section Heading
+                                    </h4>
+                                    <div style={{ display: 'grid', gap: '10px' }}>
+                                        <label>
+                                            Official YouTube Channel URL
+                                            <input
+                                                type="url"
+                                                value={homeData.youtubeChannelUrl || ''}
+                                                onChange={e => setHomeData(p => ({ ...p, youtubeChannelUrl: e.target.value }))}
+                                                placeholder="https://www.youtube.com/@vijaywoollenwork"
+                                            />
+                                        </label>
+                                        <label>
+                                            Video Section Headline
+                                            <input
+                                                type="text"
+                                                value={homeData.youtubeHeading || ''}
+                                                onChange={e => setHomeData(p => ({ ...p, youtubeHeading: e.target.value }))}
+                                                placeholder="Watch Our Factory & Product Videos on YouTube"
+                                            />
+                                        </label>
+                                        <label>
+                                            Video Section Subtitle
+                                            <textarea
+                                                rows={2}
+                                                value={homeData.youtubeSubtitle || ''}
+                                                onChange={e => setHomeData(p => ({ ...p, youtubeSubtitle: e.target.value }))}
+                                            />
+                                        </label>
+                                    </div>
+                                </div>
+
+                                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                                    <strong style={{ fontSize: '14px', color: '#0f172a' }}>
+                                        Embedded YouTube Videos ({homeData.youtubeVideos?.length || 0})
+                                    </strong>
+                                    <button
+                                        type="button"
+                                        className="admin-primary"
+                                        style={{ gap: '6px', background: '#dc2626', borderColor: '#dc2626' }}
+                                        onClick={() => setHomeData(p => ({
+                                            ...p,
+                                            youtubeVideos: [
+                                                ...(p.youtubeVideos || []),
+                                                { title: '', url: '', category: 'Factory Tour', description: '' }
+                                            ]
+                                        }))}
+                                    >
+                                        <Plus size={15} /> Add YouTube Video
+                                    </button>
+                                </div>
+
+                                {(!homeData.youtubeVideos || homeData.youtubeVideos.length === 0) ? (
+                                    <div style={{ padding: '20px', textAlign: 'center', background: '#f8fafc', border: '1px dashed #cbd5e1', borderRadius: '8px', fontSize: '13px', color: '#64748b' }}>
+                                        No individual video links added yet. Click <strong>Add YouTube Video</strong> and paste any YouTube link (watch URL, youtu.be, or YouTube Shorts link) to embed it live on the homepage & showcase page!
+                                    </div>
+                                ) : (
+                                    <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+                                        {homeData.youtubeVideos.map((vid, idx) => {
+                                            const parsedId = extractYouTubeId(vid.url);
+                                            const thumb = getYouTubeThumbUrl(vid.url);
+                                            return (
+                                                <div key={idx} style={{ background: '#f8fafc', border: '1px solid #cbd5e1', borderRadius: '10px', padding: '14px', display: 'grid', gridTemplateColumns: thumb ? '120px 1fr' : '1fr', gap: '14px', alignItems: 'start' }}>
+                                                    {thumb && (
+                                                        <img
+                                                            src={thumb}
+                                                            alt="Thumbnail"
+                                                            style={{ width: '120px', height: '68px', objectFit: 'cover', borderRadius: '6px', border: '1px solid #e2e8f0' }}
+                                                        />
+                                                    )}
+                                                    <div style={{ display: 'grid', gap: '8px' }}>
+                                                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                                                            <strong style={{ fontSize: '13px', color: parsedId ? '#16a34a' : '#dc2626' }}>
+                                                                Video #{idx + 1} · {parsedId ? `✓ Valid ID (${parsedId})` : 'Paste a valid YouTube link'}
+                                                            </strong>
+                                                            <button
+                                                                type="button"
+                                                                onClick={() => setHomeData(p => ({
+                                                                    ...p,
+                                                                    youtubeVideos: p.youtubeVideos.filter((_, i) => i !== idx)
+                                                                }))}
+                                                                style={{ background: 'none', border: 'none', color: '#dc2626', cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: '4px', fontSize: '12px', fontWeight: '700' }}
+                                                            >
+                                                                <Trash2 size={14} /> Remove
+                                                            </button>
+                                                        </div>
+                                                        <label>
+                                                            YouTube Video Link (Watch, Share, or Shorts URL) *
+                                                            <input
+                                                                type="text"
+                                                                value={vid.url || ''}
+                                                                placeholder="https://www.youtube.com/watch?v=... or https://youtube.com/shorts/..."
+                                                                onChange={e => setHomeData(p => ({
+                                                                    ...p,
+                                                                    youtubeVideos: p.youtubeVideos.map((x, i) => i === idx ? { ...x, url: e.target.value } : x)
+                                                                }))}
+                                                            />
+                                                        </label>
+                                                        <div style={{ display: 'grid', gridTemplateColumns: '1fr 180px', gap: '8px' }}>
+                                                            <label>
+                                                                Video Title *
+                                                                <input
+                                                                    type="text"
+                                                                    value={vid.title || ''}
+                                                                    placeholder="e.g. School Sweater Knitting & Quality Check"
+                                                                    onChange={e => setHomeData(p => ({
+                                                                        ...p,
+                                                                        youtubeVideos: p.youtubeVideos.map((x, i) => i === idx ? { ...x, title: e.target.value } : x)
+                                                                    }))}
+                                                                />
+                                                            </label>
+                                                            <label>
+                                                                Badge / Tag
+                                                                <input
+                                                                    type="text"
+                                                                    value={vid.category || ''}
+                                                                    placeholder="Factory Tour"
+                                                                    onChange={e => setHomeData(p => ({
+                                                                        ...p,
+                                                                        youtubeVideos: p.youtubeVideos.map((x, i) => i === idx ? { ...x, category: e.target.value } : x)
+                                                                    }))}
+                                                                />
+                                                            </label>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            );
+                                        })}
+                                    </div>
+                                )}
+                            </div>
+                        )}
+
+                        {/* TAB 4: GENERAL */}
                         {activeTab === 'general' && (
                             <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
                                 <label>
@@ -847,7 +1018,145 @@ export function AdminContent() {
                             </div>
                         )}
 
-                        {/* TAB 3: GENERAL */}
+                        {/* TAB 3: YOUTUBE VIDEOS */}
+                        {activeTab === 'videos' && (
+                            <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+                                <div style={{ background: '#fef2f2', border: '1px solid #fecaca', borderRadius: '10px', padding: '14px' }}>
+                                    <h4 style={{ margin: '0 0 10px', fontSize: '14px', fontWeight: '800', color: '#991b1b', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                                        <Youtube size={17} /> YouTube Channel & Section Heading
+                                    </h4>
+                                    <div style={{ display: 'grid', gap: '10px' }}>
+                                        <label>
+                                            Official YouTube Channel URL
+                                            <input
+                                                type="url"
+                                                value={homeData.youtubeChannelUrl || ''}
+                                                onChange={e => setHomeData(p => ({ ...p, youtubeChannelUrl: e.target.value }))}
+                                                placeholder="https://www.youtube.com/@vijaywoollenwork"
+                                            />
+                                        </label>
+                                        <label>
+                                            Video Section Headline
+                                            <input
+                                                type="text"
+                                                value={homeData.youtubeHeading || ''}
+                                                onChange={e => setHomeData(p => ({ ...p, youtubeHeading: e.target.value }))}
+                                                placeholder="Watch Our Factory & Product Videos on YouTube"
+                                            />
+                                        </label>
+                                        <label>
+                                            Video Section Subtitle
+                                            <textarea
+                                                rows={2}
+                                                value={homeData.youtubeSubtitle || ''}
+                                                onChange={e => setHomeData(p => ({ ...p, youtubeSubtitle: e.target.value }))}
+                                            />
+                                        </label>
+                                    </div>
+                                </div>
+
+                                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                                    <strong style={{ fontSize: '14px', color: '#0f172a' }}>
+                                        Embedded YouTube Videos ({homeData.youtubeVideos?.length || 0})
+                                    </strong>
+                                    <button
+                                        type="button"
+                                        className="admin-primary"
+                                        style={{ gap: '6px', background: '#dc2626', borderColor: '#dc2626' }}
+                                        onClick={() => setHomeData(p => ({
+                                            ...p,
+                                            youtubeVideos: [
+                                                ...(p.youtubeVideos || []),
+                                                { title: '', url: '', category: 'Factory Tour', description: '' }
+                                            ]
+                                        }))}
+                                    >
+                                        <Plus size={15} /> Add YouTube Video
+                                    </button>
+                                </div>
+
+                                {(!homeData.youtubeVideos || homeData.youtubeVideos.length === 0) ? (
+                                    <div style={{ padding: '20px', textAlign: 'center', background: '#f8fafc', border: '1px dashed #cbd5e1', borderRadius: '8px', fontSize: '13px', color: '#64748b' }}>
+                                        No individual video links added yet. Click <strong>Add YouTube Video</strong> and paste any YouTube link (watch URL, youtu.be, or YouTube Shorts link) to embed it live on the homepage & showcase page!
+                                    </div>
+                                ) : (
+                                    <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+                                        {homeData.youtubeVideos.map((vid, idx) => {
+                                            const parsedId = extractYouTubeId(vid.url);
+                                            const thumb = getYouTubeThumbUrl(vid.url);
+                                            return (
+                                                <div key={idx} style={{ background: '#f8fafc', border: '1px solid #cbd5e1', borderRadius: '10px', padding: '14px', display: 'grid', gridTemplateColumns: thumb ? '120px 1fr' : '1fr', gap: '14px', alignItems: 'start' }}>
+                                                    {thumb && (
+                                                        <img
+                                                            src={thumb}
+                                                            alt="Thumbnail"
+                                                            style={{ width: '120px', height: '68px', objectFit: 'cover', borderRadius: '6px', border: '1px solid #e2e8f0' }}
+                                                        />
+                                                    )}
+                                                    <div style={{ display: 'grid', gap: '8px' }}>
+                                                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                                                            <strong style={{ fontSize: '13px', color: parsedId ? '#16a34a' : '#dc2626' }}>
+                                                                Video #{idx + 1} · {parsedId ? `✓ Valid ID (${parsedId})` : 'Paste a valid YouTube link'}
+                                                            </strong>
+                                                            <button
+                                                                type="button"
+                                                                onClick={() => setHomeData(p => ({
+                                                                    ...p,
+                                                                    youtubeVideos: p.youtubeVideos.filter((_, i) => i !== idx)
+                                                                }))}
+                                                                style={{ background: 'none', border: 'none', color: '#dc2626', cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: '4px', fontSize: '12px', fontWeight: '700' }}
+                                                            >
+                                                                <Trash2 size={14} /> Remove
+                                                            </button>
+                                                        </div>
+                                                        <label>
+                                                            YouTube Video Link (Watch, Share, or Shorts URL) *
+                                                            <input
+                                                                type="text"
+                                                                value={vid.url || ''}
+                                                                placeholder="https://www.youtube.com/watch?v=... or https://youtube.com/shorts/..."
+                                                                onChange={e => setHomeData(p => ({
+                                                                    ...p,
+                                                                    youtubeVideos: p.youtubeVideos.map((x, i) => i === idx ? { ...x, url: e.target.value } : x)
+                                                                }))}
+                                                            />
+                                                        </label>
+                                                        <div style={{ display: 'grid', gridTemplateColumns: '1fr 180px', gap: '8px' }}>
+                                                            <label>
+                                                                Video Title *
+                                                                <input
+                                                                    type="text"
+                                                                    value={vid.title || ''}
+                                                                    placeholder="e.g. School Sweater Knitting & Quality Check"
+                                                                    onChange={e => setHomeData(p => ({
+                                                                        ...p,
+                                                                        youtubeVideos: p.youtubeVideos.map((x, i) => i === idx ? { ...x, title: e.target.value } : x)
+                                                                    }))}
+                                                                />
+                                                            </label>
+                                                            <label>
+                                                                Badge / Tag
+                                                                <input
+                                                                    type="text"
+                                                                    value={vid.category || ''}
+                                                                    placeholder="Factory Tour"
+                                                                    onChange={e => setHomeData(p => ({
+                                                                        ...p,
+                                                                        youtubeVideos: p.youtubeVideos.map((x, i) => i === idx ? { ...x, category: e.target.value } : x)
+                                                                    }))}
+                                                                />
+                                                            </label>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            );
+                                        })}
+                                    </div>
+                                )}
+                            </div>
+                        )}
+
+                        {/* TAB 4: GENERAL */}
                         {activeTab === 'general' && (
                             <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
                                 <ImageField

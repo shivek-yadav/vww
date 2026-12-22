@@ -166,6 +166,13 @@ export function ProductDetails() {
                 const p = res.data.data;
                 setProduct(p);
                 window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+                if (p?.name) {
+                    document.title = `${p.name} (Wholesale ₹${p.price}) | Vijay Woollen Works`;
+                    const descEl = document.querySelector('meta[name="description"]');
+                    if (descEl && p.description) {
+                        descEl.setAttribute('content', `${p.name} — ₹${p.price}/pc wholesale rate. ${p.description.slice(0, 140)}`);
+                    }
+                }
 
                 // Determine appropriate size mode based on product name/category
                 const text = (p.name + ' ' + (p.category?.name || '')).toLowerCase();

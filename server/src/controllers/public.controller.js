@@ -12,6 +12,7 @@ const publicSettings = (s) => s ? {
     mapUrl: s.mapUrl,
     instagram: s.instagram,
     facebook: s.facebook,
+    youtube: s.youtube || 'https://www.youtube.com/@vijaywoollenwork',
     openingHours: s.openingHours,
     bookingEnabled: s.bookingEnabled,
     orderingEnabled: s.orderingEnabled,

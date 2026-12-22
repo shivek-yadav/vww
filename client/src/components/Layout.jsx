@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef } from 'react';
 import { NavLink, Link, useLocation, useNavigate, Outlet } from 'react-router-dom';
 import {
-    Phone, Mail, MapPin, Instagram, Facebook, Menu as MenuIcon, X,
+    Phone, Mail, MapPin, Instagram, Facebook, Youtube, Menu as MenuIcon, X,
     ShoppingBag, UserRound, ArrowRight, Clock, Heart, LogOut, Sparkles,
     ShieldCheck, CalendarDays, Award, MessageCircle, FileText, Factory,
     ChevronRight, Building2, Package
@@ -371,11 +371,14 @@ export function Footer() {
                         <div style={{ marginTop: '14px', fontSize: '12px', color: '#fbbf24' }}>
                             <strong>GSTIN:</strong> 03AWNPV3468J1ZX · <strong>MSME Udyam:</strong> Certified
                         </div>
-                        <div className="footer-social" style={{ marginTop: '16px', display: 'flex', gap: '12px' }}>
-                            <a href="https://www.indiamart.com/vijay-woolen-work-ludhiana/" target="_blank" rel="noreferrer" title="IndiaMART Profile" style={{ color: '#ffffff' }}>
+                        <div className="footer-social" style={{ marginTop: '16px', display: 'flex', gap: '14px', flexWrap: 'wrap' }}>
+                            <a href={settings.youtube || 'https://www.youtube.com/@vijaywoollenwork'} target="_blank" rel="noreferrer" title="YouTube Channel" style={{ color: '#fca5a5', display: 'inline-flex', alignItems: 'center', gap: '5px' }}>
+                                <Youtube size={18} /> YouTube
+                            </a>
+                            <a href="https://www.indiamart.com/vijay-woolen-work-ludhiana/" target="_blank" rel="noreferrer" title="IndiaMART Profile" style={{ color: '#ffffff', display: 'inline-flex', alignItems: 'center', gap: '5px' }}>
                                 <Award size={18} /> IndiaMART
                             </a>
-                            <a href="https://www.instagram.com/vijaywoolenwork" target="_blank" rel="noreferrer" title="Instagram" style={{ color: '#ffffff' }}>
+                            <a href={settings.instagram || 'https://www.instagram.com/vijaywoolenwork'} target="_blank" rel="noreferrer" title="Instagram" style={{ color: '#ffffff', display: 'inline-flex', alignItems: 'center', gap: '5px' }}>
                                 <Instagram size={18} /> Instagram
                             </a>
                         </div>

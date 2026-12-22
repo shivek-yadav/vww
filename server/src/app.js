@@ -37,9 +37,6 @@ const origins = [
   'https://www.vijaywoollenwork.in',
   'https://vijaywoollenwork.in',
   'https://vww-wine.vercel.app',
-  'https://dakshayani-restaurant-xi.vercel.app',
-  'https://dakshayani-restaurant-krvpevjyz-shivek-yadav.vercel.app',
-  'https://dakshayani-restaurant-mn1k.vercel.app',
   'http://localhost:5173',
   ...clientUrls
 ];

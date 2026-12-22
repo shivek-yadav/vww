@@ -16,7 +16,7 @@ if (process.env.NODE_ENV !== 'test') {
     try {
         await connectDatabase();
         console.log('MongoDB connected');
-        app.listen(port, () => console.log(`Dakshayani API listening on http://localhost:${port}`));
+        app.listen(port, () => console.log(`Vijay Woollen Works API listening on http://localhost:${port}`));
     }
     catch (e) {
         console.error('MongoDB connection failed:', e.message);

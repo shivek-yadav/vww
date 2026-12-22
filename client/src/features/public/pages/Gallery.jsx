@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { ArrowUpRight, X } from 'lucide-react';
 import { useFetch, PageHero, Loading, ErrorState } from '../../../components/UI';
+import { YouTubeSection } from '../../../components/YouTubeSection';
 
 export function Gallery() {
     const { data: photos, loading, error } = useFetch('/gallery');
@@ -110,6 +111,9 @@ export function Gallery() {
                     )}
                 </div>
             </section>
+
+            {/* YouTube Factory & Product Video Showcase */}
+            <YouTubeSection />
 
             {/* Lightbox Modal */}
             {lightbox && (

@@ -13,346 +13,119 @@ let store = null;
 let initialized = false;
 
 const initialCategories = [
-  { _id: '671500000000000000000001', name: 'Signature Curries', slug: 'signature-curries', description: 'Slow-simmered royal classics', sortOrder: 0, published: true },
-  { _id: '671500000000000000000002', name: 'Tandoor & Grills', slug: 'tandoor-grills', description: 'Flame-kissed favourites from the charcoal hearth', sortOrder: 1, published: true },
-  { _id: '671500000000000000000003', name: 'Biryani & Rice', slug: 'biryani-rice', description: 'Fragrant basmati layered with royal spices', sortOrder: 2, published: true },
-  { _id: '671500000000000000000004', name: 'Indian Breads', slug: 'indian-breads', description: 'Freshly baked breads from our earthen tandoor', sortOrder: 3, published: true },
-  { _id: '671500000000000000000005', name: 'Starters & Chaat', slug: 'starters-chaat', description: 'Crisp, tangy and flavourful beginnings', sortOrder: 4, published: true },
-  { _id: '671500000000000000000006', name: 'Desserts & Drinks', slug: 'desserts-drinks', description: 'A sweet and refreshing final note', sortOrder: 5, published: true }
+  { _id: '671500000000000000000001', name: 'School Uniform Sweaters (Full Sleeve)', slug: 'school-uniforms', description: 'Durable V-neck and round-neck acrylic-wool school sweaters (Standard ₹135–₹310 | Premium ₹205–₹395).', sortOrder: 0, published: true },
+  { _id: '671500000000000000000002', name: 'Full Uniform Sets, Shirts, Blazers & Skirts', slug: 'school-uniform-sets', description: 'Complete school dress sets, shirts, pants, blazers, skirts and tunics.', sortOrder: 1, published: true },
+  { _id: '671500000000000000000003', name: 'College, Polo & Collar T-Shirts', slug: 'college-uniforms', description: 'School house T-shirts, polo collar T-shirts and academy sportswear.', sortOrder: 2, published: true },
+  { _id: '671500000000000000000004', name: 'Tracksuits & Fleece Hoodies', slug: 'hoodies-tracksuits', description: 'Athletic school tracksuits and heavy fleece winter hoodies.', sortOrder: 3, published: true }
 ];
-
-const img = (id, w = 900) => `https://images.unsplash.com/${id}?auto=format&fit=crop&w=${w}&q=85`;
 
 const initialMenu = [
   {
     _id: '671600000000000000000001',
-    name: 'Royal Paneer Lababdar',
-    slug: 'royal-paneer-lababdar',
+    name: 'Classic V-Neck School Woollen Sweater',
+    slug: 'classic-v-neck-school-woollen-sweater',
     category: '671500000000000000000001',
-    price: 349,
-    description: 'Soft cottage cheese simmered in a velvety tomato-cashew gravy, finished with fresh churned cream.',
-    image: img('photo-1631452180519-c014fe946bc7'),
+    price: 145,
+    description: '100% pure acrylic anti-pilling school sweater knitted in Ludhiana. Sizes 24–44 available.',
+    image: '/vww/branding/Vijay Woollen Works Apparel Solutions.png',
     vegetarian: true,
     featured: true,
     popular: true,
     spicy: false,
     available: true,
     published: true,
-    prepMinutes: 25
+    prepMinutes: 50
   },
   {
     _id: '671600000000000000000002',
-    name: 'Dakshayani Butter Chicken',
-    slug: 'dakshayani-butter-chicken',
-    category: '671500000000000000000001',
-    price: 429,
-    description: 'Tender tandoori chicken folded into our famous smoky makhani sauce with aromatic fenugreek.',
-    image: img('photo-1603894584373-5ac82b2ae398'),
-    vegetarian: false,
+    name: 'School Uniform Woollen Blazer',
+    slug: 'school-uniform-woollen-blazer',
+    category: '671500000000000000000002',
+    price: 456,
+    description: 'Tailored school blazer with brass buttons and crest embroidery. Sizes 24–42 available.',
+    image: '/vww/categories/Vijay Woollen Works Uniform Solutions.png',
+    vegetarian: true,
     featured: true,
     popular: true,
     spicy: false,
     available: true,
     published: true,
     prepMinutes: 30
-  },
-  {
-    _id: '671600000000000000000003',
-    name: 'Dal Makhani Heritage',
-    slug: 'dal-makhani-heritage',
-    category: '671500000000000000000001',
-    price: 299,
-    description: 'Black lentils slow-cooked overnight with fresh white butter, mild spices and cream.',
-    image: img('photo-1546833999-b9f581a1996d'),
-    vegetarian: true,
-    featured: true,
-    popular: true,
-    spicy: false,
-    available: true,
-    published: true,
-    prepMinutes: 20
-  },
-  {
-    _id: '671600000000000000000004',
-    name: 'Kadhai Paneer Masala',
-    slug: 'kadhai-paneer-masala',
-    category: '671500000000000000000001',
-    price: 329,
-    description: 'Paneer, bell peppers and freshly crushed coriander seeds tossed in a fiery kadhai gravy.',
-    image: img('photo-1631452180519-c014fe946bc7'),
-    vegetarian: true,
-    featured: false,
-    popular: false,
-    spicy: true,
-    available: true,
-    published: true,
-    prepMinutes: 25
-  },
-  {
-    _id: '671600000000000000000005',
-    name: 'Tandoori Chicken Tikka',
-    slug: 'tandoori-chicken-tikka',
-    category: '671500000000000000000002',
-    price: 389,
-    description: 'Hung-curd marinated chicken charred over live coals, served with mint coriander chutney.',
-    image: img('photo-1599487488170-d11ec9c172f0'),
-    vegetarian: false,
-    featured: true,
-    popular: true,
-    spicy: true,
-    available: true,
-    published: true,
-    prepMinutes: 25
-  },
-  {
-    _id: '671600000000000000000006',
-    name: 'Malai Soya Chaap',
-    slug: 'malai-soya-chaap',
-    category: '671500000000000000000002',
-    price: 319,
-    description: 'Creamy, cardamom-infused soya morsels roasted with cheese and butter.',
-    image: img('photo-1626777552726-4a6b54e52b27'),
-    vegetarian: true,
-    featured: false,
-    popular: false,
-    spicy: false,
-    available: true,
-    published: true,
-    prepMinutes: 20
-  },
-  {
-    _id: '671600000000000000000007',
-    name: 'Hyderabadi Dum Biryani',
-    slug: 'hyderabadi-dum-biryani',
-    category: '671500000000000000000003',
-    price: 399,
-    description: 'Slow-sealed basmati rice layered with spiced marinated chicken, saffron milk and caramelised onions.',
-    image: img('photo-1563379091339-03246963d96c'),
-    vegetarian: false,
-    featured: true,
-    popular: true,
-    spicy: true,
-    available: true,
-    published: true,
-    prepMinutes: 35
-  },
-  {
-    _id: '671600000000000000000008',
-    name: 'Awadhi Vegetable Dum Biryani',
-    slug: 'awadhi-vegetable-dum-biryani',
-    category: '671500000000000000000003',
-    price: 329,
-    description: 'Fragrant basmati rice cooked on slow steam with royal vegetables, mint, kewra and saffron.',
-    image: img('photo-1563379091339-03246963d96c'),
-    vegetarian: true,
-    featured: false,
-    popular: true,
-    spicy: false,
-    available: true,
-    published: true,
-    prepMinutes: 30
-  },
-  {
-    _id: '671600000000000000000009',
-    name: 'Garlic Butter Naan',
-    slug: 'garlic-butter-naan',
-    category: '671500000000000000000004',
-    price: 89,
-    description: 'Fresh leavened tandoor bread infused with garlic, chopped cilantro and melted butter.',
-    image: img('photo-1610057099431-d73a1c9d2f2f'),
-    vegetarian: true,
-    featured: false,
-    popular: true,
-    spicy: false,
-    available: true,
-    published: true,
-    prepMinutes: 10
-  },
-  {
-    _id: '671600000000000000000010',
-    name: 'Amritsari Stuffed Kulcha',
-    slug: 'amritsari-stuffed-kulcha',
-    category: '671500000000000000000004',
-    price: 119,
-    description: 'Crisp layered tandoori bread stuffed with spiced potatoes, onions and pomegranate seeds.',
-    image: img('photo-1626777552726-4a6b54e52b27'),
-    vegetarian: true,
-    featured: false,
-    popular: false,
-    spicy: false,
-    available: true,
-    published: true,
-    prepMinutes: 15
-  },
-  {
-    _id: '671600000000000000000011',
-    name: 'Dahi Ke Kebab',
-    slug: 'dahi-ke-kebab',
-    category: '671500000000000000000005',
-    price: 279,
-    description: 'Velvety hung curd patties spiced with green chillies and roasted cumin, fried crisp and golden.',
-    image: img('photo-1546833999-b9f581a1996d'),
-    vegetarian: true,
-    featured: false,
-    popular: true,
-    spicy: false,
-    available: true,
-    published: true,
-    prepMinutes: 20
-  },
-  {
-    _id: '671600000000000000000012',
-    name: 'Palak Patta Chaat',
-    slug: 'palak-patta-chaat',
-    category: '671500000000000000000005',
-    price: 249,
-    description: 'Crispy gram-flour battered spinach leaves drizzled with sweet tamarind, cool yogurt and pomegranate.',
-    image: img('photo-1601050690597-df0568f70950'),
-    vegetarian: true,
-    featured: false,
-    popular: true,
-    spicy: false,
-    available: true,
-    published: true,
-    prepMinutes: 15
-  },
-  {
-    _id: '671600000000000000000013',
-    name: 'Gulab Jamun Shahi',
-    slug: 'gulab-jamun-shahi',
-    category: '671500000000000000000006',
-    price: 149,
-    description: 'Warm khoya dumplings steeped in rose cardamom syrup, garnished with toasted pistachios.',
-    image: img('photo-1601303516534-bf0b8650a0bc'),
-    vegetarian: true,
-    featured: false,
-    popular: true,
-    spicy: false,
-    available: true,
-    published: true,
-    prepMinutes: 10
-  },
-  {
-    _id: '671600000000000000000014',
-    name: 'Kesariya Phirni',
-    slug: 'kesariya-phirni',
-    category: '671500000000000000000006',
-    price: 169,
-    description: 'Slow-ground Kashmiri rice pudding scented with saffron, cardamom and silver leaf.',
-    image: img('photo-1666190094768-9ca57d82a59b'),
-    vegetarian: true,
-    featured: false,
-    popular: false,
-    spicy: false,
-    available: true,
-    published: true,
-    prepMinutes: 10
-  },
-  {
-    _id: '671600000000000000000015',
-    name: 'Royal Mango Lassi',
-    slug: 'royal-mango-lassi',
-    category: '671500000000000000000006',
-    price: 139,
-    description: 'Thick churned sweet yogurt blended with Alphonso mango pulp and crushed green cardamom.',
-    image: img('photo-1571006685759-4e238aac18c3'),
-    vegetarian: true,
-    featured: false,
-    popular: true,
-    spicy: false,
-    available: true,
-    published: true,
-    prepMinutes: 5
   }
 ];
 
 const initialGallery = [
-  { _id: '671700000000000000000001', title: 'The Royal Dining Room', category: 'Ambience', url: img('photo-1517248135467-4c7edcad34c4', 1200), sortOrder: 0, published: true },
-  { _id: '671700000000000000000002', title: 'An Evening at Dakshayani', category: 'Ambience', url: img('photo-1552566626-52f8b828add9', 1200), sortOrder: 1, published: true },
-  { _id: '671700000000000000000003', title: 'A Feast Worth Sharing', category: 'Food', url: img('photo-1504674900247-0877df9cc836', 1200), sortOrder: 2, published: true },
-  { _id: '671700000000000000000004', title: 'Straight from the Kitchen', category: 'Food', url: img('photo-1546833999-b9f581a1996d', 1200), sortOrder: 3, published: true },
-  { _id: '671700000000000000000005', title: 'Heritage Recipes', category: 'Food', url: img('photo-1631452180519-c014fe946bc7', 1200), sortOrder: 4, published: true },
-  { _id: '671700000000000000000006', title: 'Intimate Candlelit Tables', category: 'Ambience', url: img('photo-1414235077428-338989a2e8c0', 1200), sortOrder: 5, published: true }
+  { _id: '671700000000000000000001', title: 'Vijay Woollen Works Apparel Solutions', category: 'Manufacturing', url: '/vww/branding/Vijay Woollen Works Apparel Solutions.png', sortOrder: 0, published: true },
+  { _id: '671700000000000000000002', title: 'Vijay Woollen Works Uniform Solutions', category: 'Uniforms', url: '/vww/categories/Vijay Woollen Works Uniform Solutions.png', sortOrder: 1, published: true }
 ];
 
 const initialFaqs = [
-  { _id: '671800000000000000000001', question: 'Do I need a reservation to dine in?', answer: 'Walk-ins are warmly welcome, but we recommend reserving a table for weekends, festivals, and special celebrations.', sortOrder: 0, published: true },
-  { _id: '671800000000000000000002', question: 'Do you offer pure vegetarian and Jain options?', answer: 'Yes! Over 60% of our menu is vegetarian, prepared in dedicated cookware, with several Jain and vegan options available upon request.', sortOrder: 1, published: true },
-  { _id: '671800000000000000000003', question: 'Can I order food for home delivery?', answer: 'Yes! You can browse our full menu online, add dishes to your cart, and enjoy doorstep delivery with live status tracking.', sortOrder: 2, published: true },
-  { _id: '671800000000000000000004', question: 'How do I apply a discount coupon code?', answer: 'Enter your promo code (such as ROYAL10) at checkout to receive instant savings on your order.', sortOrder: 3, published: true },
-  { _id: '671800000000000000000005', question: 'How are table reservations confirmed?', answer: 'Once you submit a reservation request, our hospitality team reviews and confirms it. You will see the live confirmation status in your customer account.', sortOrder: 4, published: true }
+  { _id: '671800000000000000000001', question: 'What is the Minimum Order Quantity (MOQ) for wholesale uniforms?', answer: 'Standard MOQ is 50 pieces per item/colorway (30 pieces for blazers & jackets), dispatched pan-India via railway or road transport.', sortOrder: 0, published: true },
+  { _id: '671800000000000000000002', question: 'Do you provide custom school logo embroidery & private label tags?', answer: 'Yes! We offer computerized chest crest embroidery, woven neck labels, hang tags, and branded packing.', sortOrder: 1, published: true },
+  { _id: '671800000000000000000003', question: 'How do I apply a wholesale promo code?', answer: 'Enter an active promo code such as VWWSEASON at checkout to receive instant bulk savings.', sortOrder: 2, published: true }
 ];
 
 const initialTestimonials = [
-  { _id: '671900000000000000000001', name: 'Aarav Sharma', quote: 'The food was absolutely extraordinary. Every dish tasted like a celebration, and the Dal Makhani is the finest in the city.', rating: 5, published: true },
-  { _id: '671900000000000000000002', name: 'Meera Kapoor', quote: 'Such a majestic space for family dinners. The butter chicken and tandoori kulchas are legendary! Exceptional hospitality.', rating: 5, published: true },
-  { _id: '671900000000000000000003', name: 'Riya Malhotra', quote: 'A flawless balance of royal heritage recipes and modern gourmet elegance. Online ordering and prompt delivery made our weekend feast unforgettable.', rating: 5, published: true }
+  { _id: '671900000000000000000001', name: 'Rajesh Sharma (Principal)', quote: 'Excellent anti-pilling acrylic-wool sweaters and timely bulk dispatch from Ludhiana.', rating: 5, published: true },
+  { _id: '671900000000000000000002', name: 'Amit Verma (Uniform Distributor)', quote: 'Consistent sizing across sizes 20 to 44 and transparent factory wholesale rates.', rating: 5, published: true }
 ];
 
 const initialPages = [
   {
     _id: '671a00000000000000000001',
     slug: 'home',
-    title: 'A little tradition.',
-    subtitle: 'A lot of love.',
-    description: 'Gather around for soulful Indian flavours, unforgettable evenings and hospitality that feels like home.',
-    heroImage: img('photo-1517248135467-4c7edcad34c4', 1800),
+    title: 'Vijay Woollen Works',
+    subtitle: 'Manufacturer of School Uniforms & Winter Knitwear',
+    description: 'Direct factory production from Ludhiana, Punjab for schools, colleges, corporates and dealers.',
+    heroImage: '/vww/branding/Vijay Woollen Works Apparel Solutions.png',
     published: true
   },
   {
     _id: '671a00000000000000000002',
     slug: 'about',
-    title: 'Our story, served with love',
-    subtitle: 'THE HEART BEHIND DAKSHAYANI',
-    description: 'We bring people together through soulful Indian cuisine, treasured recipes, and genuine warmth across generations.',
-    heroImage: img('photo-1414235077428-338989a2e8c0', 1600),
-    published: true
-  },
-  {
-    _id: '671a00000000000000000003',
-    slug: 'menu',
-    title: 'Our Menu',
-    subtitle: 'EXPLORE OUR CULINARY CREATIONS',
-    description: 'From comforting family classics to handcrafted royal surprises. Discover your next favourite dish.',
-    heroImage: img('photo-1504674900247-0877df9cc836', 1600),
+    title: 'About Vijay Woollen Works',
+    subtitle: 'MANUFACTURING EXCELLENCE IN LUDHIANA',
+    description: 'Ludhiana’s trusted manufacturer and wholesaler of school uniforms, winter sweaters, blazers, and industrial wear.',
+    heroImage: '/vww/branding/Vijay Woollen Works Apparel Solutions.png',
     published: true
   }
 ];
 
 const initialOpeningHours = [
-  'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'
-].map(day => ({ day, open: '11:00', close: '23:00', closed: false }));
+  'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'
+].map(day => ({ day, open: '09:00', close: '20:00', closed: false }));
 
 const initialSettings = {
   _id: '671b00000000000000000001',
   key: 'primary',
-  restaurantName: 'Dakshayani',
-  tagline: 'The Art of Indian Dining',
-  phone: '+91 98765 43210',
-  email: 'hello@dakshayani.example',
-  address: 'Grand Heritage Avenue, Connaught Place, New Delhi, India',
-  city: 'New Delhi',
+  restaurantName: 'Vijay Woollen Works',
+  tagline: 'Manufacturer of School Uniforms & Winter Knitwear',
+  phone: '+91 84272 57106',
+  email: 'vijaywoolenwork@gmail.com',
+  address: 'B-V-1209, Purana Bazaar, Buhrampuri, Ludhiana - 141008, Punjab, India',
+  city: 'Ludhiana',
   mapUrl: 'https://maps.google.com',
-  instagram: 'https://instagram.com/dakshayani',
-  facebook: 'https://facebook.com/dakshayani',
+  instagram: 'https://www.instagram.com/vijaywoolenwork',
+  facebook: 'https://www.facebook.com',
+  youtube: 'https://www.youtube.com/@vijaywoollenwork',
   openingHours: initialOpeningHours,
   bookingEnabled: true,
   orderingEnabled: true,
   deliveryEnabled: true,
-  deliveryFee: 50,
-  freeDeliveryThreshold: 799,
+  deliveryFee: 0,
+  freeDeliveryThreshold: 5000,
   taxPercentage: 5,
   currencySymbol: '₹',
-  announcement: '✦ Grand Festive Offer: Get 10% off with coupon ROYAL10 ✦ Free delivery on orders above ₹799 ✦',
+  announcement: '✦ Annual Bumper Wholesale Offer: Special bulk rates on School Sweaters & Uniforms ✦ Pan-India Factory Dispatch ✦',
   announcementEnabled: true,
-  promoCode: 'ROYAL10',
-  promoDiscount: 10,
-  heroTitle: 'Where Heritage Meets Royal Flavours',
-  heroSubtitle: 'An authentic fine dining and gourmet delivery experience crafted with timeless passion',
-  heroBadge: 'ESTD. 1998 · AWARD-WINNING ROYAL INDIAN CUISINE',
-  heroImage: img('photo-1517248135467-4c7edcad34c4', 1800),
-  reservationMaxGuests: 12,
-  minReservationLeadHours: 2
+  promoCode: 'VWWSEASON',
+  promoDiscount: 15,
+  heroTitle: "India's Trusted Manufacturer of School Uniforms & Winter Knitwear",
+  heroSubtitle: 'Direct factory production from Ludhiana, Punjab for schools, colleges, corporates and dealers.',
+  heroBadge: 'GST: 03AWNPV3468J1ZX · MSME UDYAM CERTIFIED',
+  heroImage: '/vww/branding/Vijay Woollen Works Apparel Solutions.png',
+  reservationMaxGuests: 500,
+  minReservationLeadHours: 24
 };
 
 function ensureDir(dir) {

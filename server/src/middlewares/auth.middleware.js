@@ -2,7 +2,8 @@ import jwt from 'jsonwebtoken';
 import { User } from '../models/index.js';
 import { httpError } from '../lib/utils.js';
 
-const cookieName = 'dakshayani_session';
+const cookieName = 'vww_session';
+const legacyCookieName = 'dakshayani_session';
 
 const secret = () => {
   if (!process.env.JWT_SECRET || process.env.JWT_SECRET.length < 32) {
@@ -39,12 +40,14 @@ export function issueCookie(res, user) {
 }
 
 export function clearCookie(res) {
-  res.clearCookie(cookieName, {
+  const opts = {
     httpOnly: true,
     secure: isProd,
     sameSite: isProd ? 'none' : 'lax',
     path: '/',
-  });
+  };
+  res.clearCookie(cookieName, opts);
+  res.clearCookie(legacyCookieName, opts);
 }
 
 export async function requireAuth(req, res, next) {
@@ -56,7 +59,7 @@ export async function requireAuth(req, res, next) {
       token = authHeader.slice(7).trim();
     }
     if (!token) {
-      token = req.cookies?.[cookieName];
+      token = req.cookies?.[cookieName] || req.cookies?.[legacyCookieName];
     }
 
     if (!token) {
@@ -91,7 +94,7 @@ export async function optionalAuth(req, res, next) {
       token = authHeader.slice(7).trim();
     }
     if (!token) {
-      token = req.cookies?.[cookieName];
+      token = req.cookies?.[cookieName] || req.cookies?.[legacyCookieName];
     }
 
     if (!token) {

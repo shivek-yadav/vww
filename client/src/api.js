@@ -8,7 +8,7 @@ export const api = axios.create({
 
 // Automatically inject Bearer token from localStorage for bulletproof cross-origin auth
 api.interceptors.request.use((config) => {
-  const token = localStorage.getItem('dakshayani_token');
+  const token = localStorage.getItem('vww_token') || localStorage.getItem('dakshayani_token');
   if (token) {
     config.headers.Authorization = `Bearer ${token}`;
   }

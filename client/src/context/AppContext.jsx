@@ -6,7 +6,7 @@ const AppContext = createContext(null);
 
 const getStoredCart = () => {
     try {
-        return JSON.parse(localStorage.getItem('dakshayani_cart')) || [];
+        return JSON.parse(localStorage.getItem('vww_cart') || localStorage.getItem('dakshayani_cart')) || [];
     } catch {
         return [];
     }
@@ -23,7 +23,7 @@ export function AppProvider({ children }) {
     useEffect(() => {
         let active = true;
         const checkAuth = async () => {
-            const token = localStorage.getItem('dakshayani_token');
+            const token = localStorage.getItem('vww_token') || localStorage.getItem('dakshayani_token');
             if (!token) {
                 if (active) {
                     setUser(null);
@@ -47,6 +47,7 @@ export function AppProvider({ children }) {
                         return;
                     }
                 } catch {
+                    localStorage.removeItem('vww_token');
                     localStorage.removeItem('dakshayani_token');
                     if (active) setUser(null);
                 }
@@ -71,7 +72,8 @@ export function AppProvider({ children }) {
 
     // Sync cart to storage
     useEffect(() => {
-        localStorage.setItem('dakshayani_cart', JSON.stringify(cart));
+        localStorage.setItem('vww_cart', JSON.stringify(cart));
+        localStorage.removeItem('dakshayani_cart');
     }, [cart]);
 
     const addCart = (item, sizeBreakdown = null, totalQuantity = null, customization = null) => {
@@ -134,7 +136,8 @@ export function AppProvider({ children }) {
             return result.data;
         }
         if (result.data.token) {
-            localStorage.setItem('dakshayani_token', result.data.token);
+            localStorage.setItem('vww_token', result.data.token);
+            localStorage.removeItem('dakshayani_token');
         }
         setUser(result.data.user);
         return result.data.user;
@@ -146,7 +149,8 @@ export function AppProvider({ children }) {
             return result.data;
         }
         if (result.data.token) {
-            localStorage.setItem('dakshayani_token', result.data.token);
+            localStorage.setItem('vww_token', result.data.token);
+            localStorage.removeItem('dakshayani_token');
         }
         setUser(result.data.user);
         return result.data.user;
@@ -155,7 +159,8 @@ export function AppProvider({ children }) {
     const verifyEmailOtp = async ({ email, otp }) => {
         const result = await api.post('/auth/verify-email-otp', { email, otp });
         if (result.data.token) {
-            localStorage.setItem('dakshayani_token', result.data.token);
+            localStorage.setItem('vww_token', result.data.token);
+            localStorage.removeItem('dakshayani_token');
         }
         setUser(result.data.user);
         return result.data.user;
@@ -170,6 +175,7 @@ export function AppProvider({ children }) {
         try {
             await api.post('/auth/logout').catch(() => {});
         } finally {
+            localStorage.removeItem('vww_token');
             localStorage.removeItem('dakshayani_token');
             setUser(null);
             toast.success('Signed out successfully');
