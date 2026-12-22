@@ -1,63 +1,69 @@
 /* footer */
 .footer {
-    background:#28131d;
-    color:#f3e8e3;
-    padding:78px 0 0
+    background:#091326;
+    color:#cbd5e1;
+    padding:64px 0 0;
+    border-top:4px solid #1e3a8a;
 }
 .footer-grid {
     display:grid;
-    grid-template-columns:1.7fr 1fr 1fr 1.45fr;
-    gap:55px;
-    padding-bottom:60px
+    grid-template-columns:1.6fr 1fr 1fr 1.4fr;
+    gap:44px;
+    padding-bottom:48px
 }
 .footer-logo {
-    font:500 30px 'Playfair Display',serif;
-    letter-spacing:3px;
-    color:white
+    font:800 20px 'Outfit','Plus Jakarta Sans',sans-serif;
+    letter-spacing:-0.01em;
+    color:#ffffff
 }
 .footer-logo span {
-    font-size:14px;
-    color:var(--gold)
+    color:#ffffff
 }
 .footer-grid p {
-    color:#baaeb0;
-    font-size:12px;
-    margin:19px 0;
-    line-height:2
+    color:#94a3b8;
+    font-size:13px;
+    margin:14px 0;
+    line-height:1.75
 }
 .footer-grid h4 {
-    color:#f2d9b2;
-    font:600 16px 'Playfair Display',serif;
-    margin-bottom:27px
+    color:#ffffff;
+    font:700 15px 'Outfit','Plus Jakarta Sans',sans-serif;
+    letter-spacing:0.02em;
+    margin-bottom:16px
 }
 .footer-grid a:not(.footer-logo) {
     display:block;
-    color:#baaeb0;
-    font-size:12px;
-    margin:13px 0
+    color:#94a3b8;
+    font-size:13px;
+    margin:10px 0;
+    transition:color .2s ease, transform .2s ease;
 }
-.footer-grid a:hover {
-    color:white
+.footer-grid a:not(.footer-logo):hover {
+    color:#ffffff;
+    transform:translateX(2px);
 }
 .footer-contact {
     display:flex;
     align-items:start;
-    gap:12px
+    gap:10px
 }
 .footer-contact svg {
     flex-shrink:0;
-    color:var(--gold)
+    color:#fbbf24
 }
 .footer-social {
     display:flex;
-    gap:20px
+    gap:12px
 }
 .footer-social a {
-    color:var(--gold)!important
+    color:#e2e8f0!important
 }
 .footer-hours {
-    font-size:11px;
-    color:var(--gold);
+    font-size:12px;
+    color:#94a3b8;
+    display:flex;
+    align-items:center;
+    gap:8px;
     margin-top:18px
 }
 .footer-bottom {

@@ -13,6 +13,7 @@ export function MenuPage() {
     const { data: categories } = useFetch('/categories');
     const [category, setCategory] = useState(() => searchParams.get('category') || 'all');
     const [search, setSearch] = useState('');
+    const [sortBy, setSortBy] = useState('featured');
     const [activeModalImage, setActiveModalImage] = useState(null);
 
     useEffect(() => {
@@ -22,108 +23,146 @@ export function MenuPage() {
         }
     }, [searchParams]);
 
+    const categoryCounts = useMemo(() => {
+        const map = new Map();
+        for (const x of items) {
+            const cid = x.category?._id || x.category;
+            if (cid) map.set(String(cid), (map.get(String(cid)) || 0) + 1);
+        }
+        return map;
+    }, [items]);
+
     const filtered = useMemo(() => {
-        return items.filter(x => {
+        const list = items.filter(x => {
             const matchesCat = category === 'all' || x.category?._id === category || x.category?.slug === category;
-            const matchesSearch = x.name.toLowerCase().includes(search.toLowerCase()) ||
-                                  (x.description && x.description.toLowerCase().includes(search.toLowerCase()));
+            const q = search.trim().toLowerCase();
+            const matchesSearch = !q ||
+                x.name.toLowerCase().includes(q) ||
+                (x.description && x.description.toLowerCase().includes(q)) ||
+                (x.category?.name && x.category.name.toLowerCase().includes(q));
             return matchesCat && matchesSearch;
         });
-    }, [items, category, search]);
+
+        if (sortBy === 'price_asc') return [...list].sort((a, b) => Number(a.price) - Number(b.price));
+        if (sortBy === 'price_desc') return [...list].sort((a, b) => Number(b.price) - Number(a.price));
+        if (sortBy === 'name_asc') return [...list].sort((a, b) => String(a.name).localeCompare(String(b.name)));
+        return list;
+    }, [items, category, search, sortBy]);
 
     return (
         <>
             <PageHero
                 eyebrow="FACTORY DIRECT WHOLESALE CATALOG"
                 title="Uniforms & Winter Knitwear Range"
-                description="Specialized School Uniforms, Sweaters, Hoodies, Corporate Blazers, and Industrial Safety Wear from Ludhiana."
+                description="Specialized School Uniforms, Sweaters, Hoodies, Corporate Blazers, and Industrial Safety Wear manufactured in Ludhiana."
                 image="/vww/branding/Vijay Woollen Works Apparel Solutions.png"
             />
 
-            <section className="section" style={{ background: '#f8fafc', padding: '40px 0 70px' }}>
+            <section className="section" style={{ background: '#f8fafc', padding: '44px 0 80px' }}>
                 <div className="container">
-                    {/* Header Controls Bar (Left-aligned) */}
-                    <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: '12px', marginBottom: '24px' }}>
+                    {/* Header Row */}
+                    <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: '16px', marginBottom: '24px' }}>
                         <div>
-                            <h2 style={{ fontSize: '24px', fontWeight: '800', color: '#0f172a', margin: 0 }}>
-                                Browse Catalog ({filtered.length} Items)
+                            <h2 style={{ fontSize: '28px', fontWeight: '800', color: '#0f172a', margin: 0 }}>
+                                Browse Catalog ({filtered.length} {filtered.length === 1 ? 'Item' : 'Items'})
                             </h2>
-                            <small style={{ color: '#64748b', fontSize: '13px' }}>
-                                Factory direct rates · GST: 03AWNPV3468J1ZX · Minimum Order Quantities (MOQ) apply
+                            <small style={{ color: '#64748b', fontSize: '13.5px', display: 'block', marginTop: '4px' }}>
+                                Direct Ludhiana mill rates · GST: 03AWNPV3468J1ZX · Minimum Order Quantities (MOQ) apply
                             </small>
                         </div>
-                        <a 
-                            href="/vww/documents/vww_product list.pdf" 
-                            target="_blank"
-                            style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', background: '#1e3a8a', color: '#ffffff', padding: '9px 16px', borderRadius: '6px', fontWeight: '700', fontSize: '13px', textDecoration: 'none' }}
-                        >
-                            <Download size={15} /> Download PDF Product List
-                        </a>
+                        <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
+                            <a
+                                href="/vww/documents/vww_product list.pdf"
+                                target="_blank"
+                                style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', background: '#0f172a', color: '#ffffff', padding: '10px 18px', borderRadius: '8px', fontWeight: '700', fontSize: '13px', textDecoration: 'none' }}
+                            >
+                                <Download size={15} /> Download PDF Rate List
+                            </a>
+                            <Link
+                                to="/wholesale-quote"
+                                style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', background: '#eff6ff', border: '1px solid #bfdbfe', color: '#1e3a8a', padding: '10px 16px', borderRadius: '8px', fontWeight: '700', fontSize: '13px', textDecoration: 'none' }}
+                            >
+                                Custom Bulk Quote <ArrowRight size={14} />
+                            </Link>
+                        </div>
                     </div>
 
-                    {/* Filter controls */}
-                    <div className="menu-controls" style={{ marginBottom: '30px' }}>
+                    {/* Unified Enterprise Filter Toolbar */}
+                    <div className="vww-catalog-toolbar">
+                        <div className="vww-catalog-controls">
+                            {/* Search input */}
+                            <div style={{ position: 'relative', flex: '1 1 280px', maxWidth: '460px' }}>
+                                <Search size={18} style={{ position: 'absolute', left: '14px', top: '50%', transform: 'translateY(-50%)', color: '#64748b' }} />
+                                <input
+                                    placeholder="Search sweaters, blazers, tracksuits, ties, NCC..."
+                                    value={search}
+                                    onChange={e => setSearch(e.target.value)}
+                                    style={{ width: '100%', padding: '11px 38px 11px 42px', border: '1px solid #cbd5e1', borderRadius: '10px', fontSize: '14px', background: '#f8fafc', color: '#0f172a' }}
+                                />
+                                {search && (
+                                    <button
+                                        onClick={() => setSearch('')}
+                                        type="button"
+                                        aria-label="Clear search"
+                                        style={{ position: 'absolute', right: '12px', top: '50%', transform: 'translateY(-50%)', background: 'none', border: 'none', color: '#64748b', cursor: 'pointer' }}
+                                    >
+                                        <X size={15} />
+                                    </button>
+                                )}
+                            </div>
+
+                            {/* Sort + Clear */}
+                            <div style={{ display: 'flex', gap: '10px', alignItems: 'center', flexWrap: 'wrap' }}>
+                                <label style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', fontSize: '13px', fontWeight: '600', color: '#475569' }}>
+                                    Sort by:
+                                    <select
+                                        value={sortBy}
+                                        onChange={e => setSortBy(e.target.value)}
+                                        style={{ padding: '9px 12px', borderRadius: '8px', border: '1px solid #cbd5e1', background: '#ffffff', color: '#0f172a', fontWeight: '600', fontSize: '13px' }}
+                                    >
+                                        <option value="featured">Featured First</option>
+                                        <option value="price_asc">Rate: Low to High</option>
+                                        <option value="price_desc">Rate: High to Low</option>
+                                        <option value="name_asc">Name: A to Z</option>
+                                    </select>
+                                </label>
+                                {(category !== 'all' || search) && (
+                                    <button
+                                        type="button"
+                                        onClick={() => { setCategory('all'); setSearch(''); setSortBy('featured'); }}
+                                        style={{ padding: '9px 14px', borderRadius: '8px', border: '1px solid #e2e8f0', background: '#f8fafc', color: '#475569', fontSize: '12.5px', fontWeight: '700' }}
+                                    >
+                                        Reset Filters
+                                    </button>
+                                )}
+                            </div>
+                        </div>
+
                         {/* Category pills */}
-                        <div className="vww-category-pills" style={{ marginBottom: '16px' }}>
+                        <div className="vww-category-pills">
                             <button
-                                style={{
-                                    padding: '8px 18px',
-                                    borderRadius: '50px',
-                                    border: category === 'all' ? '2px solid #1e3a8a' : '1px solid #cbd5e1',
-                                    background: category === 'all' ? '#1e3a8a' : '#ffffff',
-                                    color: category === 'all' ? '#ffffff' : '#475569',
-                                    fontWeight: '700',
-                                    fontSize: '13px',
-                                    cursor: 'pointer',
-                                    whiteSpace: 'nowrap'
-                                }}
+                                className={`vww-cat-pill ${category === 'all' ? 'is-active' : ''}`}
                                 onClick={() => setCategory('all')}
                             >
                                 All Products ({items.length})
                             </button>
-                            {categories.map(c => (
-                                <button
-                                    key={c._id}
-                                    style={{
-                                        padding: '8px 18px',
-                                        borderRadius: '50px',
-                                        border: category === c._id ? '2px solid #1e3a8a' : '1px solid #cbd5e1',
-                                        background: category === c._id ? '#1e3a8a' : '#ffffff',
-                                        color: category === c._id ? '#ffffff' : '#475569',
-                                        fontWeight: '700',
-                                        fontSize: '13px',
-                                        cursor: 'pointer',
-                                        whiteSpace: 'nowrap'
-                                    }}
-                                    onClick={() => setCategory(c._id)}
-                                >
-                                    {c.name}
-                                </button>
-                            ))}
-                        </div>
-
-                        {/* Search input */}
-                        <div style={{ position: 'relative', maxWidth: '420px' }}>
-                            <Search size={18} style={{ position: 'absolute', left: '14px', top: '50%', transform: 'translateY(-50%)', color: '#94a3b8' }} />
-                            <input
-                                placeholder="Search sweaters, blazers, tracksuits, ties..."
-                                value={search}
-                                onChange={e => setSearch(e.target.value)}
-                                style={{ width: '100%', padding: '10px 38px 10px 42px', border: '1px solid #cbd5e1', borderRadius: '8px', fontSize: '14px', background: '#ffffff' }}
-                            />
-                            {search && (
-                                <button
-                                    onClick={() => setSearch('')}
-                                    type="button"
-                                    style={{ position: 'absolute', right: '12px', top: '50%', transform: 'translateY(-50%)', background: 'none', border: 'none', color: '#94a3b8', cursor: 'pointer' }}
-                                >
-                                    <X size={15} />
-                                </button>
-                            )}
+                            {categories.map(c => {
+                                const isActive = category === c._id || category === c.slug;
+                                const count = categoryCounts.get(String(c._id));
+                                return (
+                                    <button
+                                        key={c._id}
+                                        className={`vww-cat-pill ${isActive ? 'is-active' : ''}`}
+                                        onClick={() => setCategory(c._id)}
+                                    >
+                                        {c.name}{count !== undefined ? ` (${count})` : ''}
+                                    </button>
+                                );
+                            })}
                         </div>
                     </div>
 
-                    {/* Products Grid with Dynamic Image Resizing */}
+                    {/* Products Grid */}
                     {loading ? (
                         <Loading label="Loading product specifications..." />
                     ) : error ? (
@@ -134,103 +173,82 @@ export function MenuPage() {
                             text="Try another search term or select 'All Products'."
                         />
                     ) : (
-                        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(clamp(290px, 28vw, 400px), 1fr))', gap: '24px' }}>
+                        <div className="vww-product-grid">
                             {filtered.map(item => {
                                 const inCartItem = cart?.find(x => x.id === item._id);
                                 const inCartQty = inCartItem?.quantity || 0;
 
                                 return (
-                                    <div 
-                                        key={item._id}
-                                        style={{
-                                            border: '1px solid #e2e8f0',
-                                            borderRadius: '12px',
-                                            overflow: 'hidden',
-                                            background: '#ffffff',
-                                            display: 'flex',
-                                            flexDirection: 'column',
-                                            boxShadow: '0 2px 8px rgba(0,0,0,0.03)',
-                                            transition: 'transform 0.2s ease, box-shadow 0.2s ease'
-                                        }}
-                                    >
-                                        <div 
+                                    <div key={item._id} className="vww-product-card">
+                                        <div
+                                            className="vww-product-media"
                                             onClick={() => {
                                                 window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
                                                 navigate(`/products/${item.slug || item._id}`);
                                             }}
                                             title="Click to view product details & select sizes"
-                                            style={{ position: 'relative', width: '100%', height: 'clamp(320px, 32vw, 400px)', aspectRatio: '1 / 1', maxHeight: '400px', background: '#f8fafc', overflow: 'hidden', cursor: 'pointer' }}
                                         >
-                                            <img 
-                                                src={item.image} 
+                                            <img
+                                                loading="lazy"
+                                                src={item.image}
                                                 alt={item.name}
-                                                style={{ width: '100%', height: '100%', objectFit: 'cover', transition: 'transform 0.3s ease' }}
                                                 onError={(e) => { e.target.src = '/vww/branding/Vijay Woollen Works Apparel Solutions.png'; }}
                                             />
-                                            <div style={{ position: 'absolute', top: '10px', left: '10px', display: 'flex', flexDirection: 'column', gap: '4px' }}>
-                                                <span style={{ background: '#1e3a8a', color: '#ffffff', fontSize: '11px', fontWeight: '700', padding: '3px 8px', borderRadius: '4px' }}>
+                                            <div style={{ position: 'absolute', top: '12px', left: '12px', display: 'flex', flexDirection: 'column', gap: '5px' }}>
+                                                <span style={{ background: 'rgba(15, 23, 42, 0.88)', color: '#ffffff', fontSize: '11px', fontWeight: '700', padding: '4px 9px', borderRadius: '6px', backdropFilter: 'blur(4px)' }}>
                                                     MOQ: {item.prepMinutes || 50} pcs
                                                 </span>
                                                 {item.featured && (
-                                                    <span style={{ background: '#d97706', color: '#ffffff', fontSize: '10px', fontWeight: '800', padding: '2px 6px', borderRadius: '4px' }}>
-                                                        POPULAR DEMAND
+                                                    <span style={{ background: '#d97706', color: '#ffffff', fontSize: '10px', fontWeight: '800', padding: '3px 7px', borderRadius: '5px', letterSpacing: '0.03em' }}>
+                                                        BESTSELLER
                                                     </span>
                                                 )}
                                             </div>
-                                            <div 
+                                            {inCartQty > 0 && (
+                                                <span style={{ position: 'absolute', top: '12px', right: '12px', background: '#059669', color: '#ffffff', fontSize: '11px', fontWeight: '700', padding: '4px 9px', borderRadius: '6px' }}>
+                                                    In Quote: {inCartQty}
+                                                </span>
+                                            )}
+                                            <div
                                                 onClick={(e) => { e.stopPropagation(); setActiveModalImage({ url: item.image, title: item.name }); }}
-                                                style={{ position: 'absolute', bottom: '8px', right: '8px', background: 'rgba(15,23,42,0.75)', color: '#ffffff', padding: '3px 7px', borderRadius: '4px', fontSize: '10px', display: 'flex', alignItems: 'center', gap: '3px', cursor: 'pointer' }}
+                                                style={{ position: 'absolute', bottom: '10px', right: '10px', background: 'rgba(15,23,42,0.78)', color: '#ffffff', padding: '4px 8px', borderRadius: '6px', fontSize: '10.5px', fontWeight: '600', display: 'flex', alignItems: 'center', gap: '4px', cursor: 'pointer' }}
                                             >
-                                                <Maximize2 size={10} /> Enlarge
+                                                <Maximize2 size={11} /> Zoom
                                             </div>
                                         </div>
 
-                                        <div style={{ padding: '18px', display: 'flex', flexDirection: 'column', flex: 1 }}>
-                                            <small style={{ color: '#1e3a8a', fontSize: '11px', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
+                                        <div className="vww-product-body">
+                                            <small style={{ color: '#1e3a8a', fontSize: '11px', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
                                                 {item.category?.name || 'School Wear'}
                                             </small>
-                                            <h3 style={{ fontSize: '17px', fontWeight: '700', color: '#0f172a', margin: '6px 0 8px', lineHeight: '1.4' }}>
+                                            <h3 style={{ fontSize: '16px', fontWeight: '700', color: '#0f172a', margin: '6px 0 8px', lineHeight: '1.35' }}>
                                                 <Link to={`/products/${item.slug || item._id}`} onClick={() => window.scrollTo({ top: 0, left: 0, behavior: 'instant' })} style={{ color: 'inherit', textDecoration: 'none' }}>
                                                     {item.name}
                                                 </Link>
                                             </h3>
-                                            <p style={{ fontSize: '13px', color: '#64748b', lineHeight: '1.5', marginBottom: '18px', flex: 1 }}>
+                                            <p style={{ fontSize: '13px', color: '#64748b', lineHeight: '1.55', marginBottom: '16px', flex: 1, display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>
                                                 {item.description}
                                             </p>
 
-                                            {/* Price row with WhatsApp button */}
                                             <div style={{ borderTop: '1px solid #f1f5f9', paddingTop: '14px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '14px' }}>
                                                 <div>
-                                                    <small style={{ display: 'block', fontSize: '10px', color: '#94a3b8', textTransform: 'uppercase' }}>Wholesale Rate</small>
-                                                    <strong style={{ fontSize: '20px', color: '#1e3a8a', fontWeight: '800' }}>
-                                                        ₹{item.price} <span style={{ fontSize: '11px', fontWeight: '500', color: '#64748b' }}>/ pc</span>
+                                                    <small style={{ display: 'block', fontSize: '10px', color: '#94a3b8', textTransform: 'uppercase', fontWeight: '700', letterSpacing: '0.04em' }}>Mill Wholesale Rate</small>
+                                                    <strong style={{ fontSize: '21px', color: '#0f172a', fontWeight: '800' }}>
+                                                        ₹{item.price} <span style={{ fontSize: '11.5px', fontWeight: '600', color: '#64748b' }}>/ pc</span>
                                                     </strong>
                                                 </div>
-                                                <a 
+                                                <a
                                                     href={`https://wa.me/918427257106?text=Hi%20Vijay%20Woollen%20Works,%20please%20send%20rate%20card%20and%20sample%20details%20for%20${encodeURIComponent(item.name)}.`}
-                                                    target="_blank" 
+                                                    target="_blank"
                                                     rel="noreferrer"
                                                     onClick={(e) => e.stopPropagation()}
                                                     title="Inquire via WhatsApp"
-                                                    style={{
-                                                        background: '#22c55e',
-                                                        color: '#ffffff',
-                                                        borderRadius: '6px',
-                                                        padding: '8px 14px',
-                                                        display: 'inline-flex',
-                                                        alignItems: 'center',
-                                                        gap: '6px',
-                                                        fontSize: '13px',
-                                                        fontWeight: '700',
-                                                        textDecoration: 'none',
-                                                        boxShadow: '0 2px 6px rgba(34,197,94,0.3)'
-                                                    }}
+                                                    style={{ background: '#ecfdf5', border: '1px solid #bbf7d0', color: '#15803d', borderRadius: '8px', padding: '8px 12px', display: 'inline-flex', alignItems: 'center', gap: '5px', fontSize: '12.5px', fontWeight: '700', textDecoration: 'none' }}
                                                 >
-                                                    <MessageCircle size={15} /> WhatsApp
+                                                    <MessageCircle size={14} /> WhatsApp
                                                 </a>
                                             </div>
 
-                                            {/* Primary Bottom Action: Select Sizes & Order */}
                                             <Link
                                                 to={`/products/${item.slug || item._id}`}
                                                 onClick={() => window.scrollTo({ top: 0, left: 0, behavior: 'instant' })}
@@ -239,16 +257,15 @@ export function MenuPage() {
                                                     textAlign: 'center',
                                                     background: '#1e3a8a',
                                                     color: '#ffffff',
-                                                    borderRadius: '8px',
-                                                    padding: '12px 16px',
+                                                    borderRadius: '9px',
+                                                    padding: '11px 14px',
                                                     display: 'flex',
                                                     alignItems: 'center',
                                                     justifyContent: 'center',
-                                                    gap: '8px',
-                                                    fontSize: '14px',
-                                                    fontWeight: '800',
-                                                    textDecoration: 'none',
-                                                    boxShadow: '0 4px 12px rgba(30,58,138,0.22)'
+                                                    gap: '7px',
+                                                    fontSize: '13.5px',
+                                                    fontWeight: '700',
+                                                    textDecoration: 'none'
                                                 }}
                                             >
                                                 Select Sizes & Order <ArrowRight size={15} />

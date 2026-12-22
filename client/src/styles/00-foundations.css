@@ -81,11 +81,11 @@ img {
 h1,h2,h3,h4,p {
     margin-top:0
 }
-h1,h2,h3 {
-    font-family:'Playfair Display',Georgia,serif
+h1,h2,h3,h4 {
+    font-family:'Outfit','Plus Jakarta Sans',sans-serif
 }
 h1,h2 {
-    letter-spacing:-.035em
+    letter-spacing:-.025em
 }
 h2 em,h1 em {
     color:var(--gold);
@@ -195,11 +195,11 @@ p {
 }
 .btn-gold {
     background:var(--gold);
-    color:#24180f
+    color:#ffffff
 }
 .btn-gold:hover {
-    background:#d7b173;
-    box-shadow:0 8px 25px #0002
+    background:var(--gold-dark);
+    box-shadow:0 8px 25px rgba(217,119,6,.25)
 }
 .btn-outline {
     border:1px solid var(--wine);

@@ -205,193 +205,154 @@ export function Home() {
     const activeSlide = heroSlides[currentSlide];
 
     return (
-        <div className="vww-home-container" style={{ width: '100%', overflowX: 'hidden' }}>
-            {/* HERO SLIDER SECTION (RESPONSIVE SPLIT LAYOUT WITH LARGE DYNAMIC IMAGE) */}
-            <section className="vww-hero-slider" style={{ position: 'relative', background: '#0b1329', color: '#ffffff', minHeight: '580px', overflow: 'hidden' }}>
-                {/* Ambient Soft Backdrop Glow */}
-                <div 
+        <div className="vww-home-container">
+            {/* EXECUTIVE CORPORATE HERO SLIDER */}
+            <section className="vww-hero-section">
+                <div className="vww-hero-grid-pattern" />
+                <div
                     className="vww-slide-backdrop"
                     style={{
                         position: 'absolute',
                         inset: 0,
-                        backgroundImage: `radial-gradient(circle at 75% 50%, rgba(30,58,138,0.4) 0%, rgba(11,19,41,0.96) 70%), url('${activeSlide.image}')`,
+                        backgroundImage: `radial-gradient(circle at 78% 45%, rgba(37,99,235,0.28) 0%, rgba(7,16,36,0.96) 68%), url('${activeSlide.image}')`,
                         backgroundSize: 'cover',
                         backgroundPosition: 'center',
-                        filter: 'blur(30px) opacity(0.25)',
-                        transform: 'scale(1.1)',
+                        filter: 'blur(34px) opacity(0.28)',
+                        transform: 'scale(1.08)',
                         transition: 'all 0.7s ease-in-out'
                     }}
                 />
 
-                <div className="container" style={{ position: 'relative', zIndex: 2, padding: 'clamp(32px, 4vw, 56px) clamp(50px, 5.5vw, 70px)', display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(clamp(260px, 32vw, 460px), 1fr))', gap: 'clamp(20px, 3vw, 40px)', alignItems: 'center' }}>
-                    {/* Left Column: Text Content */}
+                <div className="container vww-hero-inner">
+                    {/* Left Column */}
                     <div>
-                        <div style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', background: 'rgba(217,119,6,0.2)', border: '1px solid #d97706', color: '#fbbf24', padding: '6px 14px', borderRadius: '50px', fontSize: '12px', fontWeight: '700', marginBottom: '18px', letterSpacing: '0.04em' }}>
-                            <Sparkles size={14} />
+                        <div className="vww-hero-badge">
+                            <Sparkles size={13} />
                             {activeSlide.badge}
                         </div>
 
-                        <h1 style={{ fontSize: 'clamp(28px, 4vw, 44px)', fontWeight: '800', lineHeight: '1.2', color: '#ffffff', marginBottom: '18px', letterSpacing: '-0.02em' }}>
+                        <h1 className="vww-hero-title">
                             {activeSlide.title}
                         </h1>
 
-                        <p style={{ fontSize: 'clamp(14px, 1.4vw, 16px)', lineHeight: '1.65', color: '#cbd5e1', marginBottom: '30px' }}>
+                        <p className="vww-hero-subtitle">
                             {activeSlide.subtitle}
                         </p>
 
-                        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '14px', alignItems: 'center', marginBottom: '32px' }}>
+                        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '14px', alignItems: 'center' }}>
                             {activeSlide.ctaPrimary.to ? (
-                                <Link to={activeSlide.ctaPrimary.to} className="btn" style={{ background: '#2563eb', color: '#ffffff', padding: '12px 24px', borderRadius: '6px', fontWeight: '700', fontSize: '15px', display: 'inline-flex', alignItems: 'center', gap: '8px', textDecoration: 'none', boxShadow: '0 4px 14px rgba(37,99,235,0.4)' }}>
-                                    {activeSlide.ctaPrimary.text} <ArrowRight size={18} />
-                                </Link>
+                                activeSlide.ctaPrimary.to.startsWith('#') ? (
+                                    <a href={activeSlide.ctaPrimary.to} className="vww-btn-primary">
+                                        {activeSlide.ctaPrimary.text} <ArrowRight size={17} />
+                                    </a>
+                                ) : (
+                                    <Link to={activeSlide.ctaPrimary.to} className="vww-btn-primary">
+                                        {activeSlide.ctaPrimary.text} <ArrowRight size={17} />
+                                    </Link>
+                                )
                             ) : null}
 
                             {activeSlide.ctaSecondary.href ? (
-                                <a href={activeSlide.ctaSecondary.href} target="_blank" rel="noreferrer" className="btn" style={{ background: 'rgba(255,255,255,0.12)', border: '1px solid rgba(255,255,255,0.25)', color: '#ffffff', padding: '12px 22px', borderRadius: '6px', fontWeight: '600', fontSize: '15px', display: 'inline-flex', alignItems: 'center', gap: '8px', textDecoration: 'none' }}>
+                                <a href={activeSlide.ctaSecondary.href} target="_blank" rel="noreferrer" className="vww-btn-glass">
                                     {activeSlide.ctaSecondary.text}
                                 </a>
                             ) : activeSlide.ctaSecondary.to ? (
-                                <Link to={activeSlide.ctaSecondary.to} className="btn" style={{ background: 'rgba(255,255,255,0.12)', border: '1px solid rgba(255,255,255,0.25)', color: '#ffffff', padding: '12px 22px', borderRadius: '6px', fontWeight: '600', fontSize: '15px', display: 'inline-flex', alignItems: 'center', gap: '8px', textDecoration: 'none' }}>
+                                <Link to={activeSlide.ctaSecondary.to} className="vww-btn-glass">
                                     {activeSlide.ctaSecondary.text}
                                 </Link>
                             ) : null}
                         </div>
 
-                        <div style={{ fontSize: '12px', color: '#94a3b8', fontWeight: '600', letterSpacing: '0.05em' }}>
-                            {activeSlide.tagline}
+                        {/* Enterprise Scale Metrics Bar */}
+                        <div className="vww-hero-metrics">
+                            <div className="vww-metric-item">
+                                <strong>{products.length || 324}+</strong>
+                                <span>Uniform & Knitwear SKUs</span>
+                            </div>
+                            <div className="vww-metric-item">
+                                <strong>{categories.length || 11}</strong>
+                                <span>Product Lines</span>
+                            </div>
+                            <div className="vww-metric-item">
+                                <strong>30–50 pcs</strong>
+                                <span>Direct Mill MOQ</span>
+                            </div>
+                            <div className="vww-metric-item">
+                                <strong>Pan-India</strong>
+                                <span>Railway & Road Cargo</span>
+                            </div>
                         </div>
                     </div>
 
-                    {/* Right Column: Large Dynamic Showcase Image Adjusting to Screen Size */}
-                    <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', width: '100%' }}>
-                        <div 
+                    {/* Right Column: Showcase Card */}
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: '12px', alignItems: 'center', width: '100%' }}>
+                        <div
+                            className="vww-hero-frame"
                             onClick={() => setActiveModalImage({ url: activeSlide.image, title: activeSlide.title })}
                             title="Click to view full screen"
-                            style={{ 
-                                width: '100%', 
-                                maxWidth: '560px', 
-                                height: 'clamp(260px, 28vw, 390px)', 
-                                background: 'rgba(15, 23, 42, 0.85)', 
-                                border: '1px solid rgba(255, 255, 255, 0.18)', 
-                                borderRadius: '16px', 
-                                padding: '10px', 
-                                boxShadow: '0 20px 50px rgba(0, 0, 0, 0.5)', 
-                                overflow: 'hidden',
-                                cursor: 'pointer',
-                                display: 'flex',
-                                alignItems: 'center',
-                                justifyContent: 'center',
-                                position: 'relative'
-                            }}
                         >
-                            <img 
-                                src={activeSlide.image} 
-                                alt={activeSlide.title} 
-                                style={{ 
-                                    width: '100%', 
-                                    height: '100%', 
-                                    objectFit: 'contain', 
-                                    borderRadius: '10px',
-                                    transition: 'transform 0.4s ease'
-                                }} 
-                            />
-                            <div style={{ position: 'absolute', bottom: '12px', right: '12px', background: 'rgba(15,23,42,0.85)', color: '#ffffff', padding: '5px 9px', borderRadius: '6px', fontSize: '11px', display: 'flex', alignItems: 'center', gap: '4px' }}>
-                                <Maximize2 size={12} /> Full Screen
+                            <img src={activeSlide.image} alt={activeSlide.title} />
+                            <div style={{ position: 'absolute', bottom: '14px', right: '14px', background: 'rgba(15,23,42,0.85)', color: '#ffffff', padding: '5px 10px', borderRadius: '8px', fontSize: '11px', fontWeight: '600', display: 'flex', alignItems: 'center', gap: '5px', backdropFilter: 'blur(4px)' }}>
+                                <Maximize2 size={12} /> Full View
+                            </div>
+                        </div>
+
+                        {/* Clean Bottom Controls for Slider */}
+                        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', width: '100%', padding: '0 4px' }}>
+                            <span style={{ fontSize: '11.5px', color: '#94a3b8', fontWeight: '600', letterSpacing: '0.04em' }}>
+                                {activeSlide.tagline}
+                            </span>
+                            <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                                <button
+                                    onClick={prevSlide}
+                                    aria-label="Previous Slide"
+                                    style={{ width: '34px', height: '34px', borderRadius: '50%', background: 'rgba(255,255,255,0.1)', border: '1px solid rgba(255,255,255,0.2)', color: '#ffffff', display: 'flex', alignItems: 'center', justifyContent: 'center' }}
+                                >
+                                    <ChevronLeft size={18} />
+                                </button>
+                                <div style={{ display: 'flex', gap: '6px' }}>
+                                    {heroSlides.map((_, idx) => (
+                                        <button
+                                            key={idx}
+                                            onClick={() => setCurrentSlide(idx)}
+                                            aria-label={`Go to slide ${idx + 1}`}
+                                            style={{
+                                                width: idx === currentSlide ? '24px' : '8px',
+                                                height: '8px',
+                                                borderRadius: '4px',
+                                                background: idx === currentSlide ? '#fbbf24' : 'rgba(255,255,255,0.3)',
+                                                border: 'none',
+                                                transition: 'all 0.3s ease'
+                                            }}
+                                        />
+                                    ))}
+                                </div>
+                                <button
+                                    onClick={nextSlide}
+                                    aria-label="Next Slide"
+                                    style={{ width: '34px', height: '34px', borderRadius: '50%', background: 'rgba(255,255,255,0.1)', border: '1px solid rgba(255,255,255,0.2)', color: '#ffffff', display: 'flex', alignItems: 'center', justifyContent: 'center' }}
+                                >
+                                    <ChevronRight size={18} />
+                                </button>
                             </div>
                         </div>
                     </div>
                 </div>
-
-                {/* Slider Navigation Arrows & Dots */}
-                <button 
-                    onClick={prevSlide}
-                    aria-label="Previous Slide"
-                    className="vww-slider-arrow"
-                    style={{ 
-                        position: 'absolute', 
-                        left: '12px', 
-                        top: '50%', 
-                        transform: 'translateY(-50%)', 
-                        background: 'rgba(15, 23, 42, 0.75)', 
-                        border: '1.5px solid rgba(255, 255, 255, 0.25)', 
-                        color: '#ffffff', 
-                        borderRadius: '50%', 
-                        width: '40px', 
-                        height: '40px', 
-                        display: 'flex', 
-                        alignItems: 'center', 
-                        justifyContent: 'center', 
-                        cursor: 'pointer', 
-                        zIndex: 10,
-                        backdropFilter: 'blur(6px)',
-                        boxShadow: '0 4px 14px rgba(0, 0, 0, 0.4)',
-                        transition: 'all 0.2s ease'
-                    }}
-                >
-                    <ChevronLeft size={22} />
-                </button>
-                <button 
-                    onClick={nextSlide}
-                    aria-label="Next Slide"
-                    className="vww-slider-arrow"
-                    style={{ 
-                        position: 'absolute', 
-                        right: '12px', 
-                        top: '50%', 
-                        transform: 'translateY(-50%)', 
-                        background: 'rgba(15, 23, 42, 0.75)', 
-                        border: '1.5px solid rgba(255, 255, 255, 0.25)', 
-                        color: '#ffffff', 
-                        borderRadius: '50%', 
-                        width: '40px', 
-                        height: '40px', 
-                        display: 'flex', 
-                        alignItems: 'center', 
-                        justifyContent: 'center', 
-                        cursor: 'pointer', 
-                        zIndex: 10,
-                        backdropFilter: 'blur(6px)',
-                        boxShadow: '0 4px 14px rgba(0, 0, 0, 0.4)',
-                        transition: 'all 0.2s ease'
-                    }}
-                >
-                    <ChevronRight size={22} />
-                </button>
-
-                {/* Slide Indicators */}
-                <div style={{ position: 'absolute', bottom: '18px', left: '50%', transform: 'translateX(-50%)', display: 'flex', gap: '8px', zIndex: 10 }}>
-                    {heroSlides.map((_, idx) => (
-                        <button
-                            key={idx}
-                            onClick={() => setCurrentSlide(idx)}
-                            aria-label={`Go to slide ${idx + 1}`}
-                            style={{
-                                width: idx === currentSlide ? '28px' : '8px',
-                                height: '8px',
-                                borderRadius: '4px',
-                                background: idx === currentSlide ? '#3b82f6' : 'rgba(255,255,255,0.3)',
-                                border: 'none',
-                                cursor: 'pointer',
-                                transition: 'all 0.3s ease'
-                            }}
-                        />
-                    ))}
-                </div>
             </section>
 
             {/* FACTORY TRUST HIGHLIGHTS */}
-            <div style={{ background: '#f8fafc', borderBottom: '1px solid #e2e8f0', padding: '24px 0' }}>
-                <div className="container" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(230px, 1fr))', gap: '20px' }}>
+            <div className="vww-trust-strip">
+                <div className="container vww-trust-grid">
                     {factoryHighlights.map((feat, i) => (
-                        <div key={i} style={{ display: 'flex', gap: '14px', alignItems: 'flex-start' }}>
-                            <div style={{ background: '#eff6ff', color: '#1e3a8a', padding: '12px', borderRadius: '8px', flexShrink: 0 }}>
-                                <feat.icon size={22} />
+                        <div key={i} className="vww-trust-card">
+                            <div className="vww-trust-icon">
+                                <feat.icon size={21} />
                             </div>
                             <div>
                                 <strong style={{ display: 'block', fontSize: '15px', color: '#0f172a', fontWeight: '700' }}>
                                     {feat.title}
                                 </strong>
-                                <small style={{ color: '#64748b', fontSize: '13px', lineHeight: '1.4', display: 'block', marginTop: '2px' }}>
+                                <small style={{ color: '#64748b', fontSize: '12.5px', lineHeight: '1.5', display: 'block', marginTop: '3px' }}>
                                     {feat.description}
                                 </small>
                             </div>
@@ -400,73 +361,73 @@ export function Home() {
                 </div>
             </div>
 
-            {/* DAILY OFFERS & BUMPER DEALS SECTION WITH DYNAMIC RESIZING */}
-            <section id="offers" className="section" style={{ background: '#fffbeb', borderBottom: '1px solid #fef3c7', padding: '50px 0' }}>
+            {/* INSTITUTIONAL CONTRACTS & SEASONAL OFFERS */}
+            <section id="offers" className="vww-offers-section">
                 <div className="container">
-                    <div style={{ textAlign: 'center', maxWidth: '700px', margin: '0 auto 40px' }}>
-                        <span style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', color: '#b45309', fontWeight: '700', fontSize: '13px', textTransform: 'uppercase', letterSpacing: '0.06em' }}>
-                            <Tag size={16} /> {offersData.tagline || 'Seasonal Wholesale Promotions'}
+                    <div style={{ textAlign: 'center', maxWidth: '720px', margin: '0 auto 42px' }}>
+                        <span className="vww-section-kicker">
+                            <Tag size={14} /> {offersData.tagline || 'Seasonal Wholesale Promotions'}
                         </span>
-                        <h2 style={{ fontSize: '32px', fontWeight: '800', color: '#78350f', marginTop: '6px' }}>
+                        <h2 className="vww-section-title">
                             {offersData.title || 'Daily Offers & Annual Bumper Deals'}
                         </h2>
-                        <p style={{ color: '#92400e', fontSize: '15px' }}>
+                        <p style={{ color: '#475569', fontSize: '15px', margin: 0 }}>
                             {offersData.subtitle || 'Factory-direct discounts on bulk bookings for schools, institutions, and dealers across India.'}
                         </p>
                     </div>
 
-                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(clamp(300px, 42vw, 540px), 1fr))', gap: '26px' }}>
+                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(clamp(290px, 42vw, 540px), 1fr))', gap: '28px' }}>
                         {/* Offer Card 1 */}
-                        <div style={{ background: '#ffffff', borderRadius: '14px', border: '1px solid #fde68a', overflow: 'hidden', boxShadow: '0 8px 24px rgba(217,119,6,0.1)', display: 'flex', flexDirection: 'column' }}>
-                            <div 
+                        <div className="vww-offer-card">
+                            <div
                                 onClick={() => setActiveModalImage({ url: offersData.card1?.image || '/vww/offers/Vijay Woollen Works Annual Bumper Offer (1).png', title: offersData.card1?.title || 'Annual Bumper Wholesale Offer' })}
                                 title="Click to view full screen"
-                                style={{ position: 'relative', width: '100%', height: 'clamp(280px, 30vw, 420px)', background: '#0f172a', cursor: 'pointer', overflow: 'hidden' }}
+                                style={{ position: 'relative', width: '100%', height: 'clamp(260px, 28vw, 390px)', background: '#0b1630', cursor: 'pointer', overflow: 'hidden' }}
                             >
-                                <img 
-                                    src={offersData.card1?.image || '/vww/offers/Vijay Woollen Works Annual Bumper Offer (1).png'} 
-                                    alt={offersData.card1?.title || 'Annual Bumper Offer'} 
+                                <img
+                                    src={offersData.card1?.image || '/vww/offers/Vijay Woollen Works Annual Bumper Offer (1).png'}
+                                    alt={offersData.card1?.title || 'Annual Bumper Offer'}
                                     style={{ width: '100%', height: '100%', objectFit: 'contain' }}
                                 />
-                                <span style={{ position: 'absolute', top: '12px', right: '12px', background: '#dc2626', color: '#ffffff', padding: '5px 12px', borderRadius: '4px', fontSize: '11px', fontWeight: '800' }}>
+                                <span style={{ position: 'absolute', top: '14px', right: '14px', background: '#dc2626', color: '#ffffff', padding: '5px 12px', borderRadius: '6px', fontSize: '11px', fontWeight: '800', letterSpacing: '0.04em' }}>
                                     {offersData.card1?.badge || 'LIMITED TIME DEAL'}
                                 </span>
-                                <div style={{ position: 'absolute', bottom: '10px', right: '10px', background: 'rgba(15,23,42,0.85)', color: '#ffffff', padding: '4px 8px', borderRadius: '4px', fontSize: '11px', display: 'flex', alignItems: 'center', gap: '4px' }}>
-                                    <Maximize2 size={12} /> Click to Enlarge
+                                <div style={{ position: 'absolute', bottom: '12px', right: '12px', background: 'rgba(15,23,42,0.85)', color: '#ffffff', padding: '5px 10px', borderRadius: '6px', fontSize: '11px', fontWeight: '600', display: 'flex', alignItems: 'center', gap: '5px' }}>
+                                    <Maximize2 size={12} /> Enlarge Poster
                                 </div>
                             </div>
                             <div style={{ padding: '24px', display: 'flex', flexDirection: 'column', flex: 1 }}>
-                                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '10px', marginBottom: '8px' }}>
+                                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '10px', marginBottom: '10px' }}>
                                     <h3 style={{ fontSize: '20px', fontWeight: '800', color: '#0f172a', margin: 0 }}>
                                         {offersData.card1?.title || 'Annual Bumper Wholesale Offer'}
                                     </h3>
-                                    <span style={{ fontSize: '11px', background: '#fef3c7', color: '#92400e', fontWeight: '700', padding: '3px 8px', borderRadius: '4px', whiteSpace: 'nowrap' }}>
+                                    <span style={{ fontSize: '11px', background: '#fef3c7', color: '#92400e', fontWeight: '700', padding: '4px 10px', borderRadius: '6px', whiteSpace: 'nowrap' }}>
                                         {offersData.card1?.moq || 'MOQ: 50+'}
                                     </span>
                                 </div>
-                                <p style={{ fontSize: '14px', color: '#475569', lineHeight: '1.6', marginBottom: '16px', flex: 1 }}>
+                                <p style={{ fontSize: '14px', color: '#475569', lineHeight: '1.65', marginBottom: '18px', flex: 1 }}>
                                     {offersData.card1?.subtitle || 'Special reduced rate contracts for complete school sets (Sweaters, Blazers, Ties, and Belts). Pre-book your season demand with 50% advance and guaranteed dispatch schedule.'}
                                 </p>
                                 <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
                                     <div style={{ display: 'flex', gap: '10px' }}>
-                                        <a 
+                                        <a
                                             href={`https://wa.me/918427257106?text=${encodeURIComponent(offersData.card1?.whatsappMsg || 'Hi Vijay Woollen Works, please share details for the Annual Bumper Offer.')}`}
-                                            target="_blank" 
+                                            target="_blank"
                                             rel="noreferrer"
-                                            style={{ flex: 1, textAlign: 'center', background: '#22c55e', color: '#ffffff', padding: '11px 14px', borderRadius: '6px', fontWeight: '700', fontSize: '13px', textDecoration: 'none', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '6px' }}
+                                            style={{ flex: 1, textAlign: 'center', background: '#16a34a', color: '#ffffff', padding: '11px 14px', borderRadius: '8px', fontWeight: '700', fontSize: '13.5px', textDecoration: 'none', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '6px' }}
                                         >
                                             <MessageCircle size={15} /> Claim on WhatsApp
                                         </a>
-                                        <Link 
+                                        <Link
                                             to="/wholesale-quote"
-                                            style={{ textAlign: 'center', background: '#1e3a8a', color: '#ffffff', padding: '11px 18px', borderRadius: '6px', fontWeight: '700', fontSize: '13px', textDecoration: 'none' }}
+                                            style={{ textAlign: 'center', background: '#0f172a', color: '#ffffff', padding: '11px 18px', borderRadius: '8px', fontWeight: '700', fontSize: '13.5px', textDecoration: 'none' }}
                                         >
-                                            Quote
+                                            Get Quote
                                         </Link>
                                     </div>
-                                    <Link 
+                                    <Link
                                         to="/products?category=school-uniforms"
-                                        style={{ textAlign: 'center', background: '#eff6ff', border: '1px solid #bfdbfe', color: '#1e3a8a', padding: '9px 14px', borderRadius: '6px', fontWeight: '700', fontSize: '13px', textDecoration: 'none', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '6px' }}
+                                        style={{ textAlign: 'center', background: '#eff6ff', border: '1px solid #bfdbfe', color: '#1e3a8a', padding: '10px 14px', borderRadius: '8px', fontWeight: '700', fontSize: '13px', textDecoration: 'none', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '6px' }}
                                     >
                                         Explore School Uniform Sweaters Range <ArrowRight size={14} />
                                     </Link>
@@ -475,63 +436,63 @@ export function Home() {
                         </div>
 
                         {/* Offer Card 2 */}
-                        <div style={{ background: '#ffffff', borderRadius: '14px', border: '1px solid #fde68a', overflow: 'hidden', boxShadow: '0 8px 24px rgba(217,119,6,0.1)', display: 'flex', flexDirection: 'column' }}>
-                            <div 
+                        <div className="vww-offer-card">
+                            <div
                                 onClick={() => setActiveModalImage({ url: offersData.card2?.image || '/vww/offers/Vijay Woollen Works Wholesale Offer.png', title: offersData.card2?.title || 'Pre-Winter Bulk Booking Rate' })}
                                 title="Click to view full screen"
-                                style={{ position: 'relative', width: '100%', height: 'clamp(280px, 30vw, 420px)', background: '#0f172a', cursor: 'pointer', overflow: 'hidden' }}
+                                style={{ position: 'relative', width: '100%', height: 'clamp(260px, 28vw, 390px)', background: '#0b1630', cursor: 'pointer', overflow: 'hidden' }}
                             >
-                                <img 
-                                    src={offersData.card2?.image || '/vww/offers/Vijay Woollen Works Wholesale Offer.png'} 
-                                    alt={offersData.card2?.title || 'Wholesale Offer'} 
+                                <img
+                                    src={offersData.card2?.image || '/vww/offers/Vijay Woollen Works Wholesale Offer.png'}
+                                    alt={offersData.card2?.title || 'Wholesale Offer'}
                                     style={{ width: '100%', height: '100%', objectFit: 'contain' }}
                                 />
-                                <span style={{ position: 'absolute', top: '12px', right: '12px', background: '#2563eb', color: '#ffffff', padding: '5px 12px', borderRadius: '4px', fontSize: '11px', fontWeight: '800' }}>
+                                <span style={{ position: 'absolute', top: '14px', right: '14px', background: '#1d4ed8', color: '#ffffff', padding: '5px 12px', borderRadius: '6px', fontSize: '11px', fontWeight: '800', letterSpacing: '0.04em' }}>
                                     {offersData.card2?.badge || 'PRE-WINTER DISCOUNT'}
                                 </span>
-                                <div style={{ position: 'absolute', bottom: '10px', right: '10px', background: 'rgba(15,23,42,0.85)', color: '#ffffff', padding: '4px 8px', borderRadius: '4px', fontSize: '11px', display: 'flex', alignItems: 'center', gap: '4px' }}>
-                                    <Maximize2 size={12} /> Click to Enlarge
+                                <div style={{ position: 'absolute', bottom: '12px', right: '12px', background: 'rgba(15,23,42,0.85)', color: '#ffffff', padding: '5px 10px', borderRadius: '6px', fontSize: '11px', fontWeight: '600', display: 'flex', alignItems: 'center', gap: '5px' }}>
+                                    <Maximize2 size={12} /> Enlarge Poster
                                 </div>
                             </div>
                             <div style={{ padding: '24px', display: 'flex', flexDirection: 'column', flex: 1 }}>
-                                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '10px', marginBottom: '8px' }}>
+                                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '10px', marginBottom: '10px' }}>
                                     <h3 style={{ fontSize: '20px', fontWeight: '800', color: '#0f172a', margin: 0 }}>
                                         {offersData.card2?.title || 'Pre-Winter Bulk Booking Rate'}
                                     </h3>
-                                    <span style={{ fontSize: '11px', background: '#dbeafe', color: '#1e40af', fontWeight: '700', padding: '3px 8px', borderRadius: '4px', whiteSpace: 'nowrap' }}>
+                                    <span style={{ fontSize: '11px', background: '#dbeafe', color: '#1e40af', fontWeight: '700', padding: '4px 10px', borderRadius: '6px', whiteSpace: 'nowrap' }}>
                                         {offersData.card2?.moq || 'Direct Dispatch'}
                                     </span>
                                 </div>
-                                <p style={{ fontSize: '14px', color: '#475569', lineHeight: '1.6', marginBottom: '16px', flex: 1 }}>
+                                <p style={{ fontSize: '14px', color: '#475569', lineHeight: '1.65', marginBottom: '18px', flex: 1 }}>
                                     {offersData.card2?.subtitle || 'Lock in factory rates on V-neck school uniform pullovers and athletic tracksuits before peak season yarn price spikes. Free sample swatch dispatch for institutional committees.'}
                                 </p>
                                 <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
-                                    <a 
+                                    <a
                                         href={`https://wa.me/918427257106?text=${encodeURIComponent(offersData.card2?.whatsappMsg || 'Hi Vijay Woollen Works, please share details for Pre-Winter Bulk Booking.')}`}
-                                        target="_blank" 
+                                        target="_blank"
                                         rel="noreferrer"
-                                        style={{ textAlign: 'center', background: '#22c55e', color: '#ffffff', padding: '11px 14px', borderRadius: '6px', fontWeight: '700', fontSize: '13px', textDecoration: 'none', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '6px' }}
+                                        style={{ textAlign: 'center', background: '#16a34a', color: '#ffffff', padding: '11px 14px', borderRadius: '8px', fontWeight: '700', fontSize: '13.5px', textDecoration: 'none', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '6px' }}
                                     >
                                         <MessageCircle size={15} /> Claim on WhatsApp
                                     </a>
                                     <div style={{ display: 'flex', gap: '10px' }}>
-                                        <a 
+                                        <a
                                             href="tel:+918427257106"
-                                            style={{ flex: 1, textAlign: 'center', background: '#1e3a8a', color: '#ffffff', padding: '11px 14px', borderRadius: '6px', fontWeight: '700', fontSize: '13px', textDecoration: 'none', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '6px' }}
+                                            style={{ flex: 1, textAlign: 'center', background: '#0f172a', color: '#ffffff', padding: '11px 14px', borderRadius: '8px', fontWeight: '700', fontSize: '13px', textDecoration: 'none', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '6px' }}
                                         >
-                                            <Phone size={15} /> Call Factory
+                                            <Phone size={14} /> Call Factory
                                         </a>
-                                        <Link 
-                                            to="/vww/documents/vww_product list.pdf" 
+                                        <Link
+                                            to="/vww/documents/vww_product list.pdf"
                                             target="_blank"
-                                            style={{ textAlign: 'center', background: '#f1f5f9', color: '#1e293b', border: '1px solid #cbd5e1', padding: '11px 16px', borderRadius: '6px', fontWeight: '600', fontSize: '13px', textDecoration: 'none', display: 'flex', alignItems: 'center', gap: '5px' }}
+                                            style={{ textAlign: 'center', background: '#f1f5f9', color: '#1e293b', border: '1px solid #cbd5e1', padding: '11px 16px', borderRadius: '8px', fontWeight: '600', fontSize: '13px', textDecoration: 'none', display: 'flex', alignItems: 'center', gap: '5px' }}
                                         >
                                             <Download size={14} /> Catalog PDF
                                         </Link>
                                     </div>
-                                    <Link 
+                                    <Link
                                         to="/products?category=college-uniforms"
-                                        style={{ textAlign: 'center', background: '#eff6ff', border: '1px solid #bfdbfe', color: '#1e3a8a', padding: '9px 14px', borderRadius: '6px', fontWeight: '700', fontSize: '13px', textDecoration: 'none', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '6px' }}
+                                        style={{ textAlign: 'center', background: '#eff6ff', border: '1px solid #bfdbfe', color: '#1e3a8a', padding: '10px 14px', borderRadius: '8px', fontWeight: '700', fontSize: '13px', textDecoration: 'none', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '6px' }}
                                     >
                                         Explore Hoodies & Academy Wear Range <ArrowRight size={14} />
                                     </Link>
@@ -542,68 +503,46 @@ export function Home() {
                 </div>
             </section>
 
-            {/* CATEGORY-WISE PRODUCT SHOWCASE WITH RESPONSIVE PRODUCT IMAGES */}
-            <section id="products" className="section" style={{ padding: '60px 0', background: '#ffffff' }}>
+            {/* CATEGORY-WISE PRODUCT SHOWCASE */}
+            <section id="products" className="section" style={{ padding: '70px 0', background: '#ffffff' }}>
                 <div className="container">
-                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', flexWrap: 'wrap', gap: '16px', marginBottom: '32px' }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', flexWrap: 'wrap', gap: '16px', marginBottom: '28px' }}>
                         <div>
-                            <span style={{ color: '#1e3a8a', fontWeight: '700', fontSize: '13px', textTransform: 'uppercase', letterSpacing: '0.06em' }}>
+                            <span className="vww-section-kicker">
                                 Complete Product Range
                             </span>
-                            <h2 style={{ fontSize: '32px', fontWeight: '800', color: '#0f172a', marginTop: '4px' }}>
+                            <h2 className="vww-section-title">
                                 Explore Products by Category
                             </h2>
-                            <p style={{ color: '#64748b', fontSize: '15px' }}>
+                            <p style={{ color: '#64748b', fontSize: '15px', margin: 0 }}>
                                 High-durability winter wear, school uniforms, and corporate workwear manufactured to exact specifications.
                             </p>
                         </div>
-                        <Link to="/products" style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', color: '#1e3a8a', fontWeight: '700', fontSize: '15px', textDecoration: 'none' }}>
-                            View Full Catalog ({products.length} Products) <ArrowUpRight size={17} />
+                        <Link to="/products" style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', background: '#eff6ff', border: '1px solid #bfdbfe', color: '#1e3a8a', padding: '10px 16px', borderRadius: '8px', fontWeight: '700', fontSize: '13.5px', textDecoration: 'none' }}>
+                            View Full Catalog ({products.length} Products) <ArrowUpRight size={16} />
                         </Link>
                     </div>
 
-                    {/* Responsive Category Pills (Wraps on desktop, smooth on mobile) */}
+                    {/* Responsive Category Pills */}
                     <div className="vww-category-pills" style={{ marginBottom: '30px' }}>
                         <button
+                            className={`vww-cat-pill ${selectedCategory === 'all' ? 'is-active' : ''}`}
                             onClick={() => setSelectedCategory('all')}
-                            style={{
-                                padding: '8px 18px',
-                                borderRadius: '50px',
-                                border: selectedCategory === 'all' ? '2px solid #1e3a8a' : '1px solid #cbd5e1',
-                                background: selectedCategory === 'all' ? '#1e3a8a' : '#f8fafc',
-                                color: selectedCategory === 'all' ? '#ffffff' : '#475569',
-                                fontWeight: '700',
-                                fontSize: '13px',
-                                cursor: 'pointer',
-                                whiteSpace: 'nowrap',
-                                transition: 'all 0.2s ease'
-                            }}
                         >
-                            All Categories
+                            All Categories ({products.length})
                         </button>
                         {categories.map(cat => (
                             <button
                                 key={cat._id}
+                                className={`vww-cat-pill ${selectedCategory === cat._id ? 'is-active' : ''}`}
                                 onClick={() => setSelectedCategory(cat._id)}
-                                style={{
-                                    padding: '8px 18px',
-                                    borderRadius: '50px',
-                                    border: selectedCategory === cat._id ? '2px solid #1e3a8a' : '1px solid #cbd5e1',
-                                    background: selectedCategory === cat._id ? '#1e3a8a' : '#f8fafc',
-                                    color: selectedCategory === cat._id ? '#ffffff' : '#475569',
-                                    fontWeight: '700',
-                                    fontSize: '13px',
-                                    cursor: 'pointer',
-                                    whiteSpace: 'nowrap',
-                                    transition: 'all 0.2s ease'
-                                }}
                             >
                                 {cat.name}
                             </button>
                         ))}
                     </div>
 
-                    {/* Products Grid with Dynamic Image Heights */}
+                    {/* Enterprise Product Grid */}
                     {prodLoading ? (
                         <Loading label="Loading factory catalog..." />
                     ) : prodError ? (
@@ -613,73 +552,59 @@ export function Home() {
                             No items found in this category.
                         </div>
                     ) : (
-                        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(clamp(290px, 28vw, 400px), 1fr))', gap: '24px' }}>
+                        <div className="vww-product-grid">
                             {filteredProducts.slice(0, 8).map(item => (
-                                <div 
+                                <div
                                     key={item._id}
+                                    className="vww-product-card"
+                                    style={{ cursor: 'pointer' }}
                                     onClick={() => {
                                         window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
                                         navigate(`/products/${item.slug || item._id}`);
                                     }}
                                     title="Click to view details, select sizes & calculate wholesale total"
-                                    style={{
-                                        border: '1px solid #e2e8f0',
-                                        borderRadius: '12px',
-                                        overflow: 'hidden',
-                                        background: '#ffffff',
-                                        display: 'flex',
-                                        flexDirection: 'column',
-                                        boxShadow: '0 2px 8px rgba(0,0,0,0.03)',
-                                        cursor: 'pointer',
-                                        transition: 'transform 0.2s ease, box-shadow 0.2s ease'
-                                    }}
-                                    onMouseEnter={(e) => { e.currentTarget.style.transform = 'translateY(-4px)'; e.currentTarget.style.boxShadow = '0 12px 24px rgba(0,0,0,0.08)'; }}
-                                    onMouseLeave={(e) => { e.currentTarget.style.transform = 'translateY(0)'; e.currentTarget.style.boxShadow = '0 2px 8px rgba(0,0,0,0.03)'; }}
                                 >
-                                    {/* Responsive 400x400 Aspect Image Container */}
-                                    <div 
-                                        style={{ position: 'relative', width: '100%', height: 'clamp(320px, 32vw, 400px)', aspectRatio: '1 / 1', maxHeight: '400px', background: '#f8fafc', overflow: 'hidden' }}
-                                    >
-                                        <img 
-                                            src={item.image} 
+                                    <div className="vww-product-media">
+                                        <img
+                                            loading="lazy"
+                                            src={item.image}
                                             alt={item.name}
-                                            style={{ width: '100%', height: '100%', objectFit: 'cover', transition: 'transform 0.3s ease' }}
                                             onError={(e) => { e.target.src = '/vww/branding/Vijay Woollen Works Apparel Solutions.png'; }}
                                         />
-                                        <span style={{ position: 'absolute', top: '10px', left: '10px', background: '#1e3a8a', color: '#ffffff', fontSize: '11px', fontWeight: '700', padding: '3px 8px', borderRadius: '4px' }}>
+                                        <span style={{ position: 'absolute', top: '12px', left: '12px', background: 'rgba(15, 23, 42, 0.88)', color: '#ffffff', fontSize: '11px', fontWeight: '700', padding: '4px 9px', borderRadius: '6px', backdropFilter: 'blur(4px)' }}>
                                             MOQ: {item.prepMinutes || 50} pcs
                                         </span>
-                                        <div 
+                                        <div
                                             onClick={(e) => { e.stopPropagation(); setActiveModalImage({ url: item.image, title: item.name }); }}
                                             title="Click to enlarge image"
-                                            style={{ position: 'absolute', bottom: '8px', right: '8px', background: 'rgba(15,23,42,0.75)', color: '#ffffff', padding: '3px 7px', borderRadius: '4px', fontSize: '10px', display: 'flex', alignItems: 'center', gap: '3px', cursor: 'pointer' }}
+                                            style={{ position: 'absolute', bottom: '10px', right: '10px', background: 'rgba(15,23,42,0.78)', color: '#ffffff', padding: '4px 8px', borderRadius: '6px', fontSize: '10.5px', fontWeight: '600', display: 'flex', alignItems: 'center', gap: '4px', cursor: 'pointer' }}
                                         >
-                                            <Maximize2 size={10} /> Enlarge
+                                            <Maximize2 size={11} /> Zoom
                                         </div>
                                     </div>
 
-                                    <div style={{ padding: '16px', display: 'flex', flexDirection: 'column', flex: 1 }}>
-                                        <small style={{ color: '#64748b', fontSize: '12px', fontWeight: '600', textTransform: 'uppercase' }}>
+                                    <div className="vww-product-body">
+                                        <small style={{ color: '#1e3a8a', fontSize: '11px', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
                                             {item.category?.name || 'Uniform Wear'}
                                         </small>
-                                        <h3 style={{ fontSize: '16px', fontWeight: '700', color: '#0f172a', margin: '6px 0 8px', lineHeight: '1.4' }}>
+                                        <h3 style={{ fontSize: '16px', fontWeight: '700', color: '#0f172a', margin: '6px 0 8px', lineHeight: '1.35' }}>
                                             {item.name}
                                         </h3>
-                                        <p style={{ fontSize: '13px', color: '#64748b', lineHeight: '1.5', marginBottom: '16px', flex: 1, display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>
+                                        <p style={{ fontSize: '13px', color: '#64748b', lineHeight: '1.55', marginBottom: '16px', flex: 1, display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>
                                             {item.description}
                                         </p>
-                                        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', borderTop: '1px solid #f1f5f9', paddingTop: '12px', marginBottom: '12px' }}>
+                                        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', borderTop: '1px solid #f1f5f9', paddingTop: '12px', marginBottom: '14px' }}>
                                             <div>
-                                                <small style={{ display: 'block', fontSize: '10px', color: '#94a3b8', textTransform: 'uppercase' }}>Wholesale Rate</small>
-                                                <strong style={{ fontSize: '18px', color: '#1e3a8a', fontWeight: '800' }}>₹{item.price} <span style={{ fontSize: '11px', fontWeight: '500', color: '#64748b' }}>/ pc</span></strong>
+                                                <small style={{ display: 'block', fontSize: '10px', color: '#94a3b8', textTransform: 'uppercase', fontWeight: '700' }}>Mill Rate</small>
+                                                <strong style={{ fontSize: '20px', color: '#0f172a', fontWeight: '800' }}>₹{item.price} <span style={{ fontSize: '11px', fontWeight: '600', color: '#64748b' }}>/ pc</span></strong>
                                             </div>
-                                            <a 
+                                            <a
                                                 href={`https://wa.me/918427257106?text=Hi%20Vijay%20Woollen%20Works,%20I%20am%20interested%20in%20quotation%20for%20${encodeURIComponent(item.name)}.`}
-                                                target="_blank" 
+                                                target="_blank"
                                                 rel="noreferrer"
                                                 onClick={(e) => e.stopPropagation()}
                                                 title="Inquire via WhatsApp"
-                                                style={{ background: '#22c55e', color: '#ffffff', borderRadius: '6px', padding: '8px 14px', display: 'inline-flex', alignItems: 'center', gap: '6px', fontSize: '13px', fontWeight: '700', textDecoration: 'none', boxShadow: '0 2px 6px rgba(34,197,94,0.3)' }}
+                                                style={{ background: '#ecfdf5', border: '1px solid #bbf7d0', color: '#15803d', borderRadius: '8px', padding: '7px 11px', display: 'inline-flex', alignItems: 'center', gap: '5px', fontSize: '12px', fontWeight: '700', textDecoration: 'none' }}
                                             >
                                                 <MessageCircle size={14} /> WhatsApp
                                             </a>
@@ -687,10 +612,10 @@ export function Home() {
 
                                         <button
                                             type="button"
-                                            onClick={(e) => { 
-                                                e.stopPropagation(); 
+                                            onClick={(e) => {
+                                                e.stopPropagation();
                                                 window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
-                                                navigate(`/products/${item.slug || item._id}`); 
+                                                navigate(`/products/${item.slug || item._id}`);
                                             }}
                                             style={{
                                                 width: '100%',
@@ -698,17 +623,15 @@ export function Home() {
                                                 background: '#1e3a8a',
                                                 color: '#ffffff',
                                                 border: 'none',
-                                                padding: '12px 16px',
-                                                borderRadius: '8px',
-                                                fontSize: '14px',
-                                                fontWeight: '800',
+                                                padding: '11px 14px',
+                                                borderRadius: '9px',
+                                                fontSize: '13.5px',
+                                                fontWeight: '700',
                                                 cursor: 'pointer',
                                                 display: 'flex',
                                                 alignItems: 'center',
                                                 justifyContent: 'center',
-                                                gap: '8px',
-                                                boxShadow: '0 4px 12px rgba(30,58,138,0.22)',
-                                                transition: 'all 0.2s ease'
+                                                gap: '7px'
                                             }}
                                         >
                                             Select Sizes & Order <ArrowRight size={15} />
@@ -719,13 +642,58 @@ export function Home() {
                         </div>
                     )}
 
-                    <div style={{ textAlign: 'center', marginTop: '36px' }}>
-                        <Link 
+                    <div style={{ textAlign: 'center', marginTop: '40px' }}>
+                        <Link
                             to="/products"
-                            style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', background: '#1e3a8a', color: '#ffffff', padding: '12px 28px', borderRadius: '6px', fontWeight: '700', fontSize: '15px', textDecoration: 'none' }}
+                            className="vww-btn-primary"
+                            style={{ padding: '13px 28px' }}
                         >
                             Browse All {products.length} Products & Size Charts <ArrowRight size={17} />
                         </Link>
+                    </div>
+                </div>
+            </section>
+
+            {/* HOW BULK PROCUREMENT WORKS — 4-STEP ENTERPRISE PROCESS */}
+            <section style={{ background: '#f8fafc', borderTop: '1px solid #e2e8f0', borderBottom: '1px solid #e2e8f0', padding: '64px 0' }}>
+                <div className="container">
+                    <div style={{ textAlign: 'center', maxWidth: '680px', margin: '0 auto 38px' }}>
+                        <span className="vww-section-kicker">Streamlined Factory Workflow</span>
+                        <h2 className="vww-section-title">How Institutional Bulk Ordering Works</h2>
+                        <p style={{ color: '#64748b', fontSize: '15px', margin: 0 }}>
+                            Simple, transparent direct-from-Ludhiana mill process built for schools, academies, and wholesale distributors.
+                        </p>
+                    </div>
+
+                    <div className="vww-process-grid">
+                        <div className="vww-process-step">
+                            <span className="vww-step-num">01</span>
+                            <h3 style={{ fontSize: '17px', fontWeight: '700', color: '#0f172a', margin: '0 0 8px' }}>Select Products & Sizes</h3>
+                            <p style={{ fontSize: '13.5px', color: '#64748b', margin: 0, lineHeight: '1.6' }}>
+                                Browse 324+ uniform SKUs and pick size-wise quantities (20 to 44 or S to XXL) directly in the quote builder.
+                            </p>
+                        </div>
+                        <div className="vww-process-step">
+                            <span className="vww-step-num">02</span>
+                            <h3 style={{ fontSize: '17px', fontWeight: '700', color: '#0f172a', margin: '0 0 8px' }}>Custom Crest & Swatches</h3>
+                            <p style={{ fontSize: '13.5px', color: '#64748b', margin: 0, lineHeight: '1.6' }}>
+                                Request physical fabric swatches, color matching, and computerized school crest embroidery approval.
+                            </p>
+                        </div>
+                        <div className="vww-process-step">
+                            <span className="vww-step-num">03</span>
+                            <h3 style={{ fontSize: '17px', fontWeight: '700', color: '#0f172a', margin: '0 0 8px' }}>Ludhiana Mill Production</h3>
+                            <p style={{ fontSize: '13.5px', color: '#64748b', margin: 0, lineHeight: '1.6' }}>
+                                Batch knitting, tailoring, and strict quality inspection under GST & Udyam MSME registered standards.
+                            </p>
+                        </div>
+                        <div className="vww-process-step">
+                            <span className="vww-step-num">04</span>
+                            <h3 style={{ fontSize: '17px', fontWeight: '700', color: '#0f172a', margin: '0 0 8px' }}>Pan-India Cargo Dispatch</h3>
+                            <p style={{ fontSize: '13.5px', color: '#64748b', margin: 0, lineHeight: '1.6' }}>
+                                Moisture-proof packed bales dispatched with GST invoice and LR tracking via railway or road transport.
+                            </p>
+                        </div>
                     </div>
                 </div>
             </section>
@@ -786,7 +754,7 @@ export function Home() {
                         </p>
 
                         <form onSubmit={handleQuoteSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
-                            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
+                            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: '12px' }}>
                                 <div>
                                     <label style={{ display: 'block', fontSize: '12px', fontWeight: '700', color: '#334155', marginBottom: '4px' }}>
                                         Contact Person *
@@ -815,7 +783,7 @@ export function Home() {
                                 </div>
                             </div>
 
-                            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
+                            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: '12px' }}>
                                 <div>
                                     <label style={{ display: 'block', fontSize: '12px', fontWeight: '700', color: '#334155', marginBottom: '4px' }}>
                                         Phone / WhatsApp *

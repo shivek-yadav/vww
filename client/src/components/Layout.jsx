@@ -59,10 +59,10 @@ export function Header() {
         <>
             {/* Dynamic Announcement Bar configured by Admin */}
             {settings.announcementEnabled && settings.announcement && (
-                <div className="announcement-bar" style={{ background: '#0f172a', color: '#f8fafc', padding: '8px 0', borderBottom: '1px solid #1e293b' }}>
-                    <div className="container announcement-inner" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '13px' }}>
-                        <span className="announcement-text" style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', fontWeight: '500' }}>
-                            <Sparkles size={14} className="announcement-sparkle" style={{ color: '#f59e0b' }} />
+                <div className="announcement-bar">
+                    <div className="container announcement-inner">
+                        <span className="announcement-text">
+                            <Sparkles size={14} className="announcement-sparkle" />
                             {settings.announcement}
                         </span>
                     </div>
@@ -70,35 +70,35 @@ export function Header() {
             )}
 
             {/* Topbar */}
-            <div className="topbar" style={{ background: '#1e3a8a', color: '#ffffff', fontSize: '12px', padding: '6px 0' }}>
-                <div className="container topbar-inner" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                    <div style={{ display: 'flex', gap: '16px', alignItems: 'center' }}>
-                        <span style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
-                            <MapPin size={13} style={{ color: '#fbbf24' }} />
-                            Ludhiana, Punjab · India's Knitwear Hub
+            <div className="topbar">
+                <div className="container topbar-inner">
+                    <div style={{ display: 'flex', gap: '18px', alignItems: 'center' }}>
+                        <span>
+                            <MapPin size={13} />
+                            Ludhiana, Punjab · India's Knitwear Capital
                         </span>
-                        <span className="desktop-only-badge" style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
-                            <Award size={13} style={{ color: '#fbbf24' }} />
-                            GST: 03AWNPV3468J1ZX · MSME Registered
+                        <span className="desktop-only-badge">
+                            <Award size={13} />
+                            GST: 03AWNPV3468J1ZX · MSME Udyam Certified
                         </span>
                     </div>
-                    <div style={{ display: 'flex', gap: '16px', alignItems: 'center' }}>
-                        <a href="https://wa.me/918427257106?text=Hi%20Vijay%20Woollen%20Works,%20I%20would%20like%20to%20inquire%20about%20bulk%20uniform%20rates." target="_blank" rel="noreferrer" style={{ display: 'inline-flex', alignItems: 'center', gap: '5px', color: '#ffffff' }}>
-                            <MessageCircle size={13} style={{ color: '#22c55e' }} />
+                    <div style={{ display: 'flex', gap: '18px', alignItems: 'center' }}>
+                        <a href="https://wa.me/918427257106?text=Hi%20Vijay%20Woollen%20Works,%20I%20would%20like%20to%20inquire%20about%20bulk%20uniform%20rates." target="_blank" rel="noreferrer" style={{ color: '#e2e8f0', fontWeight: '600' }}>
+                            <MessageCircle size={13} style={{ color: '#4ade80' }} />
                             WhatsApp: +91 84272 57106
                         </a>
-                        <a href={`tel:${cleanPhone}`} className="topbar-phone" style={{ display: 'inline-flex', alignItems: 'center', gap: '5px', color: '#ffffff', fontWeight: '600' }}>
-                            <Phone size={13} style={{ color: '#fbbf24' }} />
-                            Call: {phoneNumber}
+                        <a href={`tel:${cleanPhone}`} className="topbar-phone" style={{ color: '#ffffff', fontWeight: '700' }}>
+                            <Phone size={13} />
+                            Direct Mill: {phoneNumber}
                         </a>
                     </div>
                 </div>
             </div>
 
             {/* Site Header */}
-            <header className="site-header" style={{ background: '#ffffff', borderBottom: '1px solid #e2e8f0', boxShadow: '0 2px 8px rgba(0,0,0,0.04)' }}>
-                <div className="container nav-inner" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '12px 16px' }}>
-                    <Link to="/" className="brand" aria-label="Vijay Woollen Works Home" style={{ display: 'flex', alignItems: 'center', gap: '12px', minWidth: 0 }}>
+            <header className="site-header">
+                <div className="container nav-inner">
+                    <Link to="/" className="brand" aria-label="Vijay Woollen Works Home" style={{ minWidth: 0 }}>
                         <img 
                             src="/vww/branding/Vijay Woollen Works Logo.png" 
                             alt="Vijay Woollen Works" 
@@ -106,10 +106,10 @@ export function Header() {
                             onError={(e) => { e.target.style.display = 'none'; }}
                         />
                         <span className="brand-copy" style={{ minWidth: 0 }}>
-                            <strong style={{ fontSize: '17px', color: '#0f172a', fontWeight: '800', letterSpacing: '-0.02em', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                            <strong style={{ whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
                                 VIJAY WOOLLEN WORKS
                             </strong>
-                            <small className="brand-tagline" style={{ fontSize: '10px', color: '#1e3a8a', fontWeight: '700', letterSpacing: '0.04em' }}>
+                            <small className="brand-tagline">
                                 UNIFORMS & WINTER KNITWEAR MANUFACTURER
                             </small>
                         </span>
@@ -220,7 +220,7 @@ export function Header() {
                             )}
                         </div>
 
-                        <Link to="/wholesale-quote" className="btn btn-nav desktop-quote-btn" style={{ background: '#1e3a8a', color: '#ffffff', padding: '9px 18px', borderRadius: '6px', fontWeight: '600', fontSize: '13px' }}>
+                        <Link to="/wholesale-quote" className="btn btn-nav desktop-quote-btn" style={{ background: 'linear-gradient(135deg, #1e3a8a, #2563eb)', color: '#ffffff', minHeight: '40px', padding: '0 18px', borderRadius: '8px', fontWeight: '700', fontSize: '13px', gap: '7px', boxShadow: '0 4px 12px rgba(30, 58, 138, 0.22)' }}>
                             Bulk Quote <ArrowRight size={14} />
                         </Link>
 
@@ -357,35 +357,35 @@ export function Footer() {
     const altPhone = '+91 98729 89024';
 
     return (
-        <footer className="footer" style={{ background: '#0f172a', color: '#cbd5e1', paddingTop: '50px', paddingBottom: '30px' }}>
+        <footer className="footer">
             <div className="container">
                 <div className="footer-grid">
                     <div>
-                        <Link to="/" className="footer-logo" style={{ color: '#ffffff', display: 'flex', alignItems: 'center', gap: '10px', fontSize: '20px', fontWeight: '800' }}>
-                            <img src="/vww/branding/Vijay Woollen Works Logo.png" alt="VWW" style={{ height: '36px', width: 'auto', filter: 'brightness(1.2)' }} />
+                        <Link to="/" className="footer-logo" style={{ display: 'inline-flex', alignItems: 'center', gap: '10px' }}>
+                            <img src="/vww/branding/Vijay Woollen Works Logo.png" alt="VWW" style={{ height: '38px', width: 'auto', background: '#ffffff', padding: '3px', borderRadius: '8px' }} />
                             <span>VIJAY WOOLLEN WORKS</span>
                         </Link>
-                        <p style={{ marginTop: '12px', fontSize: '13px', lineHeight: '1.6', color: '#94a3b8' }}>
+                        <p>
                             India's trusted manufacturer and wholesaler of School Uniforms, Winter Sweaters, College Hoodies, Corporate Uniforms, and Industrial Workwear. Direct factory dispatch from Ludhiana, Punjab.
                         </p>
-                        <div style={{ marginTop: '14px', fontSize: '12px', color: '#fbbf24' }}>
+                        <div style={{ marginTop: '12px', fontSize: '12px', color: '#fbbf24', fontWeight: '600' }}>
                             <strong>GSTIN:</strong> 03AWNPV3468J1ZX · <strong>MSME Udyam:</strong> Certified
                         </div>
-                        <div className="footer-social" style={{ marginTop: '16px', display: 'flex', gap: '14px', flexWrap: 'wrap' }}>
+                        <div className="footer-social" style={{ marginTop: '18px', display: 'flex', gap: '14px', flexWrap: 'wrap' }}>
                             <a href={settings.youtube || 'https://www.youtube.com/@vijaywoollenwork'} target="_blank" rel="noreferrer" title="YouTube Channel" style={{ color: '#fca5a5', display: 'inline-flex', alignItems: 'center', gap: '5px' }}>
-                                <Youtube size={18} /> YouTube
+                                <Youtube size={17} /> YouTube
                             </a>
-                            <a href="https://www.indiamart.com/vijay-woolen-work-ludhiana/" target="_blank" rel="noreferrer" title="IndiaMART Profile" style={{ color: '#ffffff', display: 'inline-flex', alignItems: 'center', gap: '5px' }}>
-                                <Award size={18} /> IndiaMART
+                            <a href="https://www.indiamart.com/vijay-woolen-work-ludhiana/" target="_blank" rel="noreferrer" title="IndiaMART Profile" style={{ display: 'inline-flex', alignItems: 'center', gap: '5px' }}>
+                                <Award size={17} /> IndiaMART
                             </a>
-                            <a href={settings.instagram || 'https://www.instagram.com/vijaywoolenwork'} target="_blank" rel="noreferrer" title="Instagram" style={{ color: '#ffffff', display: 'inline-flex', alignItems: 'center', gap: '5px' }}>
-                                <Instagram size={18} /> Instagram
+                            <a href={settings.instagram || 'https://www.instagram.com/vijaywoolenwork'} target="_blank" rel="noreferrer" title="Instagram" style={{ display: 'inline-flex', alignItems: 'center', gap: '5px' }}>
+                                <Instagram size={17} /> Instagram
                             </a>
                         </div>
                     </div>
 
                     <div>
-                        <h4 style={{ color: '#ffffff', marginBottom: '14px' }}>Product Catalog</h4>
+                        <h4>Product Catalog</h4>
                         <Link to="/products?category=school-uniforms">School Uniforms & Sweaters</Link>
                         <Link to="/products?category=college-uniforms">College & Varsity Hoodies</Link>
                         <Link to="/products?category=corporate-uniforms">Corporate Blazers & Polos</Link>
@@ -395,7 +395,7 @@ export function Footer() {
                     </div>
 
                     <div>
-                        <h4 style={{ color: '#ffffff', marginBottom: '14px' }}>Wholesale & Client</h4>
+                        <h4>Wholesale & Client</h4>
                         <Link to="/wholesale-quote">Request Bulk Quotation</Link>
                         <Link to="/vww/documents/vww_product list.pdf" target="_blank">Download Product List (PDF)</Link>
                         <Link to="/vww/documents/Udyam_Certificate_One_Page_Portrait_Final.pdf" target="_blank">Udyam MSME Certificate</Link>
@@ -403,20 +403,20 @@ export function Footer() {
                     </div>
 
                     <div>
-                        <h4 style={{ color: '#ffffff', marginBottom: '14px' }}>Factory & Head Office</h4>
-                        <p className="footer-contact" style={{ display: 'flex', gap: '8px', fontSize: '13px' }}>
-                            <MapPin size={17} style={{ color: '#fbbf24', flexShrink: 0 }} />
+                        <h4>Factory & Head Office</h4>
+                        <p className="footer-contact">
+                            <MapPin size={16} />
                             <span>B-V-1209, Purana Bazaar, Buhrampuri, Ludhiana - 141008, Punjab, India</span>
                         </p>
-                        <p className="footer-contact" style={{ display: 'flex', gap: '8px', fontSize: '13px' }}>
-                            <Phone size={17} style={{ color: '#fbbf24', flexShrink: 0 }} />
+                        <p className="footer-contact">
+                            <Phone size={16} />
                             <span>{phoneNumber} / {altPhone}</span>
                         </p>
-                        <p className="footer-contact" style={{ display: 'flex', gap: '8px', fontSize: '13px' }}>
-                            <Mail size={17} style={{ color: '#fbbf24', flexShrink: 0 }} />
+                        <p className="footer-contact">
+                            <Mail size={16} />
                             <span>vijaywoolenwork@gmail.com</span>
                         </p>
-                        <div className="footer-hours" style={{ marginTop: '10px', fontSize: '12px', color: '#94a3b8' }}>
+                        <div className="footer-hours">
                             <Clock size={14} /> Factory Hours: Mon - Sat: 9:00 AM – 8:00 PM
                         </div>
                     </div>
