@@ -178,7 +178,7 @@ export const post_menu_bulk = async (req, res) => {
 };
 /** Generic, field-whitelisted CRUD for small CMS collections. */
 export const catalogHandlers = (name, config) => ({
-    list: async (req, res) => res.json({ data: await config.model.find().sort(config.sort).limit(500).lean() }),
+    list: async (req, res) => res.json({ data: await config.model.find().sort(config.sort).limit(1000).lean() }),
     create: async (req, res) => {
         const data = pick(req.body || {}, config.fields);
         for (const field of config.create)

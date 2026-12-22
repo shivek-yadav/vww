@@ -464,7 +464,7 @@ export function Home() {
                                         </Link>
                                     </div>
                                     <Link 
-                                        to="/menu?category=school-uniforms-and-sweaters"
+                                        to="/menu?category=school-uniforms"
                                         style={{ textAlign: 'center', background: '#eff6ff', border: '1px solid #bfdbfe', color: '#1e3a8a', padding: '9px 14px', borderRadius: '6px', fontWeight: '700', fontSize: '13px', textDecoration: 'none', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '6px' }}
                                     >
                                         Explore School Uniform Sweaters Range <ArrowRight size={14} />
@@ -529,7 +529,7 @@ export function Home() {
                                         </Link>
                                     </div>
                                     <Link 
-                                        to="/menu?category=college-and-academy-wear"
+                                        to="/menu?category=college-uniforms"
                                         style={{ textAlign: 'center', background: '#eff6ff', border: '1px solid #bfdbfe', color: '#1e3a8a', padding: '9px 14px', borderRadius: '6px', fontWeight: '700', fontSize: '13px', textDecoration: 'none', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '6px' }}
                                     >
                                         Explore Hoodies & Academy Wear Range <ArrowRight size={14} />

@@ -41,7 +41,7 @@ export const get_menu = wrap(async (req, res) => {
         filter.category = req.query.category;
     if (req.query.search)
         filter.name = { $regex: String(req.query.search).replace(/[.*+?^${}()|[\]\\]/g, '\\$&').slice(0, 60), $options: 'i' };
-    const data = await MenuItem.find(filter).populate('category', 'name slug').sort({ featured: -1, name: 1 }).limit(150).lean();
+    const data = await MenuItem.find(filter).populate('category', 'name slug').sort({ featured: -1, name: 1 }).limit(500).lean();
     res.json({ data });
 });
 export const get_menu_slug = wrap(async (req, res) => {
