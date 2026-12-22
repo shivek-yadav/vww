@@ -12,9 +12,9 @@ const defaultSlides = [
         title: "India's Trusted Manufacturer of School Uniforms & Winter Knitwear",
         subtitle: 'Direct factory production from Ludhiana, Punjab. Specialized in acrylic-wool sweaters, blazers, tracksuits, hoodies, and customized institutional uniforms.',
         ctaPrimaryText: 'Explore Product Catalog',
-        ctaPrimaryLink: '/menu',
+        ctaPrimaryLink: '/products',
         ctaSecondaryText: 'Request Bulk Quote',
-        ctaSecondaryLink: '/booking',
+        ctaSecondaryLink: '/wholesale-quote',
         image: '/vww/branding/Vijay Woollen Works Apparel Solutions.png',
         tagline: 'LUDHIANA KNITWEAR HUB · 100+ CLIENTS ACROSS INDIA'
     },
@@ -473,7 +473,7 @@ export function AdminContent() {
                                                         type="text"
                                                         value={slide.ctaPrimaryLink || ''}
                                                         onChange={e => updateSlide(idx, 'ctaPrimaryLink', e.target.value)}
-                                                        placeholder="/menu"
+                                                        placeholder="/products"
                                                     />
                                                 </label>
                                             </div>
@@ -494,7 +494,7 @@ export function AdminContent() {
                                                         type="text"
                                                         value={slide.ctaSecondaryLink || ''}
                                                         onChange={e => updateSlide(idx, 'ctaSecondaryLink', e.target.value)}
-                                                        placeholder="/booking or WhatsApp link"
+                                                        placeholder="/wholesale-quote or WhatsApp link"
                                                     />
                                                 </label>
                                             </div>

@@ -174,8 +174,10 @@ const otpLimit = rateLimit({
 
 // API routes with attached rate limiters
 app.use('/api/v1/inquiries', formLimit);
+app.use('/api/v1/wholesale-orders', orderLimit);
 app.use('/api/v1/order-request', orderLimit);
 app.use('/api/v1/orders', orderLimit);
+app.use('/api/v1/sample-requests', orderLimit);
 app.use('/api/v1/bookings', orderLimit);
 app.use('/api/v1/auth/verify-email-otp', otpLimit);
 app.use('/api/v1/auth/resend-verification-otp', otpLimit);

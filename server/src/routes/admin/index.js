@@ -16,12 +16,16 @@ const router = Router();
 router.use(authRoutes);
 router.use(requireAuth, requireAdmin);
 router.post('/menu/bulk', wrap(post_menu_bulk));
+router.post('/products/bulk', wrap(post_menu_bulk));
 for (const [name, config] of Object.entries(catalogConfig)) {
     const handlers = catalogHandlers(name, config);
-    router.get(`/${name}`, wrap(handlers.list));
-    router.post(`/${name}`, wrap(handlers.create));
-    router.patch(`/${name}/:id`, wrap(handlers.update));
-    router.delete(`/${name}/:id`, wrap(handlers.remove));
+    const aliases = name === 'menu' ? ['menu', 'products'] : name === 'gallery' ? ['gallery', 'showcase'] : [name];
+    for (const routeName of aliases) {
+        router.get(`/${routeName}`, wrap(handlers.list));
+        router.post(`/${routeName}`, wrap(handlers.create));
+        router.patch(`/${routeName}/:id`, wrap(handlers.update));
+        router.delete(`/${routeName}/:id`, wrap(handlers.remove));
+    }
 }
 router.use(ordersRoutes);
 router.use(bookingsRoutes);

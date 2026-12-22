@@ -122,7 +122,13 @@ test('NoSQL injection and prototype pollution payloads are sanitized without pol
 
 test('post_order_request blocks price tampering and enforces authoritative DB prices & embroidery surcharge', async () => {
     // Classic V-Neck School Woollen Sweater (671600000000000000000001) has DB price ₹145
-    const tampered = await request('/api/v1/order-request', {
+    const catalogRes = await request('/api/v1/products');
+    assert.equal(catalogRes.status, 200);
+    assert.ok(Array.isArray(catalogRes.json.data) && catalogRes.json.data.length > 0);
+    const showcaseRes = await request('/api/v1/showcase');
+    assert.equal(showcaseRes.status, 200);
+
+    const tampered = await request('/api/v1/wholesale-orders', {
         method: 'POST',
         body: {
             institutionName: 'Security Test Academy',

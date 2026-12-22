@@ -53,7 +53,7 @@ export function Cart() {
                                 Explore our institutional knitwear, school uniforms, pullovers, hoodies, and accessories to select sizes and calculate wholesale prices.
                             </p>
                             <Link 
-                                to="/menu" 
+                                to="/products" 
                                 style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', background: '#1e3a8a', color: '#ffffff', padding: '12px 24px', borderRadius: '8px', fontWeight: '700', textDecoration: 'none' }}
                             >
                                 Browse Product Catalog <ArrowRight size={18} />
@@ -100,7 +100,7 @@ export function Cart() {
                                                     <div style={{ flex: 1 }}>
                                                         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: '10px' }}>
                                                             <h4 style={{ fontSize: '16px', fontWeight: '700', color: '#0f172a', margin: 0 }}>
-                                                                <Link to={`/product/${item.slug || item.id}`} style={{ color: 'inherit', textDecoration: 'none' }}>
+                                                                <Link to={`/products/${item.slug || item.id}`} style={{ color: 'inherit', textDecoration: 'none' }}>
                                                                     {item.name}
                                                                 </Link>
                                                             </h4>
@@ -192,7 +192,7 @@ export function Cart() {
 
                                 <div style={{ marginTop: '24px', paddingTop: '16px', borderTop: '1px solid #e2e8f0', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                                     <Link 
-                                        to="/menu" 
+                                        to="/products" 
                                         style={{ color: '#1e3a8a', fontWeight: '700', fontSize: '13px', textDecoration: 'none' }}
                                     >
                                         ← Add More Products to Quote

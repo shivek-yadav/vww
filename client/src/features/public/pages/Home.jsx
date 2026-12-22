@@ -17,8 +17,8 @@ const defaultHeroSlides = [
         badge: 'GST: 03AWNPV3468J1ZX · MSME UDYAM CERTIFIED',
         title: "India's Trusted Manufacturer of School Uniforms & Winter Knitwear",
         subtitle: 'Direct factory production from Ludhiana, Punjab. Specialized in acrylic-wool sweaters, blazers, tracksuits, hoodies, and customized institutional uniforms.',
-        ctaPrimary: { text: 'Explore Product Catalog', to: '/menu' },
-        ctaSecondary: { text: 'Request Bulk Quote', to: '/booking' },
+        ctaPrimary: { text: 'Explore Product Catalog', to: '/products' },
+        ctaSecondary: { text: 'Request Bulk Quote', to: '/wholesale-quote' },
         image: '/vww/branding/Vijay Woollen Works Apparel Solutions.png',
         tagline: 'LUDHIANA KNITWEAR HUB · 100+ CLIENTS ACROSS INDIA'
     },
@@ -97,7 +97,7 @@ export function Home() {
 
     // Fetch products, categories, and custom page content
     const { data: pageData } = useFetch('/pages/home');
-    const { data: products, loading: prodLoading, error: prodError } = useFetch('/menu');
+    const { data: products, loading: prodLoading, error: prodError } = useFetch('/products');
     const { data: categories } = useFetch('/categories');
     const { data: reviews } = useFetch('/testimonials');
     const { data: faqs } = useFetch('/faqs');
@@ -117,13 +117,13 @@ export function Home() {
                     image: s.image || defaultHeroSlides[idx]?.image || '',
                     ctaPrimary: {
                         text: s.ctaPrimaryText || defaultHeroSlides[idx]?.ctaPrimary?.text || 'Explore Product Catalog',
-                        to: s.ctaPrimaryLink || defaultHeroSlides[idx]?.ctaPrimary?.to || '/menu'
+                        to: s.ctaPrimaryLink || defaultHeroSlides[idx]?.ctaPrimary?.to || '/products'
                     },
                     ctaSecondary: {
                         text: s.ctaSecondaryText || defaultHeroSlides[idx]?.ctaSecondary?.text || 'Request Bulk Quote',
                         ...(s.ctaSecondaryLink?.startsWith('http') || s.ctaSecondaryLink?.startsWith('tel:')
                             ? { href: s.ctaSecondaryLink }
-                            : { to: s.ctaSecondaryLink || '/booking' })
+                            : { to: s.ctaSecondaryLink || '/wholesale-quote' })
                     }
                 }));
             }
@@ -458,14 +458,14 @@ export function Home() {
                                             <MessageCircle size={15} /> Claim on WhatsApp
                                         </a>
                                         <Link 
-                                            to="/booking"
+                                            to="/wholesale-quote"
                                             style={{ textAlign: 'center', background: '#1e3a8a', color: '#ffffff', padding: '11px 18px', borderRadius: '6px', fontWeight: '700', fontSize: '13px', textDecoration: 'none' }}
                                         >
                                             Quote
                                         </Link>
                                     </div>
                                     <Link 
-                                        to="/menu?category=school-uniforms"
+                                        to="/products?category=school-uniforms"
                                         style={{ textAlign: 'center', background: '#eff6ff', border: '1px solid #bfdbfe', color: '#1e3a8a', padding: '9px 14px', borderRadius: '6px', fontWeight: '700', fontSize: '13px', textDecoration: 'none', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '6px' }}
                                     >
                                         Explore School Uniform Sweaters Range <ArrowRight size={14} />
@@ -530,7 +530,7 @@ export function Home() {
                                         </Link>
                                     </div>
                                     <Link 
-                                        to="/menu?category=college-uniforms"
+                                        to="/products?category=college-uniforms"
                                         style={{ textAlign: 'center', background: '#eff6ff', border: '1px solid #bfdbfe', color: '#1e3a8a', padding: '9px 14px', borderRadius: '6px', fontWeight: '700', fontSize: '13px', textDecoration: 'none', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '6px' }}
                                     >
                                         Explore Hoodies & Academy Wear Range <ArrowRight size={14} />
@@ -557,7 +557,7 @@ export function Home() {
                                 High-durability winter wear, school uniforms, and corporate workwear manufactured to exact specifications.
                             </p>
                         </div>
-                        <Link to="/menu" style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', color: '#1e3a8a', fontWeight: '700', fontSize: '15px', textDecoration: 'none' }}>
+                        <Link to="/products" style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', color: '#1e3a8a', fontWeight: '700', fontSize: '15px', textDecoration: 'none' }}>
                             View Full Catalog ({products.length} Products) <ArrowUpRight size={17} />
                         </Link>
                     </div>
@@ -619,7 +619,7 @@ export function Home() {
                                     key={item._id}
                                     onClick={() => {
                                         window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
-                                        navigate(`/product/${item.slug || item._id}`);
+                                        navigate(`/products/${item.slug || item._id}`);
                                     }}
                                     title="Click to view details, select sizes & calculate wholesale total"
                                     style={{
@@ -690,7 +690,7 @@ export function Home() {
                                             onClick={(e) => { 
                                                 e.stopPropagation(); 
                                                 window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
-                                                navigate(`/product/${item.slug || item._id}`); 
+                                                navigate(`/products/${item.slug || item._id}`); 
                                             }}
                                             style={{
                                                 width: '100%',
@@ -721,7 +721,7 @@ export function Home() {
 
                     <div style={{ textAlign: 'center', marginTop: '36px' }}>
                         <Link 
-                            to="/menu"
+                            to="/products"
                             style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', background: '#1e3a8a', color: '#ffffff', padding: '12px 28px', borderRadius: '6px', fontWeight: '700', fontSize: '15px', textDecoration: 'none' }}
                         >
                             Browse All {products.length} Products & Size Charts <ArrowRight size={17} />

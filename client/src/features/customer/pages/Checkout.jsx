@@ -175,7 +175,7 @@ export function Checkout() {
         };
 
         try {
-            const res = await api.post('/order-request', orderPayload);
+            const res = await api.post('/wholesale-orders', orderPayload);
             const createdOrder = res.data.data || {
                 orderNumber: `VWW-ORD-${Math.floor(10000 + Math.random() * 90000)}`,
                 total: cartTotal,
@@ -346,7 +346,7 @@ export function Checkout() {
                                 </a>
 
                                 <div style={{ textAlign: 'center', marginTop: '6px' }}>
-                                    <Link to="/menu" style={{ color: '#64748b', fontSize: '13px', textDecoration: 'none', fontWeight: '600' }}>
+                                    <Link to="/products" style={{ color: '#64748b', fontSize: '13px', textDecoration: 'none', fontWeight: '600' }}>
                                         ← Return to Product Catalog
                                     </Link>
                                 </div>
@@ -359,7 +359,7 @@ export function Checkout() {
                                 text="Please browse our apparel and uniform catalog to add sizes and quantities."
                             />
                             <div style={{ marginTop: '24px' }}>
-                                <Link to="/menu" style={{ background: '#1e3a8a', color: '#ffffff', padding: '12px 24px', borderRadius: '8px', fontWeight: '700', textDecoration: 'none' }}>
+                                <Link to="/products" style={{ background: '#1e3a8a', color: '#ffffff', padding: '12px 24px', borderRadius: '8px', fontWeight: '700', textDecoration: 'none' }}>
                                     Browse Product Catalog
                                 </Link>
                             </div>

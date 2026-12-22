@@ -9,7 +9,7 @@ export function MenuPage() {
     const navigate = useNavigate();
     const [searchParams] = useSearchParams();
     const { settings, addCart, cart } = useApp();
-    const { data: items, loading, error } = useFetch('/menu');
+    const { data: items, loading, error } = useFetch('/products');
     const { data: categories } = useFetch('/categories');
     const [category, setCategory] = useState(() => searchParams.get('category') || 'all');
     const [search, setSearch] = useState('');
@@ -156,7 +156,7 @@ export function MenuPage() {
                                         <div 
                                             onClick={() => {
                                                 window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
-                                                navigate(`/product/${item.slug || item._id}`);
+                                                navigate(`/products/${item.slug || item._id}`);
                                             }}
                                             title="Click to view product details & select sizes"
                                             style={{ position: 'relative', width: '100%', height: 'clamp(320px, 32vw, 400px)', aspectRatio: '1 / 1', maxHeight: '400px', background: '#f8fafc', overflow: 'hidden', cursor: 'pointer' }}
@@ -190,7 +190,7 @@ export function MenuPage() {
                                                 {item.category?.name || 'School Wear'}
                                             </small>
                                             <h3 style={{ fontSize: '17px', fontWeight: '700', color: '#0f172a', margin: '6px 0 8px', lineHeight: '1.4' }}>
-                                                <Link to={`/product/${item.slug || item._id}`} onClick={() => window.scrollTo({ top: 0, left: 0, behavior: 'instant' })} style={{ color: 'inherit', textDecoration: 'none' }}>
+                                                <Link to={`/products/${item.slug || item._id}`} onClick={() => window.scrollTo({ top: 0, left: 0, behavior: 'instant' })} style={{ color: 'inherit', textDecoration: 'none' }}>
                                                     {item.name}
                                                 </Link>
                                             </h3>
@@ -232,7 +232,7 @@ export function MenuPage() {
 
                                             {/* Primary Bottom Action: Select Sizes & Order */}
                                             <Link
-                                                to={`/product/${item.slug || item._id}`}
+                                                to={`/products/${item.slug || item._id}`}
                                                 onClick={() => window.scrollTo({ top: 0, left: 0, behavior: 'instant' })}
                                                 style={{
                                                     width: '100%',

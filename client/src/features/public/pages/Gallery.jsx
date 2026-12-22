@@ -4,7 +4,7 @@ import { useFetch, PageHero, Loading, ErrorState } from '../../../components/UI'
 import { YouTubeSection } from '../../../components/YouTubeSection';
 
 export function Gallery() {
-    const { data: photos, loading, error } = useFetch('/gallery');
+    const { data: photos, loading, error } = useFetch('/showcase');
     const [lightbox, setLightbox] = useState(null);
     const [category, setCategory] = useState('all');
 

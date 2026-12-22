@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { FileText, ArrowUpRight, Package, Building2 } from 'lucide-react';
 
-/** Collects category and quantity; navigates to /booking for full quote. */
+/** Collects category and quantity; navigates to /wholesale-quote for full quote. */
 export function QuickReservation() {
     const navigate = useNavigate();
     const [category, setCategory] = useState('School Uniform Sweaters');
@@ -10,7 +10,7 @@ export function QuickReservation() {
 
     function submit(e) {
         e.preventDefault();
-        navigate(`/booking?${new URLSearchParams({ category, quantity })}`);
+        navigate(`/wholesale-quote?${new URLSearchParams({ category, quantity })}`);
     }
 
     return (

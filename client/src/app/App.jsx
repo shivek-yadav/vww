@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { Analytics } from '@vercel/analytics/react';
-import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom';
+import { BrowserRouter, Routes, Route, Navigate, useLocation, useParams } from 'react-router-dom';
 import { Toaster } from 'react-hot-toast';
 import { AppProvider, useApp } from '../context/AppContext';
 import { PublicLayout } from '../components/Layout';
@@ -55,19 +55,19 @@ const ROUTE_SEO = {
         title: 'Vijay Woollen Works | Manufacturer of School Uniforms & Winter Knitwear in Ludhiana',
         description: 'Direct Ludhiana factory wholesale supplier of School Uniform Sweaters, Blazers, Shirts, Pants, Skirts, NCC Sweaters, Tracksuits & Corporate Apparel.'
     },
-    '/menu': {
-        title: 'Product Catalog & Wholesale Rate List | Vijay Woollen Works',
+    '/products': {
+        title: 'Uniform & Knitwear Product Catalog | Vijay Woollen Works',
         description: 'Browse 300+ factory-direct school uniform sweaters, full dress sets, blazers, polo t-shirts, tracksuits & ladies winter knitwear with wholesale rates.'
     },
     '/about': {
         title: 'About Our Ludhiana Factory | Vijay Woollen Works',
         description: 'MSME Udyam & GST registered school uniform and winter knitwear manufacturing unit in Purana Bazaar, Ludhiana, Punjab since 2016.'
     },
-    '/gallery': {
+    '/showcase': {
         title: 'Factory Showcase, Rate Lists & YouTube Videos | Vijay Woollen Works',
         description: 'View official Vijay Woollen Works wholesale rate lists, uniform manufacturing showcase, packaging, and factory production videos.'
     },
-    '/booking': {
+    '/wholesale-quote': {
         title: 'Request Bulk Wholesale Quotation & Samples | Vijay Woollen Works',
         description: 'Submit wholesale bulk requirements for school sweaters, blazers, shirts, pants, or private label manufacturing directly to our Ludhiana factory.'
     },
@@ -76,6 +76,17 @@ const ROUTE_SEO = {
         description: 'Contact Vijay Woollen Works in Ludhiana, Punjab (+91 84272 57106) for wholesale school uniform orders, samples, and pan-India dispatch.'
     }
 };
+
+function RedirectWithQuery({ to }) {
+    const { search } = useLocation();
+    return <Navigate to={`${to}${search}`} replace />;
+}
+
+function LegacyProductRedirect() {
+    const { id } = useParams();
+    const { search } = useLocation();
+    return <Navigate to={`/products/${id}${search}`} replace />;
+}
 
 function ScrollToTop() {
     const { pathname } = useLocation();
@@ -92,8 +103,12 @@ function ScrollToTop() {
             if (ogDesc) ogDesc.setAttribute('content', meta.description);
         }
         const canonical = document.querySelector('link[rel="canonical"]');
-        if (canonical) {
+        if (canonical && !pathname.startsWith('/products/')) {
             canonical.setAttribute('href', `https://www.vijaywoollenwork.in${pathname === '/' ? '/' : pathname}`);
+        }
+        const ogUrl = document.querySelector('meta[property="og:url"]');
+        if (ogUrl && !pathname.startsWith('/products/')) {
+            ogUrl.setAttribute('content', `https://www.vijaywoollenwork.in${pathname === '/' ? '/' : pathname}`);
         }
     }, [pathname]);
     return null;
@@ -108,12 +123,20 @@ export default function App() {
           <Route element={<PublicLayout />}>
             <Route index element={<Home />} />
             <Route path="about" element={<About />} />
-            <Route path="menu" element={<MenuPage />} />
-            <Route path="product/:id" element={<ProductDetails />} />
-            <Route path="catalog/:id" element={<ProductDetails />} />
-            <Route path="gallery" element={<Gallery />} />
+            <Route path="about-us" element={<RedirectWithQuery to="/about" />} />
+            <Route path="about-factory" element={<RedirectWithQuery to="/about" />} />
+            <Route path="products" element={<MenuPage />} />
+            <Route path="products/:id" element={<ProductDetails />} />
+            <Route path="showcase" element={<Gallery />} />
+            <Route path="wholesale-quote" element={<BookingPage />} />
             <Route path="contact" element={<Contact />} />
-            <Route path="booking" element={<BookingPage />} />
+            {/* Legacy URL redirects for SEO continuity */}
+            <Route path="menu" element={<RedirectWithQuery to="/products" />} />
+            <Route path="menu/:id" element={<LegacyProductRedirect />} />
+            <Route path="product/:id" element={<LegacyProductRedirect />} />
+            <Route path="catalog/:id" element={<LegacyProductRedirect />} />
+            <Route path="gallery" element={<RedirectWithQuery to="/showcase" />} />
+            <Route path="booking" element={<RedirectWithQuery to="/wholesale-quote" />} />
             <Route path="login" element={<Login />} />
             <Route path="register" element={<Register />} />
             <Route path="forgot-password" element={<ForgotPassword />} />
@@ -130,7 +153,8 @@ export default function App() {
             >
               <Route index element={<AccountHome />} />
               <Route path="orders" element={<MyOrders />} />
-              <Route path="bookings" element={<MyBookings />} />
+              <Route path="sample-requests" element={<MyBookings />} />
+              <Route path="bookings" element={<RedirectWithQuery to="/account/sample-requests" />} />
             </Route>
             <Route path="*" element={<NotFound />} />
           </Route>

@@ -71,7 +71,7 @@ export function About() {
                         </div>
 
                         <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap' }}>
-                            <Link to="/menu" style={{ background: '#1e3a8a', color: '#ffffff', padding: '12px 24px', borderRadius: '6px', fontWeight: '700', fontSize: '14px', textDecoration: 'none' }}>
+                            <Link to="/products" style={{ background: '#1e3a8a', color: '#ffffff', padding: '12px 24px', borderRadius: '6px', fontWeight: '700', fontSize: '14px', textDecoration: 'none' }}>
                                 Explore Product Catalog
                             </Link>
                             <a 
@@ -176,7 +176,7 @@ export function About() {
                         <a href="tel:+918427257106" style={{ background: '#2563eb', color: '#ffffff', padding: '12px 22px', borderRadius: '6px', fontWeight: '700', fontSize: '14px', textDecoration: 'none', display: 'flex', alignItems: 'center', gap: '8px' }}>
                             <Phone size={16} /> +91 84272 57106
                         </a>
-                        <Link to="/booking" style={{ background: '#ffffff', color: '#0f172a', padding: '12px 22px', borderRadius: '6px', fontWeight: '700', fontSize: '14px', textDecoration: 'none' }}>
+                        <Link to="/wholesale-quote" style={{ background: '#ffffff', color: '#0f172a', padding: '12px 22px', borderRadius: '6px', fontWeight: '700', fontSize: '14px', textDecoration: 'none' }}>
                             Request Quotation
                         </Link>
                     </div>

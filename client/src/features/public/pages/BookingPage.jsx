@@ -27,7 +27,7 @@ export function BookingPage() {
         setBusy(true);
         try {
             if (user) {
-                await api.post('/bookings', {
+                await api.post('/sample-requests', {
                     name: form.name,
                     email: form.email || user.email,
                     phone: form.phone,

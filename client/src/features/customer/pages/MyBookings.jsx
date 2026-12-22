@@ -6,7 +6,7 @@ import { api, prettyDate } from '../../../api';
 import { Loading, Empty, Status, useFetch } from '../../../components/UI';
 
 export function MyBookings() {
-    const { data, loading, error, reload } = useFetch('/bookings/my');
+    const { data, loading, error, reload } = useFetch('/sample-requests/my');
     const [busy, setBusy] = useState(null);
 
     const cancel = async (b) => {
@@ -14,7 +14,7 @@ export function MyBookings() {
             return;
         setBusy(b._id);
         try {
-            await api.patch(`/bookings/my/${b._id}/cancel`);
+            await api.patch(`/sample-requests/my/${b._id}/cancel`);
             toast.success('Sample request cancelled');
             reload();
         } catch (e) {
@@ -36,7 +36,7 @@ export function MyBookings() {
                     </p>
                 </div>
                 <Link 
-                    to="/booking" 
+                    to="/wholesale-quote" 
                     style={{ background: '#1e3a8a', color: '#ffffff', padding: '8px 16px', borderRadius: '6px', fontSize: '12px', fontWeight: '700', textDecoration: 'none' }}
                 >
                     + Request Bulk Quote / Sample
@@ -56,7 +56,7 @@ export function MyBookings() {
                     <p style={{ color: '#64748b', fontSize: '13px', maxWidth: '480px', margin: '0 auto 20px', lineHeight: '1.6' }}>
                         Want to test our fabric yarn, check stitching, or approve school colors before placing a 50+ piece lot? You can request factory samples directly from any product details page.
                     </p>
-                    <Link to="/menu" style={{ background: '#059669', color: '#ffffff', padding: '10px 20px', borderRadius: '6px', fontWeight: '700', fontSize: '13px', textDecoration: 'none' }}>
+                    <Link to="/products" style={{ background: '#059669', color: '#ffffff', padding: '10px 20px', borderRadius: '6px', fontWeight: '700', fontSize: '13px', textDecoration: 'none' }}>
                         Browse Catalog & Request Sample
                     </Link>
                 </div>

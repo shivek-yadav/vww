@@ -45,10 +45,10 @@ export function Header() {
 
     const links = [
         { to: '/', label: 'Home' },
-        { to: '/menu', label: 'Product Catalog' },
-        { to: '/booking', label: 'Bulk Quotation' },
+        { to: '/products', label: 'Product Catalog' },
+        { to: '/wholesale-quote', label: 'Bulk Quotation' },
         { to: '/about', label: 'About Factory' },
-        { to: '/gallery', label: 'Showcase' },
+        { to: '/showcase', label: 'Showcase' },
         { to: '/contact', label: 'Contact & Orders' }
     ];
 
@@ -195,7 +195,7 @@ export function Header() {
                                             <Link to="/account/orders" onClick={() => setAccount(false)}>
                                                 <ShoppingBag size={15} /> Wholesale Orders
                                             </Link>
-                                            <Link to="/account/bookings" onClick={() => setAccount(false)}>
+                                            <Link to="/account/sample-requests" onClick={() => setAccount(false)}>
                                                 <CalendarDays size={15} /> Sample Requests
                                             </Link>
                                         </>
@@ -220,7 +220,7 @@ export function Header() {
                             )}
                         </div>
 
-                        <Link to="/booking" className="btn btn-nav desktop-quote-btn" style={{ background: '#1e3a8a', color: '#ffffff', padding: '9px 18px', borderRadius: '6px', fontWeight: '600', fontSize: '13px' }}>
+                        <Link to="/wholesale-quote" className="btn btn-nav desktop-quote-btn" style={{ background: '#1e3a8a', color: '#ffffff', padding: '9px 18px', borderRadius: '6px', fontWeight: '600', fontSize: '13px' }}>
                             Bulk Quote <ArrowRight size={14} />
                         </Link>
 
@@ -328,7 +328,7 @@ export function Header() {
                                 </span>
                                 <ChevronRight size={16} style={{ color: '#94a3b8' }} />
                             </NavLink>
-                            <NavLink to="/account/bookings" onClick={() => setMobile(false)}>
+                            <NavLink to="/account/sample-requests" onClick={() => setMobile(false)}>
                                 <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}>
                                     <FileText size={16} color="#1e3a8a" /> Sample Requests
                                 </span>
@@ -339,7 +339,7 @@ export function Header() {
                 </nav>
 
                 <div className="drawer-foot">
-                    <Link to="/booking" className="btn" style={{ width: '100%', background: '#1e3a8a', color: '#ffffff', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px', padding: '12px', borderRadius: '8px', fontWeight: '700', fontSize: '14px', textDecoration: 'none' }} onClick={() => setMobile(false)}>
+                    <Link to="/wholesale-quote" className="btn" style={{ width: '100%', background: '#1e3a8a', color: '#ffffff', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px', padding: '12px', borderRadius: '8px', fontWeight: '700', fontSize: '14px', textDecoration: 'none' }} onClick={() => setMobile(false)}>
                         Request Bulk Quote <ArrowRight size={16} />
                     </Link>
                     <a href={`tel:${cleanPhone}`} className="drawer-phone" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px', color: '#1e3a8a', fontWeight: '700', fontSize: '13px', padding: '6px 0' }}>
@@ -386,20 +386,20 @@ export function Footer() {
 
                     <div>
                         <h4 style={{ color: '#ffffff', marginBottom: '14px' }}>Product Catalog</h4>
-                        <Link to="/menu">School Uniforms & Sweaters</Link>
-                        <Link to="/menu">College & Varsity Hoodies</Link>
-                        <Link to="/menu">Corporate Blazers & Polos</Link>
-                        <Link to="/menu">Industrial Workwear Jackets</Link>
-                        <Link to="/menu">Athletic Tracksuits</Link>
-                        <Link to="/menu">Uniform Ties & Caps</Link>
+                        <Link to="/products?category=school-uniforms">School Uniforms & Sweaters</Link>
+                        <Link to="/products?category=college-uniforms">College & Varsity Hoodies</Link>
+                        <Link to="/products?category=corporate-uniforms">Corporate Blazers & Polos</Link>
+                        <Link to="/products?category=industrial-uniforms">Industrial Workwear Jackets</Link>
+                        <Link to="/products?category=hoodies-tracksuits">Athletic Tracksuits</Link>
+                        <Link to="/products?category=uniform-accessories">Uniform Ties & Caps</Link>
                     </div>
 
                     <div>
                         <h4 style={{ color: '#ffffff', marginBottom: '14px' }}>Wholesale & Client</h4>
-                        <Link to="/booking">Request Bulk Quotation</Link>
+                        <Link to="/wholesale-quote">Request Bulk Quotation</Link>
                         <Link to="/vww/documents/vww_product list.pdf" target="_blank">Download Product List (PDF)</Link>
                         <Link to="/vww/documents/Udyam_Certificate_One_Page_Portrait_Final.pdf" target="_blank">Udyam MSME Certificate</Link>
-                        <Link to="/gallery">Factory & Manufacturing</Link>
+                        <Link to="/showcase">Factory & Manufacturing</Link>
                     </div>
 
                     <div>

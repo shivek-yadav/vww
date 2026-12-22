@@ -55,7 +55,7 @@ export function AccountLayout() {
                             <NavLink to="/account/orders">
                                 <Package size={17} /> Wholesale Orders
                             </NavLink>
-                            <NavLink to="/account/bookings">
+                            <NavLink to="/account/sample-requests">
                                 <ClipboardList size={17} /> Sample Requests & Quotes
                             </NavLink>
                             <button 

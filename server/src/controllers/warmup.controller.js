@@ -50,8 +50,8 @@ export async function executeWarmup(req, res) {
             return 'Resilient Local Database Active & Operational';
         }),
 
-        // 2. Product Catalog API (/api/v1/menu)
-        pingTask('/api/v1/menu (Product Catalog)', async () => {
+        // 2. Product Catalog API (/api/v1/products)
+        pingTask('/api/v1/products (Product Catalog)', async () => {
             const count = await MenuItem.countDocuments({ published: true });
             const sample = await MenuItem.find({ published: true }).select('name price category').limit(3).lean();
             return `${count} published products active; sample loaded: ${sample.map(p => p.name).join(', ')}`;
@@ -63,8 +63,8 @@ export async function executeWarmup(req, res) {
             return `${cats.length} uniform categories active: ${cats.map(c => c.name).join(', ')}`;
         }),
 
-        // 4. Showcase Gallery API (/api/v1/gallery)
-        pingTask('/api/v1/gallery (Showcase Images)', async () => {
+        // 4. Showcase Gallery API (/api/v1/showcase)
+        pingTask('/api/v1/showcase (Factory Showcase Images)', async () => {
             const images = await GalleryImage.find({ published: true }).limit(5).lean();
             return `${images.length} gallery showcase images loaded`;
         }),
@@ -105,14 +105,14 @@ export async function executeWarmup(req, res) {
             return `${coupons.length} active coupons loaded into memory`;
         }),
 
-        // 11. Wholesale Orders Pipeline (/api/v1/orders)
-        pingTask('/api/v1/orders (Wholesale Orders Service)', async () => {
+        // 11. Wholesale Orders Pipeline (/api/v1/wholesale-orders)
+        pingTask('/api/v1/wholesale-orders (Wholesale Orders Service)', async () => {
             const count = await Order.countDocuments();
             return `${count} wholesale orders indexed in system`;
         }),
 
-        // 12. Sample Requests Pipeline (/api/v1/bookings)
-        pingTask('/api/v1/bookings (Sample Requests Service)', async () => {
+        // 12. Sample Requests Pipeline (/api/v1/sample-requests)
+        pingTask('/api/v1/sample-requests (Sample Requests Service)', async () => {
             const count = await Booking.countDocuments();
             return `${count} sample requests indexed in system`;
         }),

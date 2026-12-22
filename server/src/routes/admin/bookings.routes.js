@@ -5,4 +5,6 @@ const router = Router();
 router.use(requireAuth, requireAdmin);
 router.get('/bookings', controller.get_bookings);
 router.patch('/bookings/:id/status', controller.patch_bookings_id_status);
+router.get('/sample-requests', controller.get_bookings);
+router.patch('/sample-requests/:id/status', controller.patch_bookings_id_status);
 export default router;

@@ -160,18 +160,29 @@ export function ProductDetails() {
         setLoading(true);
         window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
 
-        api.get(`/menu/${id}`)
+        api.get(`/products/${id}`)
             .then(res => {
                 if (!active) return;
                 const p = res.data.data;
                 setProduct(p);
                 window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
                 if (p?.name) {
-                    document.title = `${p.name} (Wholesale ₹${p.price}) | Vijay Woollen Works`;
+                    const seoTitle = `${p.name} (Wholesale ₹${p.price}) | Vijay Woollen Works`;
+                    document.title = seoTitle;
                     const descEl = document.querySelector('meta[name="description"]');
-                    if (descEl && p.description) {
-                        descEl.setAttribute('content', `${p.name} — ₹${p.price}/pc wholesale rate. ${p.description.slice(0, 140)}`);
-                    }
+                    const seoDesc = p.description
+                        ? `${p.name} — ₹${p.price}/pc wholesale rate. ${p.description.slice(0, 140)}`
+                        : `${p.name} wholesale school uniform and winter knitwear directly from Vijay Woollen Works, Ludhiana.`;
+                    if (descEl) descEl.setAttribute('content', seoDesc);
+                    const ogTitle = document.querySelector('meta[property="og:title"]');
+                    if (ogTitle) ogTitle.setAttribute('content', seoTitle);
+                    const ogDesc = document.querySelector('meta[property="og:description"]');
+                    if (ogDesc) ogDesc.setAttribute('content', seoDesc);
+                    const productUrl = `https://www.vijaywoollenwork.in/products/${p.slug || id}`;
+                    const canonical = document.querySelector('link[rel="canonical"]');
+                    if (canonical) canonical.setAttribute('href', productUrl);
+                    const ogUrl = document.querySelector('meta[property="og:url"]');
+                    if (ogUrl) ogUrl.setAttribute('content', productUrl);
                 }
 
                 // Determine appropriate size mode based on product name/category
@@ -207,7 +218,7 @@ export function ProductDetails() {
 
                 // Fetch related products in the same category
                 if (p.category?._id) {
-                    api.get(`/menu?category=${p.category._id}`)
+                    api.get(`/products?category=${p.category._id}`)
                         .then(relRes => {
                             if (active) {
                                 setRelatedProducts((relRes.data.data || []).filter(x => x._id !== p._id).slice(0, 4));
@@ -243,7 +254,7 @@ export function ProductDetails() {
                 <p style={{ color: '#64748b', margin: '16px 0 24px' }}>
                     The apparel item you are looking for is either discontinued or unavailable.
                 </p>
-                <Link to="/menu" style={{ background: '#1e3a8a', color: '#ffffff', padding: '10px 24px', borderRadius: '6px', fontWeight: '700', textDecoration: 'none' }}>
+                <Link to="/products" style={{ background: '#1e3a8a', color: '#ffffff', padding: '10px 24px', borderRadius: '6px', fontWeight: '700', textDecoration: 'none' }}>
                     Browse Product Catalog
                 </Link>
             </div>
@@ -348,7 +359,7 @@ export function ProductDetails() {
         try {
             let assignedRef = sampleRef;
             if (user) {
-                const bRes = await api.post('/bookings', {
+                const bRes = await api.post('/sample-requests', {
                     bookingNumber: sampleRef,
                     date: new Date().toISOString().slice(0, 10),
                     time: '11:00',
@@ -414,7 +425,7 @@ export function ProductDetails() {
                     <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '13px', color: '#64748b' }}>
                         <Link to="/" style={{ color: '#64748b', textDecoration: 'none' }}>Home</Link>
                         <span>/</span>
-                        <Link to="/menu" style={{ color: '#64748b', textDecoration: 'none' }}>Product Catalog</Link>
+                        <Link to="/products" style={{ color: '#64748b', textDecoration: 'none' }}>Product Catalog</Link>
                         <span>/</span>
                         <span style={{ color: '#1e3a8a', fontWeight: '700' }}>{product.category?.name || 'Uniforms'}</span>
                         <span>/</span>
@@ -422,7 +433,7 @@ export function ProductDetails() {
                     </div>
 
                     <Link 
-                        to="/menu" 
+                        to="/products" 
                         style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', color: '#1e3a8a', fontSize: '13px', fontWeight: '700', textDecoration: 'none' }}
                     >
                         <ArrowLeft size={16} /> Back to Catalog
@@ -908,7 +919,7 @@ export function ProductDetails() {
                                     More {product.category?.name || 'Uniform & Knitwear'} Solutions
                                 </h2>
                             </div>
-                            <Link to="/menu" style={{ color: '#1e3a8a', fontWeight: '700', fontSize: '12px', textDecoration: 'none' }}>
+                            <Link to="/products" style={{ color: '#1e3a8a', fontWeight: '700', fontSize: '12px', textDecoration: 'none' }}>
                                 View Full Catalog →
                             </Link>
                         </div>
@@ -916,7 +927,7 @@ export function ProductDetails() {
                         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(220px, 1fr))', gap: '16px' }}>
                             {relatedProducts.map(rel => (
                                 <Link 
-                                    to={`/product/${rel.slug || rel._id}`} 
+                                    to={`/products/${rel.slug || rel._id}`} 
                                     key={rel._id}
                                     onClick={() => window.scrollTo({ top: 0, left: 0, behavior: 'instant' })}
                                     style={{
@@ -1011,11 +1022,11 @@ export function ProductDetails() {
                                 </div>
                                 <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
                                     <Link
-                                        to="/account/bookings"
+                                        to="/account/sample-requests"
                                         onClick={() => { setShowSampleModal(false); setSampleSuccess(null); }}
                                         style={{ background: '#1e3a8a', color: '#ffffff', padding: '10px', borderRadius: '6px', fontWeight: '700', fontSize: '13px', textDecoration: 'none', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '6px' }}
                                     >
-                                        <Package size={16} /> Track in Client Portal (/account/bookings)
+                                        <Package size={16} /> Track in Client Portal (/account/sample-requests)
                                     </Link>
                                     <a
                                         href={`https://wa.me/918427257106?text=Hi%20Vijay%20Woollen%20Works,%20I%20requested%20sample%20ref%20${sampleSuccess.ref}%20for%20${encodeURIComponent(sampleSuccess.product)}.`}
