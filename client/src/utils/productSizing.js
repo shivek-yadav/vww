@@ -11,25 +11,14 @@ export function detectDefaultColor(item) {
 }
 
 export function getTechnicalSpecs(item) {
-    const text = `${item?.name || ''} ${item?.category?.name || ''} ${item?.description || ''}`.toLowerCase();
+    const primaryText = `${item?.name || ''} ${item?.category?.name || ''}`.toLowerCase();
+    const fullText = `${primaryText} ${item?.description || ''}`.toLowerCase();
 
-    if (text.includes('tie') || text.includes('cap') || text.includes('muffler') || text.includes('belt') || text.includes('sock') || text.includes('accessory')) {
-        return {
-            heading: 'Accessory Specifications',
-            specs: [
-                { label: 'Material Grade', value: 'High-Density Microfiber / Woollen Rib' },
-                { label: 'Sizing Fit', value: 'Universal / Standard School Fit' },
-                { label: 'Stitch & Finish', value: 'Reinforced Seam & Fade-Proof Dye' },
-                { label: 'Custom Branding', value: 'Jacquard Crest & Custom Color Stripes' }
-            ]
-        };
-    }
-
-    if (text.includes('hoodie') || text.includes('sweatshirt') || text.includes('fleece') || text.includes('tracksuit')) {
+    if (/\b(hoodie|hoodies|sweatshirt|sweatshirts|fleece|tracksuit|tracksuits)\b/i.test(primaryText) || /\b(hoodie|hoodies|sweatshirt|sweatshirts|fleece|tracksuit|tracksuits)\b/i.test(fullText)) {
         return {
             heading: 'Fleece & Sportswear Specifications',
             specs: [
-                { label: 'Fabric GSM', value: text.includes('tracksuit') ? '240–280 GSM Superpoly / NS Lycra' : '320+ GSM Brushed Cotton-Fleece' },
+                { label: 'Fabric GSM', value: /\b(tracksuit|tracksuits)\b/i.test(primaryText) ? '240–280 GSM Superpoly / NS Lycra' : '320+ GSM Brushed Cotton-Fleece' },
                 { label: 'Treatment', value: 'Bio-Washed & Pre-Shrunk Finish' },
                 { label: 'Stitching', value: 'Double-Needle Reinforced Coverstitch' },
                 { label: 'Color Fastness', value: 'Grade 4+ Lab Tested (No Bleed)' }
@@ -37,7 +26,7 @@ export function getTechnicalSpecs(item) {
         };
     }
 
-    if (text.includes('t-shirt') || text.includes('tshirt') || text.includes('polo') || text.includes('collar')) {
+    if (/\b(t-shirt|t-shirts|tshirt|tshirts|polo|polos|collar)\b/i.test(primaryText)) {
         return {
             heading: 'Polo & T-Shirt Specifications',
             specs: [
@@ -49,11 +38,23 @@ export function getTechnicalSpecs(item) {
         };
     }
 
-    if (text.includes('blazer') || text.includes('shirt') || text.includes('pant') || text.includes('skirt') || text.includes('tunic') || text.includes('uniform set') || text.includes('corporate') || text.includes('industrial')) {
+    if (/\b(tie|ties|cap|caps|muffler|mufflers|belt|belts|sock|socks|badge|badges|accessory|accessories)\b/i.test(primaryText)) {
+        return {
+            heading: 'Accessory Specifications',
+            specs: [
+                { label: 'Material Grade', value: 'High-Density Microfiber / Woollen Rib' },
+                { label: 'Sizing Fit', value: 'Universal / Standard School Fit' },
+                { label: 'Stitch & Finish', value: 'Reinforced Seam & Fade-Proof Dye' },
+                { label: 'Custom Branding', value: 'Jacquard Crest & Custom Color Stripes' }
+            ]
+        };
+    }
+
+    if (/\b(blazer|blazers|shirt|shirts|pant|pants|skirt|skirts|tunic|tunics|uniform set|corporate|industrial|jacket|jackets)\b/i.test(primaryText)) {
         return {
             heading: 'Uniform & Tailoring Specifications',
             specs: [
-                { label: 'Fabric Quality', value: text.includes('blazer') ? 'Heavy Raymond-Grade Serge / Suiting' : 'T/C Suiting / Durable Twill & Matty' },
+                { label: 'Fabric Quality', value: /\bblazer/i.test(primaryText) ? 'Heavy Raymond-Grade Serge / Suiting' : 'T/C Suiting / Durable Twill & Matty' },
                 { label: 'Tailoring', value: '5-Thread Overlock & Reinforced Bar-Tack' },
                 { label: 'Hardware', value: 'Anti-Rust Brass / Matte Buttons & Zip' },
                 { label: 'Color Fastness', value: 'Vat-Dyed High Wash Durability' }
@@ -76,15 +77,7 @@ export function getProductSizeProfile(item) {
     const text = `${item?.name || ''} ${item?.category?.name || ''}`.toLowerCase();
     const moq = Math.max(1, Number(item?.prepMinutes) || 50);
 
-    if (
-        text.includes('tie') ||
-        text.includes('cap') ||
-        text.includes('muffler') ||
-        text.includes('belt') ||
-        text.includes('sock') ||
-        text.includes('badge') ||
-        text.includes('accessory')
-    ) {
+    if (/\b(tie|ties|cap|caps|muffler|mufflers|belt|belts|sock|socks|badge|badges|accessory|accessories)\b/i.test(text)) {
         return {
             sizeMode: 'accessory',
             sizeRange: 'Free Size',
@@ -93,16 +86,7 @@ export function getProductSizeProfile(item) {
         };
     }
 
-    if (
-        text.includes('hoodie') ||
-        text.includes('tracksuit') ||
-        text.includes('t-shirt') ||
-        text.includes('tshirt') ||
-        text.includes('polo') ||
-        text.includes('jacket') ||
-        text.includes('corporate') ||
-        text.includes('industrial')
-    ) {
+    if (/\b(hoodie|hoodies|sweatshirt|sweatshirts|tracksuit|tracksuits|t-shirt|t-shirts|tshirt|tshirts|polo|polos|jacket|jackets|corporate|industrial)\b/i.test(text)) {
         const qM = Math.round(moq * 0.4);
         const qL = Math.round(moq * 0.4);
         const qXL = Math.max(1, moq - qM - qL);
