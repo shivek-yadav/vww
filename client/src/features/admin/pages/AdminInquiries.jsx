@@ -223,7 +223,7 @@ export function AdminInquiries() {
                                                                 <Phone size={13} />
                                                             </a>
                                                             <a 
-                                                                href={`https://wa.me/${parsed.intl}?text=Hello%20${encodeURIComponent(x.name)},%20this%20is%20Vijay%20Woollen%20Works%20Ludhiana%20regarding%20your%20uniform%20inquiry.`}
+                                                                href={`https://wa.me/${parsed.intl}?text=Hello%20${encodeURIComponent(x.name)},%20this%20is%20Vijay%20Woollen%20Work%20Ludhiana%20regarding%20your%20uniform%20inquiry.`}
                                                                 target="_blank"
                                                                 rel="noreferrer"
                                                                 title={`WhatsApp ${parsed.display}`}
@@ -288,7 +288,7 @@ export function AdminInquiries() {
                                             <Phone size={14} /> Call Client
                                         </a>
                                         <a 
-                                            href={`https://wa.me/${selectedCountryCode.replace('+', '')}${selectedPhoneNumber.replace(/[^0-9]/g, '')}?text=Hello%20${encodeURIComponent(selected.name)},%20this%20is%20Vijay%20Woollen%20Works%20Ludhiana%20regarding%20your%20quotation.`}
+                                            href={`https://wa.me/${selectedCountryCode.replace('+', '')}${selectedPhoneNumber.replace(/[^0-9]/g, '')}?text=Hello%20${encodeURIComponent(selected.name)},%20this%20is%20Vijay%20Woollen%20Work%20Ludhiana%20regarding%20your%20quotation.`}
                                             target="_blank"
                                             rel="noreferrer"
                                             style={{ background: '#16a34a', color: '#ffffff', padding: '8px 14px', borderRadius: '6px', fontSize: '13px', fontWeight: '700', textDecoration: 'none', display: 'inline-flex', alignItems: 'center', gap: '6px' }}

@@ -99,7 +99,7 @@ export function ProductCard({ item, onZoom }) {
                     </div>
 
                     <a
-                        href={`https://wa.me/918427257106?text=Hi%20Vijay%20Woollen%20Works,%20please%20share%20rate%20card%20for%20${encodeURIComponent(item.name)}.`}
+                        href={`https://wa.me/918427257106?text=Hi%20Vijay%20Woollen%20Work,%20please%20share%20rate%20card%20for%20${encodeURIComponent(item.name)}.`}
                         target="_blank"
                         rel="noreferrer"
                         onClick={(e) => e.stopPropagation()}

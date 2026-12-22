@@ -1029,7 +1029,7 @@ export function ProductDetails() {
                                         <Package size={16} /> Track in Client Portal (/account/sample-requests)
                                     </Link>
                                     <a
-                                        href={`https://wa.me/918427257106?text=Hi%20Vijay%20Woollen%20Works,%20I%20requested%20sample%20ref%20${sampleSuccess.ref}%20for%20${encodeURIComponent(sampleSuccess.product)}.`}
+                                        href={`https://wa.me/918427257106?text=Hi%20Vijay%20Woollen%20Work,%20I%20requested%20sample%20ref%20${sampleSuccess.ref}%20for%20${encodeURIComponent(sampleSuccess.product)}.`}
                                         target="_blank"
                                         rel="noreferrer"
                                         style={{ background: '#22c55e', color: '#ffffff', padding: '10px', borderRadius: '6px', fontWeight: '700', fontSize: '13px', textDecoration: 'none', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '6px' }}

@@ -25,7 +25,7 @@ const defaultSlides = [
         ctaPrimaryText: 'View Wholesale Offers',
         ctaPrimaryLink: '#offers',
         ctaSecondaryText: 'WhatsApp Inquiry',
-        ctaSecondaryLink: 'https://wa.me/918427257106?text=Hi%20Vijay%20Woollen%20Works,%20I%20want%20to%20know%20about%20the%20Annual%20Bumper%20Wholesale%20Offer.',
+        ctaSecondaryLink: 'https://wa.me/918427257106?text=Hi%20Vijay%20Woollen%20Work,%20I%20want%20to%20know%20about%20the%20Annual%20Bumper%20Wholesale%20Offer.',
         image: '/vww/offers/Vijay Woollen Works Annual Bumper Offer (1).png',
         tagline: 'FACTORY DIRECT WHOLESALE · TRANSPARENT DISPATCH'
     },

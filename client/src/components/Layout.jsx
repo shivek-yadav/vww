@@ -83,7 +83,7 @@ export function Header() {
                         </span>
                     </div>
                     <div style={{ display: 'flex', gap: '18px', alignItems: 'center' }}>
-                        <a href="https://wa.me/918427257106?text=Hi%20Vijay%20Woollen%20Works,%20I%20would%20like%20to%20inquire%20about%20bulk%20uniform%20rates." target="_blank" rel="noreferrer" style={{ color: '#e2e8f0', fontWeight: '600' }}>
+                        <a href="https://wa.me/918427257106?text=Hi%20Vijay%20Woollen%20Work,%20I%20would%20like%20to%20inquire%20about%20bulk%20uniform%20rates." target="_blank" rel="noreferrer" style={{ color: '#e2e8f0', fontWeight: '600' }}>
                             <MessageCircle size={13} style={{ color: '#4ade80' }} />
                             WhatsApp: +91 84272 57106
                         </a>

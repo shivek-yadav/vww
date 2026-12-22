@@ -111,7 +111,7 @@ export function BookingPage() {
                                     <Phone size={14} /> Call: +91 84272 57106
                                 </a>
                                 <a 
-                                    href="https://wa.me/918427257106?text=Hi%20Vijay%20Woollen%20Works,%20I%20would%20like%20to%20request%20an%20urgent%20order%20quotation."
+                                    href="https://wa.me/918427257106?text=Hi%20Vijay%20Woollen%20Work,%20I%20would%20like%20to%20request%20an%20urgent%20order%20quotation."
                                     target="_blank"
                                     rel="noreferrer"
                                     style={{ background: '#22c55e', color: '#ffffff', padding: '9px 16px', borderRadius: '6px', fontWeight: '700', fontSize: '13px', textDecoration: 'none', display: 'flex', alignItems: 'center', gap: '6px' }}
