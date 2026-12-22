@@ -20,6 +20,7 @@ import {
 import { trustedOrigin } from './middlewares/origin.middleware.js';
 import { sanitizeInputs } from './middlewares/sanitize.middleware.js';
 import { executeWarmup } from './controllers/warmup.controller.js';
+import { getDbStatus } from './config/database.js';
 
 const app = express();
 app.set('trust proxy', 1);
@@ -86,12 +87,12 @@ app.use('/api', trustedOrigin(origins));
 
 // Health check and Universal Keep-Alive / Cron Warmup endpoints (keeps all APIs and database active 24/7)
 app.get('/api/v1/health', (req, res) => {
+  const db = getDbStatus();
   res.json({
     status: 'ok',
-    database:
-      mongoose.connection.readyState === 1
-        ? 'connected'
-        : 'disconnected',
+    database: db.connected ? 'connected' : 'disconnected',
+    mode: db.mode,
+    ...(db.lastError ? { dbNotice: db.lastError } : {}),
   });
 });
 

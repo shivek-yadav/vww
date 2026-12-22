@@ -1,4 +1,5 @@
 import mongoose from 'mongoose';
+import { tryReconnectAtlas, getDbStatus } from '../config/database.js';
 import { 
     Category, MenuItem, GalleryImage, FAQ, Testimonial, 
     PageContent, SiteSettings, Coupon, Order, Booking, User, Inquiry 
@@ -37,8 +38,11 @@ export async function executeWarmup(req, res) {
 
     // Concurrently trigger all essential backend APIs & queries
     const tasks = [
-        // 1. Database Heartbeat & Connection Ping
+        // 1. Database Heartbeat & Connection Ping (attempts Atlas reconnect if in fallback mode)
         pingTask('Database Ping (Atlas / Local)', async () => {
+            if (mongoose.connection.readyState !== 1 && process.env.MONGO_URI) {
+                await tryReconnectAtlas();
+            }
             if (mongoose.connection.readyState === 1) {
                 await mongoose.connection.db?.admin?.()?.ping?.();
                 return 'MongoDB Atlas Active (Direct Ping OK)';
@@ -121,8 +125,8 @@ export async function executeWarmup(req, res) {
 
         // 14. User & Auth Engine (/api/v1/auth)
         pingTask('/api/v1/auth (Authentication & Sessions)', async () => {
-            const admin = await User.findOne({ role: 'admin' }).select('email role status').lean();
-            return admin ? `Super Admin verified: ${admin.email}` : 'Auth engine active';
+            const admin = await User.findOne({ role: 'admin' }).select('role status').lean();
+            return admin ? 'Admin auth pipeline verified' : 'Auth engine active';
         })
     ];
 
@@ -142,8 +146,9 @@ export async function executeWarmup(req, res) {
             memoryUsageMB: Math.round(process.memoryUsage().heapUsed / 1024 / 1024)
         },
         database: {
-            state: mongoose.connection.readyState === 1 ? 'connected' : 'fallback_resilient_store',
-            readyState: mongoose.connection.readyState
+            state: getDbStatus().connected ? 'connected' : 'fallback_resilient_store',
+            readyState: mongoose.connection.readyState,
+            ...(getDbStatus().lastError ? { notice: getDbStatus().lastError } : {})
         },
         apisTriggeredCount: results.length,
         apisTriggered: results
