@@ -741,8 +741,12 @@
 
     /* Checkout & Cart single-column stack on mobile/tablet */
     .vww-checkout-grid {
-        grid-template-columns: 1fr !important;
+        grid-template-columns: minmax(0, 1fr) !important;
         gap: 20px;
+    }
+    .vww-checkout-grid > * {
+        min-width: 0 !important;
+        max-width: 100% !important;
     }
     .vww-checkout-aside {
         position: static !important;
@@ -786,10 +790,18 @@
         text-decoration: none;
     }
 
-    /* Account portal compact horizontal profile + scrollable pills */
+    /* Account portal compact horizontal profile + wrapped pills (no grid blowout) */
     .account-layout {
-        grid-template-columns: 1fr !important;
+        grid-template-columns: minmax(0, 1fr) !important;
         gap: 16px !important;
+    }
+    .account-sidebar,
+    .account-main,
+    .account-panel {
+        min-width: 0 !important;
+        max-width: 100% !important;
+        width: 100% !important;
+        box-sizing: border-box !important;
     }
     .account-sidebar {
         padding: 14px !important;
@@ -800,6 +812,7 @@
         display: flex;
         align-items: center;
         gap: 12px;
+        min-width: 0;
     }
     .account-user-icon {
         width: 44px !important;
@@ -810,6 +823,7 @@
     }
     .account-user-meta {
         min-width: 0;
+        flex: 1;
         overflow: hidden;
     }
     .account-user-meta p {
@@ -820,14 +834,16 @@
     .account-nav {
         margin: 12px 0 0 !important;
         flex-direction: row !important;
-        overflow-x: auto !important;
-        -webkit-overflow-scrolling: touch;
+        flex-wrap: wrap !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        min-width: 0 !important;
         gap: 8px !important;
-        padding-bottom: 4px;
+        padding-bottom: 2px;
     }
     .account-nav a,
     .account-nav button {
-        padding: 8px 13px !important;
+        padding: 8px 12px !important;
         font-size: 12px !important;
         border-radius: 999px !important;
         border: 1px solid #e2e8f0 !important;
