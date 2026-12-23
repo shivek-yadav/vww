@@ -7,6 +7,7 @@ import {
     ChevronRight, Building2, Package
 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
+import { SyncStatusPill } from './SyncStatusPill';
 
 export function Header() {
     const { settings, cartCount, user, logout } = useApp();
@@ -441,6 +442,7 @@ export function PublicLayout() {
                 <Outlet />
             </main>
             <Footer />
+            <SyncStatusPill />
         </div>
     );
 }

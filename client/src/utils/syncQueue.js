@@ -1,0 +1,273 @@
+import { useEffect, useState } from 'react';
+import toast from 'react-hot-toast';
+import { api } from '../api';
+import { clearFetchCache } from './fetchCache';
+
+export const SYNC_STORAGE_KEY = 'vww_pending_sync_v1';
+export const SYNC_DEBOUNCE_MS = 10000; // 10 seconds idle window
+export const SYNC_MAX_WAIT_MS = 12000; // 12 seconds max batching window
+
+let queue = [];
+let flushTimer = null;
+let countdownTimer = null;
+let flushing = false;
+let listeners = new Set();
+let callbacksByKey = new Map();
+
+function hasDom() {
+    return typeof window !== 'undefined' && typeof localStorage !== 'undefined';
+}
+
+function loadQueue() {
+    if (!hasDom()) return [];
+    try {
+        const raw = localStorage.getItem(SYNC_STORAGE_KEY);
+        const parsed = raw ? JSON.parse(raw) : [];
+        return Array.isArray(parsed) ? parsed : [];
+    } catch {
+        return [];
+    }
+}
+
+function persistQueue() {
+    if (!hasDom()) return;
+    try {
+        if (queue.length === 0) {
+            localStorage.removeItem(SYNC_STORAGE_KEY);
+        } else {
+            localStorage.setItem(SYNC_STORAGE_KEY, JSON.stringify(queue));
+        }
+    } catch {
+        // ignore storage errors
+    }
+}
+
+export function getSyncSnapshot() {
+    const now = Date.now();
+    let secondsLeft = 0;
+    if (queue.length > 0) {
+        const nextFlushAt = Math.min(...queue.map(item => item.flushAt || now));
+        secondsLeft = Math.max(0, Math.ceil((nextFlushAt - now) / 1000));
+    }
+    return {
+        pendingCount: queue.length,
+        pendingLabels: queue.map(x => x.label || x.url),
+        secondsLeft,
+        flushing
+    };
+}
+
+function notify() {
+    const snap = getSyncSnapshot();
+    listeners.forEach(fn => {
+        try {
+            fn(snap);
+        } catch {
+            // ignore subscriber errors
+        }
+    });
+}
+
+function scheduleFlush() {
+    if (flushTimer) {
+        clearTimeout(flushTimer);
+        flushTimer = null;
+    }
+    if (countdownTimer) {
+        clearInterval(countdownTimer);
+        countdownTimer = null;
+    }
+    if (queue.length === 0) {
+        notify();
+        return;
+    }
+    const now = Date.now();
+    const nextFlushAt = Math.min(...queue.map(item => item.flushAt || (now + SYNC_DEBOUNCE_MS)));
+    const waitMs = Math.max(50, nextFlushAt - now);
+
+    flushTimer = setTimeout(() => {
+        flushPendingWrites().catch(() => {});
+    }, waitMs);
+
+    countdownTimer = setInterval(() => {
+        if (queue.length === 0) {
+            clearInterval(countdownTimer);
+            countdownTimer = null;
+            return;
+        }
+        notify();
+    }, 1000);
+
+    notify();
+}
+
+export function queueBufferedWrite({
+    key,
+    method = 'PATCH',
+    url,
+    payload,
+    label = 'Changes',
+    onSynced
+}) {
+    const opKey = key || `${method.toUpperCase()}:${url}`;
+    const now = Date.now();
+    const existingIdx = queue.findIndex(item => item.key === opKey);
+
+    if (onSynced) {
+        callbacksByKey.set(opKey, onSynced);
+    }
+
+    if (existingIdx >= 0) {
+        const existing = queue[existingIdx];
+        const hardDeadline = (existing.firstQueuedAt || now) + SYNC_MAX_WAIT_MS;
+        queue[existingIdx] = {
+            ...existing,
+            method: method.toUpperCase(),
+            url,
+            label,
+            payload: (existing.payload && typeof existing.payload === 'object' && !Array.isArray(existing.payload) && payload && typeof payload === 'object' && !Array.isArray(payload))
+                ? { ...existing.payload, ...payload }
+                : payload,
+            updatedAt: now,
+            flushAt: Math.min(hardDeadline, now + SYNC_DEBOUNCE_MS)
+        };
+    } else {
+        queue.push({
+            key: opKey,
+            method: method.toUpperCase(),
+            url,
+            label,
+            payload,
+            firstQueuedAt: now,
+            updatedAt: now,
+            flushAt: now + SYNC_DEBOUNCE_MS
+        });
+    }
+
+    persistQueue();
+    scheduleFlush();
+    return getSyncSnapshot();
+}
+
+export async function flushPendingWrites({ keepalive = false, silent = false } = {}) {
+    if (flushing || queue.length === 0) return { flushed: 0, errors: 0 };
+
+    if (flushTimer) {
+        clearTimeout(flushTimer);
+        flushTimer = null;
+    }
+    if (countdownTimer) {
+        clearInterval(countdownTimer);
+        countdownTimer = null;
+    }
+
+    const batch = [...queue];
+    queue = [];
+    persistQueue();
+    flushing = true;
+    notify();
+
+    let flushed = 0;
+    let errors = 0;
+    const baseUrl = (import.meta?.env?.VITE_API_URL || '/api/v1').replace(/\/+$/, '');
+    const token = hasDom() ? (localStorage.getItem('vww_token') || localStorage.getItem('dakshayani_token')) : null;
+
+    for (const item of batch) {
+        try {
+            if (keepalive && typeof fetch === 'function') {
+                const fullUrl = `${baseUrl}${item.url.startsWith('/') ? item.url : `/${item.url}`}`;
+                await fetch(fullUrl, {
+                    method: item.method || 'PATCH',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        ...(token ? { Authorization: `Bearer ${token}` } : {})
+                    },
+                    credentials: 'include',
+                    body: JSON.stringify(item.payload),
+                    keepalive: true
+                });
+                flushed++;
+            } else {
+                const res = await api.request({
+                    method: item.method || 'PATCH',
+                    url: item.url,
+                    data: item.payload
+                });
+                flushed++;
+                const cb = callbacksByKey.get(item.key);
+                if (cb) {
+                    try {
+                        cb(res.data);
+                    } catch {
+                        // ignore callback errors
+                    }
+                    callbacksByKey.delete(item.key);
+                }
+            }
+        } catch (err) {
+            errors++;
+            if (!silent && !keepalive) {
+                toast.error(`Sync failed (${item.label}): ${err.message || 'Server error'}`);
+            }
+        }
+    }
+
+    if (flushed > 0) {
+        clearFetchCache();
+        if (!silent && !keepalive) {
+            toast.success(
+                flushed === 1
+                    ? 'Buffered changes synced to server!'
+                    : `${flushed} batched changes synced to server!`
+            );
+        }
+    }
+
+    flushing = false;
+    scheduleFlush();
+    return { flushed, errors };
+}
+
+export function clearSyncQueueForTests() {
+    if (flushTimer) clearTimeout(flushTimer);
+    if (countdownTimer) clearInterval(countdownTimer);
+    flushTimer = null;
+    countdownTimer = null;
+    queue = [];
+    flushing = false;
+    callbacksByKey.clear();
+    persistQueue();
+    notify();
+}
+
+export function useSyncQueue() {
+    const [snap, setSnap] = useState(getSyncSnapshot);
+    useEffect(() => {
+        listeners.add(setSnap);
+        setSnap(getSyncSnapshot());
+        return () => listeners.delete(setSnap);
+    }, []);
+    return snap;
+}
+
+if (hasDom()) {
+    queue = loadQueue();
+    if (queue.length > 0) {
+        // Flush any leftover pending client edits recovered from localStorage after a brief delay
+        setTimeout(() => {
+            flushPendingWrites({ silent: true }).catch(() => {});
+        }, 1200);
+    }
+
+    window.addEventListener('pagehide', () => {
+        if (queue.length > 0) {
+            flushPendingWrites({ keepalive: true, silent: true }).catch(() => {});
+        }
+    });
+
+    document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'hidden' && queue.length > 0) {
+            flushPendingWrites({ keepalive: true, silent: true }).catch(() => {});
+        }
+    });
+}

@@ -1,6 +1,8 @@
 import { createContext, useContext, useEffect, useState } from 'react';
 import { api, initialSettings } from '../api';
 import toast from 'react-hot-toast';
+import { flushPendingWrites } from '../utils/syncQueue';
+import { clearFetchCache } from '../utils/fetchCache';
 
 const AppContext = createContext(null);
 
@@ -173,8 +175,10 @@ export function AppProvider({ children }) {
 
     const logout = async () => {
         try {
+            await flushPendingWrites({ silent: true });
             await api.post('/auth/logout').catch(() => {});
         } finally {
+            clearFetchCache();
             localStorage.removeItem('vww_token');
             localStorage.removeItem('dakshayani_token');
             setUser(null);

@@ -4,19 +4,37 @@ import { ArrowRight, ArrowUpRight, Leaf, Star, Plus, Flame, Award, Check } from 
 import { api, money, photoFallback } from '../api';
 import { useApp } from '../context/AppContext';
 import toast from 'react-hot-toast';
+import { getCachedFetch, setCachedFetch } from '../utils/fetchCache';
+
 export function useFetch(url, initial = []) {
-    const [data, setData] = useState(initial), [loading, setLoading] = useState(Boolean(url)), [error, setError] = useState('');
+    const cachedInit = url ? getCachedFetch(url) : null;
+    const [data, setData] = useState(() => cachedInit ?? initial);
+    const [loading, setLoading] = useState(Boolean(url && !cachedInit));
+    const [error, setError] = useState('');
     const [refresh, setRefresh] = useState(0);
+
     useEffect(() => {
         if (!url) {
             setLoading(false);
             return;
         }
+        const forceBypass = refresh > 0;
+        if (!forceBypass) {
+            const cached = getCachedFetch(url);
+            if (cached !== null) {
+                setData(cached);
+                setLoading(false);
+                setError('');
+                return;
+            }
+        }
         let live = true;
         setLoading(true);
         api.get(url).then(r => {
             if (live) {
-                setData(r.data.data);
+                const payload = r.data.data;
+                setCachedFetch(url, payload);
+                setData(payload);
                 setError('');
             }
         }).catch(e => {
@@ -28,6 +46,7 @@ export function useFetch(url, initial = []) {
         });
         return () => { live = false; };
     }, [url, refresh]);
+
     return { data, loading, error, reload: () => setRefresh(n => n + 1), setData };
 }
 export function SectionTitle({ eyebrow, title, description, center = false }) { return <div className={`section-heading ${center ? 'center' : ''}`}><div className="eyebrow"><span className="eyebrow-rule"/>{eyebrow}</div><h2>{title}</h2>{description && <p>{description}</p>}</div>; }

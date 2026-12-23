@@ -4,6 +4,7 @@ import { api, money } from '../../../api';
 import { Loading, Empty, Status, useFetch } from '../../../components/UI';
 import { safeDate, AdminHeading, Card, AdminTable, Modal } from '../components/AdminShared';
 import { useApp } from '../../../context/AppContext';
+import { queueBufferedWrite } from '../../../utils/syncQueue';
 import {
     Printer, Plus, Trash2, Upload, FileText, ExternalLink,
     Truck, UserCheck, Save
@@ -126,28 +127,33 @@ export function AdminOrders() {
         }
     };
 
-    const saveOrderDetails = async () => {
+    const saveOrderDetails = () => {
         if (!selected) return;
-        setBusy(true);
-        try {
-            const res = await api.patch(`/admin/orders/${selected._id}`, {
-                customerId: assignCustomerId || null,
-                transportAgency: trackingForm.transportAgency,
-                trackingNumber: trackingForm.trackingNumber,
-                notes: trackingForm.notes
-            });
-            toast.success('Client link & dispatch tracking saved');
-            const updated = res.data?.data;
-            if (updated) {
-                const matchedCust = customers.find(c => String(c._id) === String(assignCustomerId));
-                setSelected({ ...updated, customer: matchedCust || updated.customer });
-            }
-            reload();
-        } catch (e) {
-            toast.error(e.message || 'Failed to save order updates');
-        } finally {
-            setBusy(false);
-        }
+        const targetId = selected._id;
+        const payload = {
+            customerId: assignCustomerId || null,
+            transportAgency: trackingForm.transportAgency,
+            trackingNumber: trackingForm.trackingNumber,
+            notes: trackingForm.notes
+        };
+        const matchedCust = customers.find(c => String(c._id) === String(assignCustomerId));
+        setSelected(prev => prev ? {
+            ...prev,
+            customer: matchedCust || (assignCustomerId ? prev.customer : null),
+            transportAgency: payload.transportAgency,
+            trackingNumber: payload.trackingNumber,
+            notes: payload.notes
+        } : null);
+
+        queueBufferedWrite({
+            key: `PATCH:/admin/orders/${targetId}`,
+            method: 'PATCH',
+            url: `/admin/orders/${targetId}`,
+            payload,
+            label: `Order #${selected.orderNumber}`,
+            onSynced: () => reload()
+        });
+        toast.success('Tracking & client link saved locally — syncing in 10s');
     };
 
     const handleDocUploadFile = async (e) => {

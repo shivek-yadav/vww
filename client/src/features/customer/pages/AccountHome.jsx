@@ -3,6 +3,7 @@ import { ArrowRight, Building2, MapPin, Shield, CheckCircle } from 'lucide-react
 import toast from 'react-hot-toast';
 import { api } from '../../../api';
 import { useApp } from '../../../context/AppContext';
+import { queueBufferedWrite } from '../../../utils/syncQueue';
 
 const INDIAN_STATES = [
     'Andaman & Nicobar Islands', 'Andhra Pradesh', 'Arunachal Pradesh', 'Assam',
@@ -26,27 +27,32 @@ export function AccountHome() {
     const [pincode, setPincode] = useState(user?.pincode || '');
     const [busy, setBusy] = useState(false);
 
-    const submit = async (e) => {
+    const submit = (e) => {
         e.preventDefault();
-        setBusy(true);
-        try {
-            const r = await api.patch('/account', { 
-                name, 
-                phone, 
-                orgName, 
-                gstin, 
-                address, 
-                city, 
-                state, 
-                pincode 
-            });
-            setUser(r.data.data);
-            toast.success('Institution profile & delivery address saved!');
-        } catch (e) {
-            toast.error(e.message || 'Failed to update profile');
-        } finally {
-            setBusy(false);
-        }
+        const payload = {
+            name,
+            phone,
+            orgName,
+            gstin,
+            address,
+            city,
+            state,
+            pincode
+        };
+        setUser(u => ({ ...u, ...payload }));
+        queueBufferedWrite({
+            key: 'PATCH:/account',
+            method: 'PATCH',
+            url: '/account',
+            payload,
+            label: 'Profile Details',
+            onSynced: (res) => {
+                if (res?.data) {
+                    setUser(res.data);
+                }
+            }
+        });
+        toast.success('Profile updated locally — syncing to server in 10s!');
     };
 
     return (

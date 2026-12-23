@@ -7,6 +7,7 @@ import { Status, useFetch } from '../../../components/UI';
 import { text, boolean, AdminCrud } from '../components/AdminShared';
 import { BulkProductUploadModal } from '../components/BulkProductUploadModal';
 import { computeProductPricing } from '../../../utils/pricing';
+import { queueBufferedWrite } from '../../../utils/syncQueue';
 
 export function AdminMenu() {
     const { data: categories } = useFetch('/admin/categories');
@@ -24,30 +25,38 @@ export function AdminMenu() {
         setDiscountPct(Number(settings?.globalDiscountPercent || 0));
     }, [settings?.globalMarkupPercent, settings?.globalDiscountPercent]);
 
-    const applyGlobalPricing = async (nextMarkup, nextDiscount) => {
+    const applyGlobalPricing = (nextMarkup, nextDiscount) => {
         const cleanMarkup = Math.min(300, Math.max(0, Number(nextMarkup) || 0));
         const cleanDiscount = Math.min(90, Math.max(0, Number(nextDiscount) || 0));
-        setSavingGlobal(true);
-        try {
-            const res = await api.patch('/admin/settings', {
+        setMarkupPct(cleanMarkup);
+        setDiscountPct(cleanDiscount);
+        setSettings(s => ({
+            ...s,
+            globalMarkupPercent: cleanMarkup,
+            globalDiscountPercent: cleanDiscount
+        }));
+
+        queueBufferedWrite({
+            key: 'PATCH:/admin/settings',
+            method: 'PATCH',
+            url: '/admin/settings',
+            payload: {
                 globalMarkupPercent: cleanMarkup,
                 globalDiscountPercent: cleanDiscount
-            });
-            if (res.data?.data) {
-                setSettings(s => ({ ...s, ...res.data.data }));
+            },
+            label: `Pricing (${cleanDiscount}% OFF)`,
+            onSynced: (res) => {
+                if (res?.data) {
+                    setSettings(s => ({ ...s, ...res.data }));
+                }
             }
-            setMarkupPct(cleanMarkup);
-            setDiscountPct(cleanDiscount);
-            toast.success(
-                cleanDiscount > 0 || cleanMarkup > 0
-                    ? `Live across all products: ${cleanMarkup > 0 ? `+${cleanMarkup}% MRP` : 'Base MRP'} & ${cleanDiscount}% OFF`
-                    : 'Global markup & discount reset to 0% (Original rates active)'
-            );
-        } catch (err) {
-            toast.error(err.message || 'Failed to update storewide pricing');
-        } finally {
-            setSavingGlobal(false);
-        }
+        });
+
+        toast.success(
+            cleanDiscount > 0 || cleanMarkup > 0
+                ? `Buffered locally (${cleanMarkup > 0 ? `+${cleanMarkup}% MRP, ` : ''}${cleanDiscount}% OFF) — auto-pushing to server in 10s`
+                : 'Reset buffered locally — auto-pushing to server in 10s'
+        );
     };
 
     const previewPricing = computeProductPricing(

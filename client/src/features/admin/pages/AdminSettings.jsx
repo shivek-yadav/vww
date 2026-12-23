@@ -5,6 +5,7 @@ import { api } from '../../../api';
 import { useApp } from '../../../context/AppContext';
 import { Loading, Empty, useFetch } from '../../../components/UI';
 import { AdminHeading, Card, text, boolean, Field } from '../components/AdminShared';
+import { queueBufferedWrite } from '../../../utils/syncQueue';
 
 export function AdminSettings() {
     const { data, loading, error } = useFetch('/admin/settings', {});
@@ -50,18 +51,22 @@ export function AdminSettings() {
 
     const set = (k, v) => setForm(x => ({ ...x, [k]: v }));
 
-    const save = async (e) => {
+    const save = (e) => {
         e.preventDefault();
-        setBusy(true);
-        try {
-            const r = await api.patch('/admin/settings', form);
-            setSettings(x => ({ ...x, ...r.data.data }));
-            toast.success('All settings saved and applied to website!');
-        } catch (e) {
-            toast.error(e.message || 'Failed to save settings');
-        } finally {
-            setBusy(false);
-        }
+        setSettings(x => ({ ...x, ...form }));
+        queueBufferedWrite({
+            key: 'PATCH:/admin/settings',
+            method: 'PATCH',
+            url: '/admin/settings',
+            payload: form,
+            label: 'Factory Settings',
+            onSynced: (res) => {
+                if (res?.data) {
+                    setSettings(x => ({ ...x, ...res.data }));
+                }
+            }
+        });
+        toast.success('Settings buffered locally — auto-syncing to server in 10s!');
     };
 
     return (

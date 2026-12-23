@@ -3,6 +3,7 @@ import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom';
 import { LogOut, Menu as MenuIcon, Home } from 'lucide-react';
 import { useApp } from '../../../context/AppContext';
 import { navGroups } from '../components/AdminShared';
+import { SyncStatusPill } from '../../../components/SyncStatusPill';
 
 export function AdminLayout() {
     const { user, logout } = useApp();
@@ -86,6 +87,7 @@ export function AdminLayout() {
                     <Outlet />
                 </main>
             </div>
+            <SyncStatusPill />
         </div>
     );
 }

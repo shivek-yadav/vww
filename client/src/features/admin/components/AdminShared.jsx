@@ -3,6 +3,8 @@ import { LayoutDashboard, Package, Tags, ClipboardCheck, ShoppingBag, Users, Ima
 import toast from 'react-hot-toast';
 import { api } from '../../../api';
 import { Loading, Empty, useFetch } from '../../../components/UI';
+import { queueBufferedWrite } from '../../../utils/syncQueue';
+import { clearFetchCache } from '../../../utils/fetchCache';
 export const text = (key, label, required = false, other = {}) => ({ key, label, type: 'text', required, ...other });
 export const boolean = (key, label) => ({ key, label, type: 'boolean' });
 export const navGroups = [
@@ -18,18 +20,34 @@ export function Card({ children, title, action }) { return <section className="a
 export function IconButton({ icon: Icon, label, onClick, danger = false }) { return <button className={`table-action ${danger ? 'danger' : ''}`} onClick={onClick} title={label} type="button"><Icon size={17}/></button>; }
 export function AdminTable({ columns, rows, empty = 'No records available' }) { return <div className="table-scroll"><table className="admin-table"><thead><tr>{columns.map(c => <th key={c.key || c.label}>{c.label}</th>)}</tr></thead><tbody>{rows.length ? rows.map((row, index) => <tr key={row._id || row.id || index}>{columns.map(c => <td key={c.key || c.label}>{c.render ? c.render(row) : String(row[c.key] ?? '—')}</td>)}</tr>) : <tr><td colSpan={columns.length} className="no-results">{empty}</td></tr>}</tbody></table></div>; }
 export function AdminCrud({ title, subtitle, endpoint, fields, columns, defaults = {}, prepare = (v) => v, headingLabel, extraActions }) {
-    const { data, loading, error, reload } = useFetch(`/admin/${endpoint}`), [editing, setEditing] = useState(null), [form, setForm] = useState(null), [busy, setBusy] = useState(false), [search, setSearch] = useState('');
+    const { data, loading, error, reload, setData } = useFetch(`/admin/${endpoint}`), [editing, setEditing] = useState(null), [form, setForm] = useState(null), [busy, setBusy] = useState(false), [search, setSearch] = useState('');
     const filtered = data.filter(x => JSON.stringify(x).toLowerCase().includes(search.toLowerCase()));
     const open = (record) => { setEditing(record || null); setForm(record ? Object.fromEntries(fields.map(f => [f.key, record[f.key] ?? (f.type === 'boolean' ? false : '')])) : { ...Object.fromEntries(fields.map(f => [f.key, f.type === 'boolean' ? false : ''])), ...defaults }); };
     const save = async (e) => {
         e.preventDefault();
+        const d = prepare({ ...form });
+        if (editing) {
+            const targetId = editing._id;
+            setData(rows => rows.map(row => String(row._id) === String(targetId) ? { ...row, ...d } : row));
+            setForm(null);
+            queueBufferedWrite({
+                key: `PATCH:/admin/${endpoint}/${targetId}`,
+                method: 'PATCH',
+                url: `/admin/${endpoint}/${targetId}`,
+                payload: d,
+                label: `Edit ${headingLabel || endpoint}`,
+                onSynced: () => {
+                    clearFetchCache();
+                    reload();
+                }
+            });
+            toast.success('Updated locally — syncing to server in 10s');
+            return;
+        }
         setBusy(true);
         try {
-            const d = prepare({ ...form });
-            if (editing)
-                await api.patch(`/admin/${endpoint}/${editing._id}`, d);
-            else
-                await api.post(`/admin/${endpoint}`, d);
+            await api.post(`/admin/${endpoint}`, d);
+            clearFetchCache();
             toast.success('Saved successfully');
             setForm(null);
             reload();
@@ -46,6 +64,7 @@ export function AdminCrud({ title, subtitle, endpoint, fields, columns, defaults
             return;
         try {
             await api.delete(`/admin/${endpoint}/${x._id}`);
+            clearFetchCache();
             toast.success('Deleted');
             reload();
         }
