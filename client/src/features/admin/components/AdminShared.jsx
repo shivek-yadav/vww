@@ -94,8 +94,55 @@ export function Field({ field: f, value, onChange, onUpload }) {
     return <label>{f.label}{f.required && ' *'}<input required={f.required} type={f.type === 'number' ? 'number' : f.type === 'email' ? 'email' : 'text'} min={f.type === 'number' ? 0 : undefined} step={f.type === 'number' ? 'any' : undefined} value={value ?? ''} onChange={e => onChange(f.type === 'number' ? (e.target.value === '' ? '' : Number(e.target.value)) : e.target.value)}/></label>;
 }
 
+const SCHOOL_SIZE_SCALE = [
+    { size: 'Size 20', chest: 'Chest 24"' },
+    { size: 'Size 22', chest: 'Chest 26"' },
+    { size: 'Size 24', chest: 'Chest 28"' },
+    { size: 'Size 26', chest: 'Chest 30"' },
+    { size: 'Size 28', chest: 'Chest 32"' },
+    { size: 'Size 30', chest: 'Chest 34"' },
+    { size: 'Size 32', chest: 'Chest 35"' },
+    { size: 'Size 34', chest: 'Chest 36"' },
+    { size: 'Size 36', chest: 'Chest 38"' },
+    { size: 'Size 38', chest: 'Chest 40"' },
+    { size: 'Size 40', chest: 'Chest 42"' },
+    { size: 'Size 42', chest: 'Chest 44"' },
+    { size: 'Size 44', chest: 'Chest 46"' }
+];
+
+const ADULT_SIZE_SCALE = [
+    { size: 'S (36)', chest: 'Chest 36"' },
+    { size: 'M (38)', chest: 'Chest 38"' },
+    { size: 'L (40)', chest: 'Chest 40"' },
+    { size: 'XL (42)', chest: 'Chest 42"' },
+    { size: 'XXL (44)', chest: 'Chest 44"' },
+    { size: '3XL (46)', chest: 'Chest 46"' }
+];
+
 function SizeRatesField({ label, value, onChange }) {
     const rows = Array.isArray(value) ? value : [];
+    const [calcMode, setCalcMode] = useState('generate'); // 'generate' | 'adjust'
+    const [scale, setScale] = useState('numeric'); // 'numeric' | 'alpha'
+    const [fromIdx, setFromIdx] = useState(0);
+    const [toIdx, setToIdx] = useState(8); // Size 20 -> Size 36
+    const [startRate, setStartRate] = useState(140);
+    const [stepAmount, setStepAmount] = useState(20);
+
+    // Adjust existing rows range state
+    const [adjFromIdx, setAdjFromIdx] = useState(0);
+    const [adjToIdx, setAdjToIdx] = useState(0);
+    const [adjAmount, setAdjAmount] = useState(20);
+    const [adjType, setAdjType] = useState('progressive'); // 'progressive' | 'flat'
+
+    const activeScale = scale === 'alpha' ? ADULT_SIZE_SCALE : SCHOOL_SIZE_SCALE;
+    const safeFrom = Math.min(fromIdx, activeScale.length - 1);
+    const safeTo = Math.min(toIdx, activeScale.length - 1);
+    const lo = Math.min(safeFrom, safeTo);
+    const hi = Math.max(safeFrom, safeTo);
+
+    const safeAdjLo = Math.min(adjFromIdx, adjToIdx, Math.max(0, rows.length - 1));
+    const safeAdjHi = Math.min(Math.max(adjFromIdx, adjToIdx), Math.max(0, rows.length - 1));
+
     const updateRow = (idx, patch) => {
         onChange(rows.map((r, i) => (i === idx ? { ...r, ...patch } : r)));
     };
@@ -105,63 +152,231 @@ function SizeRatesField({ label, value, onChange }) {
     const removeRow = (idx) => {
         onChange(rows.filter((_, i) => i !== idx));
     };
-    const applyPreset = (list) => {
-        onChange(list);
+
+    const switchScale = (nextScale) => {
+        setScale(nextScale);
+        setFromIdx(0);
+        setToIdx(nextScale === 'alpha' ? 4 : 8);
     };
+
+    const buildRangeRows = () => {
+        const base = Number(startRate);
+        const step = Number(stepAmount);
+        if (!Number.isFinite(base) || base < 0 || !Number.isFinite(step)) {
+            toast.error('Enter valid Starting Rate and Step ₹');
+            return null;
+        }
+        const generated = [];
+        for (let i = lo; i <= hi; i++) {
+            const item = activeScale[i];
+            const calcRate = Math.max(0, Math.round((base + (i - lo) * step) * 100) / 100);
+            generated.push({ size: item.size, rate: calcRate, chest: item.chest });
+        }
+        return generated;
+    };
+
+    const handleApplyRange = (merge = true) => {
+        const generated = buildRangeRows();
+        if (!generated) return;
+        if (!merge || rows.length === 0) {
+            onChange(generated);
+            toast.success(`Set ${generated.length} size rates (${generated[0].size} ₹${generated[0].rate} → ${generated[generated.length - 1].size} ₹${generated[generated.length - 1].rate})`);
+            return;
+        }
+        const bySize = new Map(rows.map(r => [String(r.size || '').trim().toLowerCase(), r]));
+        const next = [...rows];
+        for (const g of generated) {
+            const key = g.size.toLowerCase();
+            if (bySize.has(key)) {
+                const idx = next.findIndex(r => String(r.size || '').trim().toLowerCase() === key);
+                if (idx >= 0) next[idx] = g;
+            } else {
+                next.push(g);
+            }
+        }
+        onChange(next);
+        toast.success(`Merged ${generated.length} sizes (${generated[0].size} → ${generated[generated.length - 1].size})`);
+    };
+
+    const handleAdjustExistingRange = () => {
+        if (rows.length === 0) {
+            toast.error('Add sizes first before adjusting existing rows');
+            return;
+        }
+        const amt = Number(adjAmount);
+        if (!Number.isFinite(amt)) {
+            toast.error('Enter a valid ₹ adjustment amount');
+            return;
+        }
+        const next = rows.map((row, idx) => {
+            if (idx < safeAdjLo || idx > safeAdjHi) return row;
+            const current = Number(row.rate) || 0;
+            const multiplier = adjType === 'progressive' ? (idx - safeAdjLo + 1) : 1;
+            const nextRate = Math.max(0, Math.round((current + amt * multiplier) * 100) / 100);
+            return { ...row, rate: nextRate };
+        });
+        onChange(next);
+        toast.success(
+            adjType === 'progressive'
+                ? `Stepped ${amt >= 0 ? `+₹${amt}` : `-₹${Math.abs(amt)}`}/size from ${rows[safeAdjLo].size} to ${rows[safeAdjHi].size}`
+                : `Adjusted ${amt >= 0 ? `+₹${amt}` : `-₹${Math.abs(amt)}`} flat on ${rows[safeAdjLo].size}–${rows[safeAdjHi].size}`
+        );
+    };
+
+    const previewBase = Number(startRate) || 0;
+    const previewStep = Number(stepAmount) || 0;
+    const previewLastRate = Math.max(0, Math.round((previewBase + (hi - lo) * previewStep) * 100) / 100);
 
     return (
         <div style={{ background: '#f8fafc', border: '1px solid #cbd5e1', borderRadius: '10px', padding: '14px' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '8px', marginBottom: '10px' }}>
                 <strong style={{ fontSize: '12.5px', color: '#0f172a' }}>{label}</strong>
                 <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
-                    <button
-                        type="button"
-                        className="admin-outline-small"
-                        onClick={() => addRow('', '', '')}
-                    >
-                        <Plus size={12} /> Add Size
-                    </button>
-                    <button
-                        type="button"
-                        className="admin-outline-small"
-                        onClick={() => applyPreset([
-                            { size: 'Size 20', rate: '', chest: 'Chest 24"' },
-                            { size: 'Size 22', rate: '', chest: 'Chest 26"' },
-                            { size: 'Size 24', rate: '', chest: 'Chest 28"' },
-                            { size: 'Size 26', rate: '', chest: 'Chest 30"' },
-                            { size: 'Size 28', rate: '', chest: 'Chest 32"' },
-                            { size: 'Size 30', rate: '', chest: 'Chest 34"' },
-                            { size: 'Size 32', rate: '', chest: 'Chest 35"' },
-                            { size: 'Size 34', rate: '', chest: 'Chest 36"' },
-                            { size: 'Size 36', rate: '', chest: 'Chest 38"' }
-                        ])}
-                    >
-                        School 20–36
-                    </button>
-                    <button
-                        type="button"
-                        className="admin-outline-small"
-                        onClick={() => applyPreset([
-                            { size: 'S (36)', rate: '', chest: 'Chest 36"' },
-                            { size: 'M (38)', rate: '', chest: 'Chest 38"' },
-                            { size: 'L (40)', rate: '', chest: 'Chest 40"' },
-                            { size: 'XL (42)', rate: '', chest: 'Chest 42"' },
-                            { size: 'XXL (44)', rate: '', chest: 'Chest 44"' }
-                        ])}
-                    >
-                        Adult S–XXL
+                    <button type="button" className="admin-outline-small" onClick={() => addRow('', '', '')}>
+                        <Plus size={12} /> Add Single Row
                     </button>
                     {rows.length > 0 && (
                         <button type="button" className="admin-outline-small" onClick={() => onChange([])}>
-                            Clear
+                            Clear All
                         </button>
                     )}
                 </div>
             </div>
 
+            {/* PER-SIZE RATE STEPPER & RANGE CALCULATOR */}
+            <div style={{ background: '#eff6ff', border: '1px solid #bfdbfe', borderRadius: '8px', padding: '12px', marginBottom: '12px' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '8px', marginBottom: '10px' }}>
+                    <span style={{ fontSize: '12px', fontWeight: '800', color: '#1e3a8a' }}>
+                        Per-Size Rate Calculator (Auto Step ₹ / Range)
+                    </span>
+                    <div style={{ display: 'inline-flex', background: '#dbeafe', padding: '2px', borderRadius: '6px' }}>
+                        <button
+                            type="button"
+                            onClick={() => setCalcMode('generate')}
+                            style={{ border: 'none', borderRadius: '5px', padding: '4px 9px', fontSize: '11px', fontWeight: '700', cursor: 'pointer', background: calcMode === 'generate' ? '#1e3a8a' : 'transparent', color: calcMode === 'generate' ? '#ffffff' : '#1e3a8a' }}
+                        >
+                            Generate Range
+                        </button>
+                        {rows.length > 0 && (
+                            <button
+                                type="button"
+                                onClick={() => {
+                                    setCalcMode('adjust');
+                                    setAdjFromIdx(0);
+                                    setAdjToIdx(rows.length - 1);
+                                }}
+                                style={{ border: 'none', borderRadius: '5px', padding: '4px 9px', fontSize: '11px', fontWeight: '700', cursor: 'pointer', background: calcMode === 'adjust' ? '#1e3a8a' : 'transparent', color: calcMode === 'adjust' ? '#ffffff' : '#1e3a8a' }}
+                            >
+                                + Increase Existing ({rows.length})
+                            </button>
+                        )}
+                    </div>
+                </div>
+
+                {calcMode === 'generate' ? (
+                    <>
+                        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 125px), 1fr))', gap: '8px', marginBottom: '8px' }}>
+                            <label style={{ display: 'flex', flexDirection: 'column', gap: '3px', fontSize: '11px', fontWeight: '700', color: '#334155' }}>
+                                Size Type
+                                <select value={scale} onChange={e => switchScale(e.target.value)} style={{ padding: '6px 8px', borderRadius: '6px', border: '1px solid #cbd5e1', background: '#ffffff', fontSize: '12px' }}>
+                                    <option value="numeric">School (20–44)</option>
+                                    <option value="alpha">Adult (S–3XL)</option>
+                                </select>
+                            </label>
+                            <label style={{ display: 'flex', flexDirection: 'column', gap: '3px', fontSize: '11px', fontWeight: '700', color: '#334155' }}>
+                                From Size
+                                <select value={safeFrom} onChange={e => setFromIdx(Number(e.target.value))} style={{ padding: '6px 8px', borderRadius: '6px', border: '1px solid #cbd5e1', background: '#ffffff', fontSize: '12px' }}>
+                                    {activeScale.map((s, i) => <option key={s.size} value={i}>{s.size}</option>)}
+                                </select>
+                            </label>
+                            <label style={{ display: 'flex', flexDirection: 'column', gap: '3px', fontSize: '11px', fontWeight: '700', color: '#334155' }}>
+                                To Size
+                                <select value={safeTo} onChange={e => setToIdx(Number(e.target.value))} style={{ padding: '6px 8px', borderRadius: '6px', border: '1px solid #cbd5e1', background: '#ffffff', fontSize: '12px' }}>
+                                    {activeScale.map((s, i) => <option key={s.size} value={i}>{s.size}</option>)}
+                                </select>
+                            </label>
+                            <label style={{ display: 'flex', flexDirection: 'column', gap: '3px', fontSize: '11px', fontWeight: '700', color: '#334155' }}>
+                                Starting Rate (₹)
+                                <input type="number" min="0" step="any" value={startRate} onChange={e => setStartRate(e.target.value)} style={{ padding: '6px 8px', borderRadius: '6px', border: '1px solid #cbd5e1', background: '#ffffff', fontSize: '12px', fontWeight: '700' }} />
+                            </label>
+                            <label style={{ display: 'flex', flexDirection: 'column', gap: '3px', fontSize: '11px', fontWeight: '700', color: '#334155' }}>
+                                + Increase / Size (₹)
+                                <input type="number" step="any" value={stepAmount} onChange={e => setStepAmount(e.target.value)} style={{ padding: '6px 8px', borderRadius: '6px', border: '1px solid #cbd5e1', background: '#ffffff', fontSize: '12px', fontWeight: '700' }} />
+                            </label>
+                        </div>
+
+                        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '8px' }}>
+                            <div style={{ display: 'flex', alignItems: 'center', gap: '5px', flexWrap: 'wrap' }}>
+                                <span style={{ fontSize: '11px', color: '#475569', fontWeight: '700' }}>Quick Step:</span>
+                                {[10, 15, 20, 25, 30].map(amt => (
+                                    <button key={amt} type="button" onClick={() => setStepAmount(amt)} style={{ background: Number(stepAmount) === amt ? '#1e3a8a' : '#ffffff', color: Number(stepAmount) === amt ? '#ffffff' : '#1e3a8a', border: '1px solid #93c5fd', borderRadius: '4px', padding: '2px 7px', fontSize: '11px', fontWeight: '700', cursor: 'pointer' }}>
+                                        +₹{amt}
+                                    </button>
+                                ))}
+                                <small style={{ color: '#1e3a8a', fontSize: '11px', marginLeft: '4px', fontWeight: '600' }}>
+                                    ({activeScale[lo].size} ₹{previewBase} → {activeScale[hi].size} ₹{previewLastRate})
+                                </small>
+                            </div>
+                            <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
+                                {rows.length > 0 && (
+                                    <button type="button" className="admin-outline-small" onClick={() => handleApplyRange(false)}>
+                                        Replace All
+                                    </button>
+                                )}
+                                <button type="button" className="admin-primary-small" onClick={() => handleApplyRange(true)}>
+                                    {rows.length > 0 ? 'Add / Update Range' : 'Generate Sizes'}
+                                </button>
+                            </div>
+                        </div>
+                    </>
+                ) : (
+                    <>
+                        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 135px), 1fr))', gap: '8px', marginBottom: '8px' }}>
+                            <label style={{ display: 'flex', flexDirection: 'column', gap: '3px', fontSize: '11px', fontWeight: '700', color: '#334155' }}>
+                                From Size
+                                <select value={safeAdjLo} onChange={e => setAdjFromIdx(Number(e.target.value))} style={{ padding: '6px 8px', borderRadius: '6px', border: '1px solid #cbd5e1', background: '#ffffff', fontSize: '12px' }}>
+                                    {rows.map((r, i) => <option key={`${r.size}-${i}`} value={i}>{r.size || `Row ${i + 1}`} (₹{r.rate || 0})</option>)}
+                                </select>
+                            </label>
+                            <label style={{ display: 'flex', flexDirection: 'column', gap: '3px', fontSize: '11px', fontWeight: '700', color: '#334155' }}>
+                                To Size
+                                <select value={safeAdjHi} onChange={e => setAdjToIdx(Number(e.target.value))} style={{ padding: '6px 8px', borderRadius: '6px', border: '1px solid #cbd5e1', background: '#ffffff', fontSize: '12px' }}>
+                                    {rows.map((r, i) => <option key={`${r.size}-${i}`} value={i}>{r.size || `Row ${i + 1}`} (₹{r.rate || 0})</option>)}
+                                </select>
+                            </label>
+                            <label style={{ display: 'flex', flexDirection: 'column', gap: '3px', fontSize: '11px', fontWeight: '700', color: '#334155' }}>
+                                Increase Mode
+                                <select value={adjType} onChange={e => setAdjType(e.target.value)} style={{ padding: '6px 8px', borderRadius: '6px', border: '1px solid #cbd5e1', background: '#ffffff', fontSize: '12px' }}>
+                                    <option value="progressive">+₹ Per Size (+1×, +2×, +3×...)</option>
+                                    <option value="flat">Flat +₹ Same on Each Size</option>
+                                </select>
+                            </label>
+                            <label style={{ display: 'flex', flexDirection: 'column', gap: '3px', fontSize: '11px', fontWeight: '700', color: '#334155' }}>
+                                Amount (₹)
+                                <input type="number" step="any" value={adjAmount} onChange={e => setAdjAmount(e.target.value)} style={{ padding: '6px 8px', borderRadius: '6px', border: '1px solid #cbd5e1', background: '#ffffff', fontSize: '12px', fontWeight: '700' }} />
+                            </label>
+                        </div>
+
+                        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '8px' }}>
+                            <div style={{ display: 'flex', alignItems: 'center', gap: '5px', flexWrap: 'wrap' }}>
+                                <span style={{ fontSize: '11px', color: '#475569', fontWeight: '700' }}>Quick:</span>
+                                {[10, 20, 30, 50, -10].map(amt => (
+                                    <button key={amt} type="button" onClick={() => setAdjAmount(amt)} style={{ background: Number(adjAmount) === amt ? '#1e3a8a' : '#ffffff', color: Number(adjAmount) === amt ? '#ffffff' : '#1e3a8a', border: '1px solid #93c5fd', borderRadius: '4px', padding: '2px 7px', fontSize: '11px', fontWeight: '700', cursor: 'pointer' }}>
+                                        {amt >= 0 ? `+₹${amt}` : `-₹${Math.abs(amt)}`}
+                                    </button>
+                                ))}
+                            </div>
+                            <button type="button" className="admin-primary-small" onClick={handleAdjustExistingRange}>
+                                Apply to Range ({rows[safeAdjLo]?.size || ''} → {rows[safeAdjHi]?.size || ''})
+                            </button>
+                        </div>
+                    </>
+                )}
+            </div>
+
             {rows.length === 0 ? (
                 <small style={{ color: '#64748b', fontSize: '11.5px', display: 'block' }}>
-                    No custom sizes added yet — click "+ Add Size" or a preset above to set individual rates per size (e.g., Size 24 → ₹135, Size 26 → ₹145).
+                    Use the calculator above (e.g., Size 20 → Size 36, Starting ₹140, +₹20 per size) or click "+ Add Single Row".
                 </small>
             ) : (
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
