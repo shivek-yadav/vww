@@ -2,6 +2,7 @@
 import { z } from 'zod';
 import { Category, MenuItem, GalleryImage, FAQ, Testimonial, PageContent, SiteSettings, Inquiry, Order, User, Coupon } from '../models/index.js';
 import { wrap, parse, httpError, ensure, validId } from '../lib/utils.js';
+import { computeProductPricing } from '../services/pricing.service.js';
 const publicSettings = (s) => s ? {
     restaurantName: s.restaurantName,
     tagline: s.tagline,
@@ -21,6 +22,8 @@ const publicSettings = (s) => s ? {
     freeDeliveryThreshold: s.freeDeliveryThreshold,
     taxPercentage: s.taxPercentage,
     currencySymbol: s.currencySymbol || '₹',
+    globalMarkupPercent: Number(s.globalMarkupPercent) || 0,
+    globalDiscountPercent: Number(s.globalDiscountPercent) || 0,
     announcement: s.announcement,
     announcementEnabled: s.announcementEnabled,
     promoCode: s.promoCode,
@@ -126,14 +129,18 @@ export const post_order_request = wrap(async (req, res) => {
     ensure(requestedIds.every(validId), 400, 'Each order item must reference a valid catalog product');
 
     const uniqueIds = [...new Set(requestedIds)];
-    const dbProducts = await MenuItem.find({ _id: { $in: uniqueIds }, published: true, available: true }).lean();
+    const [dbProducts, activeSettings] = await Promise.all([
+        MenuItem.find({ _id: { $in: uniqueIds }, published: true, available: true }).lean(),
+        SiteSettings.findOne({ key: 'primary' }).lean()
+    ]);
     const productById = new Map(dbProducts.map(p => [String(p._id), p]));
 
     const resolvedItems = d.items.map((it, idx) => {
         const prod = productById.get(requestedIds[idx]);
         ensure(prod, 400, 'One or more selected products are unavailable or no longer published');
         const hasEmbroidery = it.customization?.withEmbroidery === true;
-        const authoritativeUnitPrice = Math.round((Number(prod.price) + (hasEmbroidery ? 15 : 0)) * 100) / 100;
+        const pricing = computeProductPricing(prod, activeSettings);
+        const authoritativeUnitPrice = Math.round((pricing.sellingPrice + (hasEmbroidery ? 15 : 0)) * 100) / 100;
         return {
             product: prod._id,
             name: prod.name,

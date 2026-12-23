@@ -484,3 +484,59 @@ test('Admin can create verified client without OTP, link/manage orders & documen
     assert.equal(relogin.status, 200);
     assert.equal(relogin.json.user.city, 'Chandigarh');
 });
+
+test('Storewide MRP markup & global/item discount pricing applies authoritatively to public settings and orders', async () => {
+    const adminPass = 'AdminSecTest@2026!';
+    const adminEmail = 'secadmin@test.local';
+    const adminLogin = await request('/api/v1/admin/auth/login', {
+        method: 'POST',
+        body: { email: adminEmail, password: adminPass }
+    });
+    assert.equal(adminLogin.status, 200);
+    const adminToken = adminLogin.json.token;
+
+    // 1. Set 20% MRP markup and 2% storewide discount (base sweater = 145 -> 2% off = 142, MRP = 174)
+    const setDiscount = await request('/api/v1/admin/settings', {
+        method: 'PATCH',
+        token: adminToken,
+        body: {
+            globalMarkupPercent: 20,
+            globalDiscountPercent: 2
+        }
+    });
+    assert.equal(setDiscount.status, 200);
+    assert.equal(setDiscount.json.data.globalMarkupPercent, 20);
+    assert.equal(setDiscount.json.data.globalDiscountPercent, 2);
+
+    const pubSettings = await request('/api/v1/settings/public');
+    assert.equal(pubSettings.status, 200);
+    assert.equal(pubSettings.json.data.globalMarkupPercent, 20);
+    assert.equal(pubSettings.json.data.globalDiscountPercent, 2);
+
+    // 2. Submit wholesale order and verify authoritative discounted rate (round(145 * 0.98) = 142)
+    const orderRes = await request('/api/v1/wholesale-orders', {
+        method: 'POST',
+        body: {
+            institutionName: 'Discount Test Academy',
+            contactPerson: 'Buyer',
+            phone: '+91 9876543211',
+            email: 'discount.buyer@test.local',
+            fulfillment: 'road_transport',
+            items: [{ id: '671600000000000000000001', quantity: 50, price: 1 }]
+        }
+    });
+    assert.equal(orderRes.status, 201);
+    assert.equal(orderRes.json.data.items[0].price, 142);
+    assert.equal(orderRes.json.data.subtotal, 7100);
+
+    // 3. Reset storewide markup & discount cleanly back to 0%
+    const resetRes = await request('/api/v1/admin/settings', {
+        method: 'PATCH',
+        token: adminToken,
+        body: {
+            globalMarkupPercent: 0,
+            globalDiscountPercent: 0
+        }
+    });
+    assert.equal(resetRes.status, 200);
+});

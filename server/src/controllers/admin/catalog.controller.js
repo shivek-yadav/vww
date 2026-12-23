@@ -103,11 +103,16 @@ export const post_menu_bulk = async (req, res) => {
 
         const description = String(row.description || '').trim() || `${name} - Direct factory wholesale supply from Vijay Woollen Work, Ludhiana.`;
 
+        const mrpRaw = row.mrp !== undefined && row.mrp !== '' ? Number(String(row.mrp).replace(/[^0-9.-]/g, '')) : 0;
+        const discRaw = row.discountPercent !== undefined && row.discountPercent !== '' ? Number(String(row.discountPercent).replace(/[^0-9.-]/g, '')) : 0;
+
         const payload = {
             name: name.slice(0, 160),
             slug: baseSlug,
             description: description.slice(0, 2000),
             price: Math.round(rawPrice * 100) / 100,
+            mrp: Number.isFinite(mrpRaw) && mrpRaw > 0 ? Math.round(mrpRaw * 100) / 100 : 0,
+            discountPercent: Number.isFinite(discRaw) ? Math.min(90, Math.max(0, discRaw)) : 0,
             category: matchedCat._id,
             image,
             available: toBool(row.available, true),

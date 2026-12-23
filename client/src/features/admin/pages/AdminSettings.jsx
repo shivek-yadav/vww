@@ -31,6 +31,8 @@ export function AdminSettings() {
                 freeDeliveryThreshold: data.freeDeliveryThreshold ?? 5000,
                 taxPercentage: data.taxPercentage ?? 5,
                 currencySymbol: data.currencySymbol || '₹',
+                globalMarkupPercent: data.globalMarkupPercent ?? 0,
+                globalDiscountPercent: data.globalDiscountPercent ?? 0,
                 announcement: data.announcement || '✦ ANNUAL BUMPER WHOLESALE OFFER: Special bulk rates on School Sweaters & Uniforms ✦ Direct Factory Dispatch from Ludhiana ✦ Call: +91 84272 57106 ✦',
                 announcementEnabled: data.announcementEnabled !== false,
                 promoCode: data.promoCode || 'VWWSEASON',
@@ -77,13 +79,15 @@ export function AdminSettings() {
                 <form className="admin-settings-grid" onSubmit={save}>
                     {/* Column 1: Storefront Branding & E-Commerce */}
                     <div className="admin-settings-main">
-                        <Card title="Announcement & Promotions Bar">
+                        <Card title="Announcement, Promotions & Storewide Discount">
                             <div className="form-stack">
                                 {[
                                     boolean('announcementEnabled', 'Display top announcement banner on storefront'),
                                     text('announcement', 'Announcement Bar Message (shown to all visitors)'),
+                                    { key: 'globalMarkupPercent', label: 'Global MRP Increase / Markup (%) — crosses out higher MRP on all products', type: 'number' },
+                                    { key: 'globalDiscountPercent', label: 'Global Storewide Discount (%) — reduces live rate across all products (e.g. 1, 2, 5, 10)', type: 'number' },
                                     text('promoCode', 'Active Promo / Coupon Code (e.g. VWWSEASON)'),
-                                    { key: 'promoDiscount', label: 'Promo Discount Percentage (%)', type: 'number' }
+                                    { key: 'promoDiscount', label: 'Coupon Discount Percentage (%)', type: 'number' }
                                 ].map(f => (
                                     <Field key={f.key} field={f} value={form[f.key]} onChange={v => set(f.key, v)} />
                                 ))}

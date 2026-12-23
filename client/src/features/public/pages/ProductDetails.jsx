@@ -12,6 +12,7 @@ import { api, money } from '../../../api';
 import { useApp } from '../../../context/AppContext';
 import { Loading } from '../../../components/UI';
 import { detectDefaultColor, getTechnicalSpecs } from '../../../utils/productSizing';
+import { computeProductPricing } from '../../../utils/pricing';
 
 // Size sets for institutional knitwear & apparel (includes Chest & Length inches)
 const NUMERIC_SIZES = [
@@ -274,7 +275,8 @@ export function ProductDetails() {
     const moq = product.prepMinutes || 50;
     const totalPieces = Object.values(sizeQuantities).reduce((acc, qty) => acc + (Number(qty) || 0), 0);
     const embroideryCostPerPc = withEmbroidery ? 15 : 0;
-    const effectiveUnitPrice = product.price + embroideryCostPerPc;
+    const pricing = computeProductPricing(product, settings);
+    const effectiveUnitPrice = pricing.sellingPrice + embroideryCostPerPc;
     const estimatedSubtotal = totalPieces * effectiveUnitPrice;
     const meetsMoq = totalPieces >= moq;
 
@@ -609,12 +611,24 @@ export function ProductDetails() {
                                 <span style={{ fontSize: '11px', color: '#64748b', textTransform: 'uppercase', fontWeight: '700', display: 'block' }}>
                                     Wholesale Factory Rate
                                 </span>
-                                <div style={{ display: 'flex', alignItems: 'baseline', gap: '6px' }}>
+                                <div style={{ display: 'flex', alignItems: 'baseline', gap: '8px', flexWrap: 'wrap' }}>
                                     <strong style={{ fontSize: '30px', color: '#1e3a8a', fontWeight: '900' }}>
                                         ₹{effectiveUnitPrice}
                                     </strong>
+                                    {pricing.hasDiscount && (
+                                        <s style={{ fontSize: '16px', color: '#94a3b8', fontWeight: '700' }}>
+                                            ₹{pricing.compareAtPrice + embroideryCostPerPc}
+                                        </s>
+                                    )}
                                     <span style={{ color: '#475569', fontSize: '13px', fontWeight: '600' }}>/ piece (ex-factory)</span>
                                 </div>
+                                {pricing.hasDiscount && (
+                                    <div style={{ marginTop: '4px' }}>
+                                        <span style={{ display: 'inline-block', background: '#dcfce7', color: '#15803d', fontSize: '11.5px', fontWeight: '800', padding: '3px 9px', borderRadius: '5px' }}>
+                                            {pricing.discountPercent}% OFF · Save ₹{pricing.compareAtPrice - pricing.sellingPrice}/pc
+                                        </span>
+                                    </div>
+                                )}
                                 {withEmbroidery && (
                                     <small style={{ color: '#2563eb', fontWeight: '700', fontSize: '11px', display: 'block' }}>
                                         Includes ₹15/pc Computerized Logo Embroidery
@@ -1027,9 +1041,24 @@ export function ProductDetails() {
                                         <h4 style={{ fontSize: '14px', fontWeight: '700', color: '#0f172a', margin: '3px 0 6px' }}>
                                             {rel.name}
                                         </h4>
-                                        <strong style={{ marginTop: 'auto', color: '#1e3a8a', fontSize: '15px', fontWeight: '800' }}>
-                                            ₹{rel.price} <span style={{ fontSize: '10px', color: '#64748b', fontWeight: '500' }}>/ pc</span>
-                                        </strong>
+                                        {(() => {
+                                            const rp = computeProductPricing(rel, settings);
+                                            return (
+                                                <div style={{ marginTop: 'auto', display: 'flex', alignItems: 'baseline', gap: '6px', flexWrap: 'wrap' }}>
+                                                    <strong style={{ color: '#1e3a8a', fontSize: '15px', fontWeight: '800' }}>
+                                                        ₹{rp.sellingPrice} <span style={{ fontSize: '10px', color: '#64748b', fontWeight: '500' }}>/ pc</span>
+                                                    </strong>
+                                                    {rp.hasDiscount && (
+                                                        <>
+                                                            <s style={{ color: '#94a3b8', fontSize: '11.5px' }}>₹{rp.compareAtPrice}</s>
+                                                            <span style={{ background: '#dcfce7', color: '#15803d', fontSize: '10px', fontWeight: '800', padding: '1px 5px', borderRadius: '4px' }}>
+                                                                {rp.discountPercent}% OFF
+                                                            </span>
+                                                        </>
+                                                    )}
+                                                </div>
+                                            );
+                                        })()}
                                     </div>
                                 </Link>
                             ))}

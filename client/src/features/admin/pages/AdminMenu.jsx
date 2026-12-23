@@ -1,21 +1,67 @@
-import { useState } from 'react';
-import { Upload, Download } from 'lucide-react';
+import { useState, useEffect } from 'react';
+import { Upload, Download, Tag, Sparkles } from 'lucide-react';
 import toast from 'react-hot-toast';
-import { money, photoFallback } from '../../../api';
+import { api, money, photoFallback } from '../../../api';
+import { useApp } from '../../../context/AppContext';
 import { Status, useFetch } from '../../../components/UI';
 import { text, boolean, AdminCrud } from '../components/AdminShared';
 import { BulkProductUploadModal } from '../components/BulkProductUploadModal';
+import { computeProductPricing } from '../../../utils/pricing';
 
 export function AdminMenu() {
     const { data: categories } = useFetch('/admin/categories');
+    const { settings, setSettings } = useApp();
     const [bulkOpen, setBulkOpen] = useState(false);
     const [reloadFn, setReloadFn] = useState(null);
+
+    // Live Storewide MRP & Discount Control Bar State
+    const [markupPct, setMarkupPct] = useState(() => Number(settings?.globalMarkupPercent || 0));
+    const [discountPct, setDiscountPct] = useState(() => Number(settings?.globalDiscountPercent || 0));
+    const [savingGlobal, setSavingGlobal] = useState(false);
+
+    useEffect(() => {
+        setMarkupPct(Number(settings?.globalMarkupPercent || 0));
+        setDiscountPct(Number(settings?.globalDiscountPercent || 0));
+    }, [settings?.globalMarkupPercent, settings?.globalDiscountPercent]);
+
+    const applyGlobalPricing = async (nextMarkup, nextDiscount) => {
+        const cleanMarkup = Math.min(300, Math.max(0, Number(nextMarkup) || 0));
+        const cleanDiscount = Math.min(90, Math.max(0, Number(nextDiscount) || 0));
+        setSavingGlobal(true);
+        try {
+            const res = await api.patch('/admin/settings', {
+                globalMarkupPercent: cleanMarkup,
+                globalDiscountPercent: cleanDiscount
+            });
+            if (res.data?.data) {
+                setSettings(s => ({ ...s, ...res.data.data }));
+            }
+            setMarkupPct(cleanMarkup);
+            setDiscountPct(cleanDiscount);
+            toast.success(
+                cleanDiscount > 0 || cleanMarkup > 0
+                    ? `Live across all products: ${cleanMarkup > 0 ? `+${cleanMarkup}% MRP` : 'Base MRP'} & ${cleanDiscount}% OFF`
+                    : 'Global markup & discount reset to 0% (Original rates active)'
+            );
+        } catch (err) {
+            toast.error(err.message || 'Failed to update storewide pricing');
+        } finally {
+            setSavingGlobal(false);
+        }
+    };
+
+    const previewPricing = computeProductPricing(
+        { price: 200 },
+        { globalMarkupPercent: markupPct, globalDiscountPercent: discountPct }
+    );
 
     const fields = [
         text('name', 'Product name', true),
         text('slug', 'URL slug (optional)'),
         { key: 'description', label: 'Fabric & Product Description', type: 'textarea', required: true },
-        { key: 'price', label: 'Wholesale Price per Piece (₹)', type: 'number', required: true },
+        { key: 'price', label: 'Base Wholesale Rate (₹ / pc)', type: 'number', required: true },
+        { key: 'mrp', label: 'Custom Crossed-Out MRP (₹, optional — leave 0 to use global MRP)', type: 'number' },
+        { key: 'discountPercent', label: 'Item-Specific Discount % (0 = follow storewide discount %)', type: 'number' },
         { key: 'category', label: 'Category', type: 'select', required: true, options: (categories || []).map(c => ({ value: c._id, label: c.name })) },
         { key: 'image', label: 'Product image (URL or path)', type: 'image' },
         boolean('available', 'Available in stock / Production ready'),
@@ -32,11 +78,13 @@ export function AdminMenu() {
         }
         const catMap = new Map((categories || []).map(c => [String(c._id), c.name]));
         const esc = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
-        const header = 'name,category,price,moq,description,image,available,published,featured,popular,slug';
+        const header = 'name,category,price,mrp,discountPercent,moq,description,image,available,published,featured,popular,slug';
         const lines = rows.map(r => [
             esc(r.name),
             esc(catMap.get(String(r.category?._id || r.category)) || ''),
             Number(r.price || 0),
+            Number(r.mrp || 0),
+            Number(r.discountPercent || 0),
             Number(r.prepMinutes || 50),
             esc(r.description),
             esc(r.image),
@@ -59,13 +107,114 @@ export function AdminMenu() {
 
     return (
         <>
+            {/* STOREWIDE MRP MARKUP & DISCOUNT CONTROL PANEL */}
+            <section style={{ background: '#ffffff', border: '1.5px solid #bfdbfe', borderRadius: '14px', padding: '18px 20px', marginBottom: '22px', boxShadow: '0 4px 16px rgba(30,58,138,0.06)' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: '12px', marginBottom: '14px' }}>
+                    <div>
+                        <strong style={{ fontSize: '16px', color: '#0f172a', display: 'flex', alignItems: 'center', gap: '7px' }}>
+                            <Tag size={17} color="#1e3a8a" /> Live Storewide MRP & Discount Control (Applies to All Products)
+                        </strong>
+                        <small style={{ color: '#64748b', fontSize: '12.5px', display: 'block', marginTop: '3px' }}>
+                            Increase crossed-out MRP % or reduce live selling rates across every product (e.g., 1% or 2% off all items instantly).
+                        </small>
+                    </div>
+                    <div style={{ background: '#eff6ff', border: '1px solid #bfdbfe', borderRadius: '8px', padding: '8px 12px', fontSize: '12px', color: '#0f172a' }}>
+                        <span style={{ color: '#64748b', marginRight: '6px' }}>Preview on ₹200 base:</span>
+                        {previewPricing.hasDiscount ? (
+                            <>
+                                <s style={{ color: '#94a3b8', marginRight: '6px' }}>₹{previewPricing.compareAtPrice}</s>
+                                <strong style={{ color: '#1e3a8a', fontSize: '14px', marginRight: '6px' }}>₹{previewPricing.sellingPrice}</strong>
+                                <span style={{ background: '#dcfce7', color: '#15803d', fontWeight: '800', padding: '2px 6px', borderRadius: '4px', fontSize: '11px' }}>
+                                    {previewPricing.discountPercent}% OFF
+                                </span>
+                            </>
+                        ) : (
+                            <strong style={{ color: '#1e3a8a' }}>₹200 (No Discount Active)</strong>
+                        )}
+                    </div>
+                </div>
+
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 210px), 1fr))', gap: '12px', alignItems: 'end', marginBottom: '12px' }}>
+                    <label style={{ display: 'flex', flexDirection: 'column', gap: '5px', fontSize: '12px', fontWeight: '700', color: '#334155' }}>
+                        Crossed-Out MRP Increase (%)
+                        <input
+                            type="number"
+                            min="0"
+                            max="300"
+                            step="1"
+                            value={markupPct}
+                            onChange={e => setMarkupPct(e.target.value)}
+                            placeholder="e.g. 0, 15, 25"
+                            style={{ padding: '9px 12px', borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '14px', fontWeight: '700' }}
+                        />
+                    </label>
+
+                    <label style={{ display: 'flex', flexDirection: 'column', gap: '5px', fontSize: '12px', fontWeight: '700', color: '#334155' }}>
+                        Discount Across All Products (%)
+                        <input
+                            type="number"
+                            min="0"
+                            max="90"
+                            step="0.5"
+                            value={discountPct}
+                            onChange={e => setDiscountPct(e.target.value)}
+                            placeholder="e.g. 1, 2, 5, 10"
+                            style={{ padding: '9px 12px', borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '14px', fontWeight: '700' }}
+                        />
+                    </label>
+
+                    <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+                        <button
+                            type="button"
+                            disabled={savingGlobal}
+                            className="admin-primary"
+                            onClick={() => applyGlobalPricing(markupPct, discountPct)}
+                        >
+                            <Sparkles size={15} /> {savingGlobal ? 'Applying...' : 'Apply to All Products'}
+                        </button>
+                        {(Number(markupPct) > 0 || Number(discountPct) > 0 || Number(settings?.globalDiscountPercent) > 0 || Number(settings?.globalMarkupPercent) > 0) && (
+                            <button
+                                type="button"
+                                disabled={savingGlobal}
+                                className="admin-secondary"
+                                onClick={() => applyGlobalPricing(0, 0)}
+                            >
+                                Reset to 0%
+                            </button>
+                        )}
+                    </div>
+                </div>
+
+                <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+                    <span style={{ fontSize: '11.5px', fontWeight: '700', color: '#64748b' }}>Quick 1-Click Presets:</span>
+                    {[
+                        { label: '0% (Base Rate)', m: 0, d: 0 },
+                        { label: '1% OFF All', m: markupPct, d: 1 },
+                        { label: '2% OFF All', m: markupPct, d: 2 },
+                        { label: '5% OFF All', m: markupPct, d: 5 },
+                        { label: '10% OFF All', m: markupPct, d: 10 },
+                        { label: '+20% MRP + 5% OFF', m: 20, d: 5 }
+                    ].map(preset => (
+                        <button
+                            key={preset.label}
+                            type="button"
+                            disabled={savingGlobal}
+                            className="admin-outline-small"
+                            onClick={() => applyGlobalPricing(preset.m, preset.d)}
+                        >
+                            {preset.label}
+                        </button>
+                    ))}
+                </div>
+            </section>
+
             <AdminCrud
                 title="Product Catalog & Wholesale Inventory"
                 subtitle="Create, edit and manage your school uniform, knitwear, and winter apparel products."
                 endpoint="menu"
                 headingLabel="Product"
                 fields={fields}
-                defaults={{ available: true, published: true, featured: false, popular: false, prepMinutes: 50 }}
+                defaults={{ available: true, published: true, featured: false, popular: false, prepMinutes: 50, mrp: 0, discountPercent: 0 }}
                 extraActions={({ reload, rows }) => (
                     <>
                         <button
@@ -103,7 +252,29 @@ export function AdminMenu() {
                             </div>
                         )
                     },
-                    { label: 'Wholesale Rate', render: x => `${money(x.price)} / pc` },
+                    {
+                        label: 'Live Wholesale Rate',
+                        render: x => {
+                            const p = computeProductPricing(x, settings);
+                            return (
+                                <div>
+                                    {p.hasDiscount ? (
+                                        <>
+                                            <div style={{ display: 'flex', alignItems: 'baseline', gap: '6px' }}>
+                                                <s style={{ color: '#94a3b8', fontSize: '12px' }}>{money(p.compareAtPrice)}</s>
+                                                <strong style={{ color: '#1e3a8a' }}>{money(p.sellingPrice)} / pc</strong>
+                                            </div>
+                                            <small style={{ color: '#15803d', fontWeight: '700' }}>
+                                                {p.discountPercent}% OFF {Number(x.discountPercent) > 0 ? '(Item)' : '(Global)'}
+                                            </small>
+                                        </>
+                                    ) : (
+                                        <strong>{money(p.sellingPrice)} / pc</strong>
+                                    )}
+                                </div>
+                            );
+                        }
+                    },
                     { label: 'Production Status', render: x => <Status value={x.available ? 'available' : 'unavailable'} /> },
                     { label: 'Published', render: x => <Status value={x.published ? 'published' : 'hidden'} /> }
                 ]}

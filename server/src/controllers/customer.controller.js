@@ -1,5 +1,6 @@
 /** Business controllers for customer. Route wiring is kept separately. */
 import { calculateTotals } from '../services/order.service.js';
+import { computeProductPricing } from '../services/pricing.service.js';
 import { z } from 'zod';
 import { MenuItem, Order, Booking, Inquiry, SiteSettings } from '../models/index.js';
 import { wrap, parse, uid, clean, ensure, validId } from '../lib/utils.js';
@@ -95,7 +96,8 @@ export const post_orders = wrap(async (req, res) => {
     const byId = new Map(products.map(p => [String(p._id), p]));
     const lines = d.items.map(item => {
         const p = byId.get(item.id);
-        return { menuItem: p._id, product: p._id, name: p.name, price: p.price, quantity: item.quantity, image: p.image, lineTotal: Math.round(p.price * item.quantity * 100) / 100 };
+        const unitPrice = computeProductPricing(p, s).sellingPrice;
+        return { menuItem: p._id, product: p._id, name: p.name, price: unitPrice, quantity: item.quantity, image: p.image, lineTotal: Math.round(unitPrice * item.quantity * 100) / 100 };
     });
     let { subtotal, deliveryFee: fee, total } = calculateTotals(lines, d.fulfillment, s?.deliveryFee);
     if (d.fulfillment === 'delivery' && s?.freeDeliveryThreshold && subtotal >= s.freeDeliveryThreshold) {

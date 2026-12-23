@@ -28,6 +28,8 @@ export const patch_settings = wrap(async (req, res) => {
         freeDeliveryThreshold: z.number().min(0).optional(),
         taxPercentage: z.number().min(0).max(100).optional(),
         currencySymbol: z.string().max(10).optional(),
+        globalMarkupPercent: z.coerce.number().min(0).max(300).optional(),
+        globalDiscountPercent: z.coerce.number().min(0).max(90).optional(),
         announcement: z.string().max(500).optional(),
         announcementEnabled: z.boolean().optional(),
         promoCode: z.string().max(50).optional(),

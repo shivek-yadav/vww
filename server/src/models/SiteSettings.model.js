@@ -21,6 +21,8 @@ export const SiteSettings = model('SiteSettings', new Schema({
     freeDeliveryThreshold: { type: Number, default: 5000 },
     taxPercentage: { type: Number, default: 5 },
     currencySymbol: { type: String, default: '₹' },
+    globalMarkupPercent: { type: Number, default: 0, min: 0, max: 300 },
+    globalDiscountPercent: { type: Number, default: 0, min: 0, max: 90 },
     announcement: { type: String, default: '✦ Annual Bumper Wholesale Offer: Special bulk rates on School Sweaters & Uniforms ✦ Pan-India Factory Dispatch ✦' },
     announcementEnabled: { type: Boolean, default: true },
     promoCode: { type: String, default: 'VWWSEASON' },

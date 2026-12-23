@@ -3,11 +3,13 @@ import { ArrowRight, MessageCircle, Maximize2, ShoppingBag, Check } from 'lucide
 import toast from 'react-hot-toast';
 import { useApp } from '../context/AppContext';
 import { getProductSizeProfile, detectDefaultColor } from '../utils/productSizing';
+import { computeProductPricing } from '../utils/pricing';
 
 export function ProductCard({ item, onZoom }) {
     const navigate = useNavigate();
-    const { addCart, cart } = useApp();
+    const { addCart, cart, settings } = useApp();
     const { sizeRange, moq, defaultBreakdown } = getProductSizeProfile(item);
+    const pricing = computeProductPricing(item, settings);
 
     const inCartQty = (cart || [])
         .filter(x => x.id === item._id)
@@ -21,7 +23,7 @@ export function ProductCard({ item, onZoom }) {
     const handleQuickAdd = (e) => {
         e.stopPropagation();
         const color = detectDefaultColor(item);
-        addCart(item, defaultBreakdown, moq, {
+        addCart({ ...item, price: pricing.sellingPrice }, defaultBreakdown, moq, {
             color,
             withEmbroidery: false,
             notes: 'Quick MOQ Assortment'
@@ -91,12 +93,24 @@ export function ProductCard({ item, onZoom }) {
                     {item.description}
                 </p>
 
-                <div style={{ borderTop: '1px solid #f1f5f9', paddingTop: '12px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '12px' }}>
+                <div style={{ borderTop: '1px solid #f1f5f9', paddingTop: '12px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '12px', gap: '8px' }}>
                     <div>
                         <small style={{ display: 'block', fontSize: '10px', color: '#94a3b8', textTransform: 'uppercase', fontWeight: '700' }}>Mill Rate</small>
-                        <strong style={{ fontSize: '20px', color: '#0f172a', fontWeight: '800' }}>
-                            ₹{item.price} <span style={{ fontSize: '11px', fontWeight: '600', color: '#64748b' }}>/ pc</span>
-                        </strong>
+                        <div style={{ display: 'flex', alignItems: 'baseline', gap: '6px', flexWrap: 'wrap' }}>
+                            <strong style={{ fontSize: '20px', color: '#0f172a', fontWeight: '800' }}>
+                                ₹{pricing.sellingPrice} <span style={{ fontSize: '11px', fontWeight: '600', color: '#64748b' }}>/ pc</span>
+                            </strong>
+                            {pricing.hasDiscount && (
+                                <s style={{ fontSize: '13px', color: '#94a3b8', fontWeight: '600' }}>
+                                    ₹{pricing.compareAtPrice}
+                                </s>
+                            )}
+                        </div>
+                        {pricing.hasDiscount && (
+                            <span style={{ display: 'inline-block', marginTop: '3px', background: '#dcfce7', color: '#15803d', fontSize: '10.5px', fontWeight: '800', padding: '2px 7px', borderRadius: '4px' }}>
+                                {pricing.discountPercent}% OFF
+                            </span>
+                        )}
                     </div>
 
                     <a

@@ -39,6 +39,8 @@ export const initialSettings = {
   freeDeliveryThreshold: 5000,
   taxPercentage: 5,
   currencySymbol: '₹',
+  globalMarkupPercent: 0,
+  globalDiscountPercent: 0,
   announcement: '✦ Annual Bumper Offer: Special wholesale bulk pricing on winter school sweaters & pullovers ✦ Pan-India transport dispatch ✦',
   announcementEnabled: true,
   promoCode: 'VWWSEASON',
