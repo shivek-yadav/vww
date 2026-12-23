@@ -341,3 +341,146 @@ test('Admin CMS, Settings, and Gallery reject javascript: URLs and invalid slugs
     assert.equal(goodSettings.json.data.youtube, 'https://www.youtube.com/@vijaywoollenwork');
     assert.equal(goodSettings.json.data.reservationMaxGuests, 500);
 });
+
+test('Admin can create verified client without OTP, link/manage orders & documents, and client views them after login', async () => {
+    const adminPass = 'AdminSecTest@2026!';
+    const adminEmail = 'secadmin@test.local';
+    const adminLogin = await request('/api/v1/admin/auth/login', {
+        method: 'POST',
+        body: { email: adminEmail, password: adminPass }
+    });
+    assert.equal(adminLogin.status, 200);
+    const adminToken = adminLogin.json.token;
+
+    // 1. Seed a guest wholesale order matching the client email before profile creation
+    const guestOrder = await request('/api/v1/wholesale-orders', {
+        method: 'POST',
+        body: {
+            institutionName: 'St. Xavier Test School',
+            contactPerson: 'Vikram Singh',
+            phone: '+91 9876543219',
+            email: 'vikram.client@test.local',
+            fulfillment: 'road_transport',
+            address: {
+                name: 'Vikram Singh',
+                orgName: 'St. Xavier Test School',
+                phone: '+91 9876543219',
+                email: 'vikram.client@test.local',
+                line1: 'Mall Road',
+                city: 'Patiala',
+                state: 'Punjab',
+                pincode: '147001'
+            },
+            items: [{ id: '671600000000000000000001', quantity: 50 }]
+        }
+    });
+    assert.equal(guestOrder.status, 201);
+    const orderId = guestOrder.json.data._id;
+
+    // 2. Admin creates client profile WITHOUT OTP
+    const clientPassword = 'ClientPass@2026';
+    const createClient = await request('/api/v1/admin/customers', {
+        method: 'POST',
+        token: adminToken,
+        body: {
+            name: 'Vikram Singh',
+            orgName: 'St. Xavier Test School',
+            email: 'vikram.client@test.local',
+            password: clientPassword,
+            phone: '+91 9876543219',
+            city: 'Patiala',
+            state: 'Punjab',
+            sendWelcomeEmail: true,
+            linkMatchingOrders: true
+        }
+    });
+    assert.equal(createClient.status, 201);
+    assert.equal(createClient.json.data.isEmailVerified, true);
+    assert.equal(createClient.json.data.passwordHash, undefined);
+    assert.equal(createClient.json.linkedOrdersCount, 1);
+    const clientId = createClient.json.data.id;
+
+    // 3. Client signs in immediately WITHOUT any OTP prompt
+    const clientLogin = await request('/api/v1/auth/login', {
+        method: 'POST',
+        body: { email: 'vikram.client@test.local', password: clientPassword }
+    });
+    assert.equal(clientLogin.status, 200);
+    assert.equal(clientLogin.json.requiresVerification, undefined);
+    assert.ok(clientLogin.json.token);
+    const clientToken = clientLogin.json.token;
+
+    // 4. Admin updates tracking, status, rejects unsafe document URL, and attaches valid GST Invoice PDF
+    const badDoc = await request(`/api/v1/admin/orders/${orderId}/documents`, {
+        method: 'POST',
+        token: adminToken,
+        body: {
+            title: 'XSS Doc',
+            type: 'gst_invoice',
+            url: 'javascript:alert(1)'
+        }
+    });
+    assert.equal(badDoc.status, 400);
+
+    const trackUpdate = await request(`/api/v1/admin/orders/${orderId}`, {
+        method: 'PATCH',
+        token: adminToken,
+        body: {
+            transportAgency: 'V-Trans Express',
+            trackingNumber: 'LR-998811'
+        }
+    });
+    assert.equal(trackUpdate.status, 200);
+
+    const statusUpdate = await request(`/api/v1/admin/orders/${orderId}/status`, {
+        method: 'PATCH',
+        token: adminToken,
+        body: { status: 'accepted' }
+    });
+    assert.equal(statusUpdate.status, 200);
+
+    const attachDoc = await request(`/api/v1/admin/orders/${orderId}/documents`, {
+        method: 'POST',
+        token: adminToken,
+        body: {
+            title: 'GST Tax Invoice #VWW-101',
+            type: 'gst_invoice',
+            url: 'https://ik.imagekit.io/llq2q0hkx/vww/invoice-101.pdf',
+            note: 'GST 5% invoice & dispatch bilty copy'
+        }
+    });
+    assert.equal(attachDoc.status, 201);
+    assert.equal(attachDoc.json.data.documents.length, 1);
+
+    // 5. Client views their orders & documents via customer portal API
+    const myOrders = await request('/api/v1/orders/my', { token: clientToken });
+    assert.equal(myOrders.status, 200);
+    const foundOrder = myOrders.json.data.find(o => String(o._id) === String(orderId));
+    assert.ok(foundOrder);
+    assert.equal(foundOrder.status, 'accepted');
+    assert.equal(foundOrder.transportAgency, 'V-Trans Express');
+    assert.equal(foundOrder.trackingNumber, 'LR-998811');
+    assert.equal(foundOrder.documents.length, 1);
+    assert.equal(foundOrder.documents[0].title, 'GST Tax Invoice #VWW-101');
+
+    // 6. Admin updates client profile + password and logs in with new password
+    const updatedPass = 'NewClientPass@2026';
+    const patchClient = await request(`/api/v1/admin/customers/${clientId}`, {
+        method: 'PATCH',
+        token: adminToken,
+        body: {
+            city: 'Chandigarh',
+            newPassword: updatedPass,
+            sendCredentialsEmail: true
+        }
+    });
+    assert.equal(patchClient.status, 200);
+    assert.equal(patchClient.json.passwordUpdated, true);
+
+    const relogin = await request('/api/v1/auth/login', {
+        method: 'POST',
+        body: { email: 'vikram.client@test.local', password: updatedPass }
+    });
+    assert.equal(relogin.status, 200);
+    assert.equal(relogin.json.user.city, 'Chandigarh');
+});

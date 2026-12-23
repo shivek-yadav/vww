@@ -62,18 +62,22 @@ export const patch_account = wrap(async (req, res) => {
 });
 export const get_orders_my = wrap(async (req, res) => {
     const userEmail = (req.user.email || '').toLowerCase().trim();
-    const orders = await Order.find({
-        $or: [
-            { customer: req.user._id },
-            ...(userEmail ? [{ 'address.email': userEmail }] : [])
-        ]
-    }).sort({ createdAt: -1 }).limit(100).lean();
-    res.json({ data: orders });
+    const allOrders = await Order.find({}).sort({ createdAt: -1 }).limit(300).lean();
+    const orders = allOrders.filter(o =>
+        String(o.customer || '') === String(req.user._id) ||
+        (userEmail && String(o.address?.email || '').toLowerCase().trim() === userEmail)
+    );
+    res.json({ data: orders.slice(0, 100) });
 });
 export const get_orders_my_id = wrap(async (req, res) => {
     ensure(validId(req.params.id), 400, 'Invalid order');
-    const o = await Order.findOne({ _id: req.params.id, customer: req.user._id }).lean();
-    ensure(o, 404, 'Order not found');
+    const o = await Order.findById(req.params.id).lean();
+    const userEmail = (req.user.email || '').toLowerCase().trim();
+    const ownsOrder = o && (
+        String(o.customer || '') === String(req.user._id) ||
+        (userEmail && String(o.address?.email || '').toLowerCase().trim() === userEmail)
+    );
+    ensure(ownsOrder, 404, 'Order not found');
     res.json({ data: o });
 });
 export const post_orders = wrap(async (req, res) => {

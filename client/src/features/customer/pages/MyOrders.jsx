@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import {
     CheckCircle2, Clock, Factory, Truck, PackageCheck, AlertOctagon,
-    Receipt, X, Printer, ArrowRight, RotateCcw, MapPin, Phone
+    Receipt, X, Printer, ArrowRight, RotateCcw, MapPin, Phone, FileText, ExternalLink
 } from 'lucide-react';
 import { money, prettyDate } from '../../../api';
 import { Loading, Empty, Status, useFetch } from '../../../components/UI';
@@ -127,7 +127,47 @@ export function MyOrders() {
                                             {o.fulfillment === 'pickup' || o.fulfillment === 'factory_pickup' ? '🏭 Factory Pickup (Ludhiana)' : '🚛 Transport Freight Dispatch'} ·
                                             Payment: <strong>{o.paymentStatus === 'paid' ? 'Paid' : 'Payment on Invoice / Bilty'}</strong>
                                         </span>
+                                        {(o.transportAgency || o.trackingNumber) && (
+                                            <div style={{ marginTop: '6px', display: 'inline-flex', flexWrap: 'wrap', gap: '8px', alignItems: 'center', background: '#eff6ff', border: '1px solid #bfdbfe', color: '#1e3a8a', padding: '4px 10px', borderRadius: '6px', fontSize: '12px', fontWeight: '700' }}>
+                                                <Truck size={13} />
+                                                <span>{o.transportAgency || 'Transport Dispatch'}</span>
+                                                {o.trackingNumber && <span>· Bilty/LR: {o.trackingNumber}</span>}
+                                            </div>
+                                        )}
                                     </div>
+
+                                    {Array.isArray(o.documents) && o.documents.length > 0 && (
+                                        <div style={{ marginTop: '12px', padding: '10px 12px', background: '#f8fafc', borderRadius: '8px', border: '1px solid #e2e8f0' }}>
+                                            <div style={{ fontSize: '11.5px', fontWeight: '800', color: '#0f172a', marginBottom: '8px', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                                                <FileText size={14} color="#1e3a8a" /> Available Order Documents ({o.documents.length})
+                                            </div>
+                                            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
+                                                {o.documents.map((doc, idx) => (
+                                                    <a
+                                                        key={doc._id || idx}
+                                                        href={doc.url}
+                                                        target="_blank"
+                                                        rel="noreferrer"
+                                                        style={{
+                                                            display: 'inline-flex',
+                                                            alignItems: 'center',
+                                                            gap: '6px',
+                                                            background: '#ffffff',
+                                                            border: '1px solid #cbd5e1',
+                                                            color: '#1e3a8a',
+                                                            padding: '6px 10px',
+                                                            borderRadius: '6px',
+                                                            fontSize: '12px',
+                                                            fontWeight: '700',
+                                                            textDecoration: 'none'
+                                                        }}
+                                                    >
+                                                        <FileText size={13} /> {doc.title} <ExternalLink size={11} />
+                                                    </a>
+                                                ))}
+                                            </div>
+                                        </div>
+                                    )}
                                 </div>
 
                                 <div className="history-footer">
@@ -187,7 +227,48 @@ export function MyOrders() {
                                 {selectedOrder.notes && (
                                     <p><strong>Instructions:</strong> {selectedOrder.notes}</p>
                                 )}
+                                {(selectedOrder.transportAgency || selectedOrder.trackingNumber) && (
+                                    <p>
+                                        <Truck size={15} /> <strong>Transport Tracking:</strong> {selectedOrder.transportAgency || 'Road Freight'} {selectedOrder.trackingNumber ? `· Bilty / LR #${selectedOrder.trackingNumber}` : ''}
+                                    </p>
+                                )}
                             </div>
+
+                            {Array.isArray(selectedOrder.documents) && selectedOrder.documents.length > 0 && (
+                                <div className="receipt-section">
+                                    <h4>Order Documents & Invoices</h4>
+                                    <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                                        {selectedOrder.documents.map((doc, idx) => (
+                                            <a
+                                                key={doc._id || idx}
+                                                href={doc.url}
+                                                target="_blank"
+                                                rel="noreferrer"
+                                                style={{
+                                                    display: 'flex',
+                                                    alignItems: 'center',
+                                                    justifyContent: 'space-between',
+                                                    padding: '8px 12px',
+                                                    background: '#eff6ff',
+                                                    border: '1px solid #bfdbfe',
+                                                    borderRadius: '8px',
+                                                    color: '#1e3a8a',
+                                                    fontSize: '12.5px',
+                                                    fontWeight: '700',
+                                                    textDecoration: 'none'
+                                                }}
+                                            >
+                                                <span style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
+                                                    <FileText size={14} /> {doc.title}
+                                                </span>
+                                                <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', fontSize: '11px' }}>
+                                                    Open <ExternalLink size={12} />
+                                                </span>
+                                            </a>
+                                        ))}
+                                    </div>
+                                </div>
+                            )}
 
                             <div className="receipt-section">
                                 <h4>Ordered Items</h4>

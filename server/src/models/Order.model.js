@@ -96,6 +96,27 @@ const orderSchema = new Schema(
       type: String,
       default: 'placed'
     },
+    trackingNumber: {
+      type: String,
+      default: ''
+    },
+    transportAgency: {
+      type: String,
+      default: ''
+    },
+    documents: [
+      {
+        title: { type: String, required: true, trim: true },
+        type: {
+          type: String,
+          enum: ['proforma_invoice', 'gst_invoice', 'bilty_lr', 'packing_slip', 'dispatch_photo', 'other'],
+          default: 'other'
+        },
+        url: { type: String, required: true, trim: true },
+        note: { type: String, default: '' },
+        uploadedAt: { type: Date, default: Date.now }
+      }
+    ],
     statusHistory: [
       {
         status: String,

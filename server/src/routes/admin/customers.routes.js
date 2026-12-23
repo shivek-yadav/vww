@@ -4,5 +4,8 @@ import * as controller from '../../controllers/admin/customers.controller.js';
 const router = Router();
 router.use(requireAuth, requireAdmin);
 router.get('/customers', controller.get_customers);
+router.post('/customers', controller.post_customers);
+router.get('/customers/:id', controller.get_customers_id);
+router.patch('/customers/:id', controller.patch_customers_id);
 router.patch('/customers/:id/status', controller.patch_customers_id_status);
 export default router;

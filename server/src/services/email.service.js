@@ -326,3 +326,64 @@ export async function sendPasswordResetOtpEmail(toEmail, name, otp, resetUrl) {
 
     return result.fallback ? { ...result, ...(process.env.NODE_ENV !== 'production' ? { otp, resetUrl } : {}) } : result;
 }
+
+/**
+ * Sends login credentials (email + password) when Admin creates or updates a client account.
+ */
+export async function sendAdminCreatedAccountEmail({ toEmail, name, orgName, password, loginUrl, isPasswordReset = false }) {
+    const safeEmail = escapeHtml(toEmail);
+    const safePassword = escapeHtml(password);
+    const safeOrg = orgName ? ` (${escapeHtml(orgName)})` : '';
+    const subject = isPasswordReset
+        ? `[Vijay Woollen Work] Your Updated Client Portal Login Credentials`
+        : `[Vijay Woollen Work] Your Wholesale Client Account is Ready`;
+    const text =
+        `Hello ${name || 'Valued Client'},\n\n` +
+        `${isPasswordReset ? 'Your Vijay Woollen Work Client Portal login credentials have been updated by our factory team.' : 'Your Vijay Woollen Work B2B Client Portal profile has been created.'}\n\n` +
+        `Login URL: ${loginUrl}\n` +
+        `User ID (Email): ${toEmail}\n` +
+        `Password: ${password}\n\n` +
+        `You can sign in directly (no OTP required) to view your wholesale orders, live production/dispatch status, transport bilty details, and invoices/documents.\n\n` +
+        `Vijay Woollen Work, Ludhiana (+91 84272 57106)`;
+
+    const baseHtml = getEmailTemplate({
+        title: isPasswordReset ? 'Updated Client Portal Credentials' : 'Your Wholesale Account Credentials',
+        headline: isPasswordReset ? 'Updated Client Portal Credentials' : 'Your Wholesale Account is Active',
+        name,
+        message: `${isPasswordReset ? 'Our Ludhiana factory team has updated your login password' : 'Our Ludhiana factory team has created your verified B2B Client Portal account'}${safeOrg}. Sign in anytime using the User ID & Password below to track orders, status updates, and download invoices/documents:`,
+        ctaUrl: loginUrl,
+        ctaText: 'Sign In to Client Portal',
+        note: 'No OTP verification is required to sign in. We recommend saving this email or updating your password after logging in.'
+    });
+
+    const credentialsBox = `
+        <div style="margin: 22px 0; background: #eff6ff; border: 1.5px solid #93c5fd; border-radius: 12px; padding: 18px 20px;">
+            <div style="font-size: 11px; text-transform: uppercase; letter-spacing: 1.5px; color: #1e40af; font-weight: 700; margin-bottom: 10px;">Your Client Portal Login Details</div>
+            <div style="font-size: 13.5px; color: #0f172a; margin-bottom: 6px;"><strong>Portal Link:</strong> <a href="${escapeHtml(loginUrl)}" style="color: #1d4ed8;">${escapeHtml(loginUrl)}</a></div>
+            <div style="font-size: 13.5px; color: #0f172a; margin-bottom: 6px;"><strong>User ID (Email):</strong> <span style="font-family: monospace; background: #ffffff; padding: 2px 6px; border-radius: 4px; border: 1px solid #cbd5e1;">${safeEmail}</span></div>
+            <div style="font-size: 13.5px; color: #0f172a;"><strong>Password:</strong> <span style="font-family: monospace; font-size: 15px; font-weight: 800; color: #1e3a8a; background: #ffffff; padding: 3px 8px; border-radius: 4px; border: 1px solid #93c5fd;">${safePassword}</span></div>
+        </div>
+    `;
+
+    const html = baseHtml.replace('<!-- Body Content -->', '<!-- Body Content -->').replace(
+        '<div style="text-align: center; margin: 28px 0;">',
+        `${credentialsBox}<div style="text-align: center; margin: 28px 0;">`
+    );
+
+    const result = await dispatchEmail({
+        to: toEmail,
+        subject,
+        text,
+        html,
+        fallbackLog: () => {
+            console.log(`\n======================================================`);
+            console.log(`[EMAIL SERVICE DEV/FALLBACK]`);
+            console.log(`Type: ${isPasswordReset ? 'ADMIN PASSWORD UPDATE' : 'ADMIN CREATED ACCOUNT'}`);
+            console.log(`To: ${toEmail} (${name || 'Client'})`);
+            console.log(`Login URL: ${loginUrl}`);
+            console.log(`======================================================\n`);
+        }
+    });
+
+    return result;
+}
