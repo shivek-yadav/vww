@@ -43,6 +43,17 @@ export function AuthPanel({ title, subtitle, children }) {
             </div>
 
             <div className="auth-panel">
+                <div className="auth-mobile-brand">
+                    <img
+                        src="/vww/branding/Vijay Woollen Works Logo.png"
+                        alt="Vijay Woollen Work"
+                        onError={(e) => { e.target.style.display = 'none'; }}
+                    />
+                    <div>
+                        <strong>VIJAY WOOLLEN WORK</strong>
+                        <span>B2B Client Portal · Ludhiana</span>
+                    </div>
+                </div>
                 <Link className="back-link" to="/">
                     <ArrowLeft size={16} /> Back to Factory Website
                 </Link>

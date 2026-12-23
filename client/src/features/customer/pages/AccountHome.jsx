@@ -5,10 +5,13 @@ import { api } from '../../../api';
 import { useApp } from '../../../context/AppContext';
 
 const INDIAN_STATES = [
-    'Punjab', 'Delhi', 'Haryana', 'Uttar Pradesh', 'Bihar', 
-    'Rajasthan', 'Madhya Pradesh', 'Himachal Pradesh', 'Jammu & Kashmir', 
-    'Uttarakhand', 'Maharashtra', 'Gujarat', 'West Bengal', 'Jharkhand', 
-    'Odisha', 'Assam', 'Telangana', 'Karnataka', 'Tamil Nadu', 'Andhra Pradesh'
+    'Andaman & Nicobar Islands', 'Andhra Pradesh', 'Arunachal Pradesh', 'Assam',
+    'Bihar', 'Chandigarh', 'Chhattisgarh', 'Dadra & Nagar Haveli and Daman & Diu',
+    'Delhi', 'Goa', 'Gujarat', 'Haryana', 'Himachal Pradesh', 'Jammu & Kashmir',
+    'Jharkhand', 'Karnataka', 'Kerala', 'Ladakh', 'Lakshadweep', 'Madhya Pradesh',
+    'Maharashtra', 'Manipur', 'Meghalaya', 'Mizoram', 'Nagaland', 'Odisha',
+    'Puducherry', 'Punjab', 'Rajasthan', 'Sikkim', 'Tamil Nadu', 'Telangana',
+    'Tripura', 'Uttar Pradesh', 'Uttarakhand', 'West Bengal'
 ];
 
 export function AccountHome() {
@@ -83,7 +86,7 @@ export function AccountHome() {
             </div>
 
             <form onSubmit={submit} className="form-stack profile-form">
-                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '16px' }}>
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 230px), 1fr))', gap: '16px' }}>
                     <label>
                         Contact Person Name *
                         <input 
@@ -131,14 +134,16 @@ export function AccountHome() {
                         PIN Code
                         <input 
                             value={pincode} 
+                            inputMode="numeric"
+                            pattern="[0-9]{6}"
                             maxLength="6"
-                            onChange={e => setPincode(e.target.value)} 
+                            onChange={e => setPincode(e.target.value.replace(/\D/g, '').slice(0, 6))} 
                             placeholder="e.g. 141001"
                         />
                     </label>
                 </div>
 
-                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '16px', marginTop: '16px' }}>
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 230px), 1fr))', gap: '16px', marginTop: '16px' }}>
                     <div style={{ gridColumn: '1 / -1' }}>
                         <label>
                             Delivery / Campus Dispatch Address

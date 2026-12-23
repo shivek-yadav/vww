@@ -61,13 +61,13 @@ export function BookingPage() {
                 image="/vww/branding/Vijay Woollen Works Apparel Solutions.png"
             />
 
-            <section className="section" style={{ background: '#f8fafc', padding: '50px 0 80px' }}>
-                <div className="container" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: '36px' }}>
+            <section className="section" style={{ background: '#f8fafc', padding: 'clamp(28px, 5vw, 50px) 0 80px' }}>
+                <div className="container" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 300px), 1fr))', gap: '32px' }}>
                     <div>
                         <div style={{ color: '#1e3a8a', fontSize: '13px', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: '8px' }}>
                             Order Process & Terms
                         </div>
-                        <h2 style={{ fontSize: '30px', fontWeight: '800', color: '#0f172a', marginBottom: '18px' }}>
+                        <h2 style={{ fontSize: 'clamp(22px, 4.5vw, 30px)', fontWeight: '800', color: '#0f172a', marginBottom: '18px' }}>
                             Transparent Pricing & Pan-India Dispatch
                         </h2>
                         <p style={{ color: '#475569', fontSize: '15px', lineHeight: '1.7', marginBottom: '20px' }}>
@@ -123,7 +123,7 @@ export function BookingPage() {
                     </div>
 
                     {/* Quotation Request Card */}
-                    <div style={{ background: '#ffffff', borderRadius: '12px', padding: '32px', border: '1px solid #e2e8f0', boxShadow: '0 8px 24px rgba(0,0,0,0.04)' }}>
+                    <div style={{ background: '#ffffff', borderRadius: '12px', padding: 'clamp(18px, 4vw, 32px)', border: '1px solid #e2e8f0', boxShadow: '0 8px 24px rgba(0,0,0,0.04)' }}>
                         {success ? (
                             <div style={{ textAlign: 'center', padding: '30px 10px' }}>
                                 <CheckCircle2 size={64} style={{ color: '#22c55e', margin: '0 auto 16px' }} />
@@ -150,7 +150,7 @@ export function BookingPage() {
                                 </p>
 
                                 <form onSubmit={submit} style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
-                                    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
+                                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 180px), 1fr))', gap: '12px' }}>
                                         <div>
                                             <label style={{ display: 'block', fontSize: '12px', fontWeight: '700', color: '#334155', marginBottom: '4px' }}>
                                                 Contact Person *
@@ -177,7 +177,7 @@ export function BookingPage() {
                                         </div>
                                     </div>
 
-                                    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
+                                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 180px), 1fr))', gap: '12px' }}>
                                         <div>
                                             <label style={{ display: 'block', fontSize: '12px', fontWeight: '700', color: '#334155', marginBottom: '4px' }}>
                                                 Phone / WhatsApp *
@@ -204,7 +204,7 @@ export function BookingPage() {
                                         </div>
                                     </div>
 
-                                    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
+                                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 180px), 1fr))', gap: '12px' }}>
                                         <div>
                                             <label style={{ display: 'block', fontSize: '12px', fontWeight: '700', color: '#334155', marginBottom: '4px' }}>
                                                 Uniform Category

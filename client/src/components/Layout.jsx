@@ -71,8 +71,8 @@ export function Header() {
             {/* Topbar */}
             <div className="topbar">
                 <div className="container topbar-inner">
-                    <div style={{ display: 'flex', gap: '18px', alignItems: 'center' }}>
-                        <span>
+                    <div className="topbar-left" style={{ display: 'flex', gap: '18px', alignItems: 'center' }}>
+                        <span className="topbar-location">
                             <MapPin size={13} />
                             Ludhiana, Punjab · India's Knitwear Capital
                         </span>
@@ -81,14 +81,14 @@ export function Header() {
                             GST: 03AWNPV3468J1ZX · MSME Udyam Certified
                         </span>
                     </div>
-                    <div style={{ display: 'flex', gap: '18px', alignItems: 'center' }}>
+                    <div className="topbar-right" style={{ display: 'flex', gap: '16px', alignItems: 'center' }}>
                         <a href="https://wa.me/918427257106?text=Hi%20Vijay%20Woollen%20Work,%20I%20would%20like%20to%20inquire%20about%20bulk%20uniform%20rates." target="_blank" rel="noreferrer" style={{ color: '#e2e8f0', fontWeight: '600' }}>
                             <MessageCircle size={13} style={{ color: '#4ade80' }} />
-                            WhatsApp: +91 84272 57106
+                            <span className="topbar-label-prefix">WhatsApp:</span> +91 84272 57106
                         </a>
                         <a href={`tel:${cleanPhone}`} className="topbar-phone" style={{ color: '#ffffff', fontWeight: '700' }}>
                             <Phone size={13} />
-                            Direct Mill: {phoneNumber}
+                            <span className="topbar-label-prefix">Direct Mill:</span> {phoneNumber}
                         </a>
                     </div>
                 </div>
@@ -101,7 +101,7 @@ export function Header() {
                         <img 
                             src="/vww/branding/Vijay Woollen Works Logo.png" 
                             alt="Vijay Woollen Work" 
-                            style={{ height: '44px', width: 'auto', objectFit: 'contain', flexShrink: 0 }}
+                            className="brand-logo-img"
                             onError={(e) => { e.target.style.display = 'none'; }}
                         />
                         <span className="brand-copy" style={{ minWidth: 0 }}>

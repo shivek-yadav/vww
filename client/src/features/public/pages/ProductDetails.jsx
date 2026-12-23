@@ -445,9 +445,9 @@ export function ProductDetails() {
     return (
         <div style={{ background: '#f8fafc', minHeight: '100vh', paddingBottom: '90px' }}>
             {/* Top Breadcrumb Bar */}
-            <div style={{ background: '#ffffff', borderBottom: '1px solid #e2e8f0', padding: '14px 0' }}>
-                <div className="container" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '12px' }}>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '13px', color: '#64748b' }}>
+            <div style={{ background: '#ffffff', borderBottom: '1px solid #e2e8f0', padding: '12px 0' }}>
+                <div className="container" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '10px' }}>
+                    <div className="pdp-breadcrumb-trail" style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '13px', color: '#64748b' }}>
                         <Link to="/" style={{ color: '#64748b', textDecoration: 'none' }}>Home</Link>
                         <span>/</span>
                         <Link to="/products" style={{ color: '#64748b', textDecoration: 'none' }}>Product Catalog</Link>
@@ -565,7 +565,7 @@ export function ProductDetails() {
                                     <h3 style={{ fontSize: '15px', fontWeight: '800', color: '#0f172a', marginBottom: '14px', display: 'flex', alignItems: 'center', gap: '8px' }}>
                                         <Layers size={18} color="#1e3a8a" /> {tech.heading}
                                     </h3>
-                                    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px', fontSize: '12px' }}>
+                                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 165px), 1fr))', gap: '10px', fontSize: '12px' }}>
                                         {tech.specs.map((spec) => (
                                             <div key={spec.label} style={{ background: '#f8fafc', padding: '10px 12px', borderRadius: '8px' }}>
                                                 <span style={{ color: '#64748b', display: 'block', fontSize: '10px' }}>{spec.label}</span>
@@ -692,7 +692,7 @@ export function ProductDetails() {
                                 />
                             </div>
                             {withEmbroidery && (
-                                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px', marginTop: '12px', paddingTop: '12px', borderTop: '1px solid #e2e8f0' }}>
+                                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 170px), 1fr))', gap: '8px', marginTop: '12px', paddingTop: '12px', borderTop: '1px solid #e2e8f0' }}>
                                     <div>
                                         <label style={{ display: 'block', fontSize: '11px', fontWeight: '700', color: '#334155', marginBottom: '4px' }}>
                                             Logo Placement
@@ -812,13 +812,13 @@ export function ProductDetails() {
                                                 {size.sub}
                                             </small>
 
-                                            <div style={{ display: 'flex', alignItems: 'center', gap: '3px' }}>
+                                            <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
                                                 <button
                                                     type="button"
                                                     onClick={() => handleDecrement(size.label, 5)}
-                                                    style={{ width: '28px', height: '28px', borderRadius: '4px', border: '1px solid #cbd5e1', background: '#ffffff', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', fontWeight: '800' }}
+                                                    style={{ width: '32px', height: '32px', borderRadius: '4px', border: '1px solid #cbd5e1', background: '#ffffff', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', fontWeight: '800', flexShrink: 0 }}
                                                 >
-                                                    <Minus size={12} />
+                                                    <Minus size={13} />
                                                 </button>
                                                 <input 
                                                     type="number"
@@ -826,14 +826,14 @@ export function ProductDetails() {
                                                     value={qty || ''}
                                                     placeholder="0"
                                                     onChange={(e) => handleQtyChange(size.label, e.target.value)}
-                                                    style={{ width: '100%', height: '28px', textAlign: 'center', border: '1px solid #cbd5e1', borderRadius: '4px', fontSize: '12px', fontWeight: '700' }}
+                                                    style={{ width: '100%', height: '32px', textAlign: 'center', border: '1px solid #cbd5e1', borderRadius: '4px', fontSize: '14px', fontWeight: '700' }}
                                                 />
                                                 <button
                                                     type="button"
                                                     onClick={() => handleIncrement(size.label, 5)}
-                                                    style={{ width: '28px', height: '28px', borderRadius: '4px', border: '1px solid #cbd5e1', background: '#ffffff', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', fontWeight: '800' }}
+                                                    style={{ width: '32px', height: '32px', borderRadius: '4px', border: '1px solid #cbd5e1', background: '#ffffff', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', fontWeight: '800', flexShrink: 0 }}
                                                 >
-                                                    <Plus size={12} />
+                                                    <Plus size={13} />
                                                 </button>
                                             </div>
                                         </div>

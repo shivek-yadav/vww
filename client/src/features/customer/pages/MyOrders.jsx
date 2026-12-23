@@ -63,8 +63,8 @@ export function MyOrders() {
                 <Empty text={error} />
             ) : data.length === 0 ? (
                 <Empty
-                    title="No orders yet"
-                    text="Your first exquisite royal feast is only a click away. Explore our menu!"
+                    title="No wholesale orders yet"
+                    text="Browse our uniform & winter knitwear catalog to configure sizes and submit your first factory order request."
                 />
             ) : (
                 <div className="order-list">
@@ -175,7 +175,7 @@ export function MyOrders() {
                         <div className="receipt-content">
                             <div className="receipt-section">
                                 <h4>Fulfillment & Contact</h4>
-                                <p><strong>Method:</strong> {selectedOrder.fulfillment === 'delivery' ? 'Home Delivery' : 'Pickup'}</p>
+                                <p><strong>Dispatch Method:</strong> {selectedOrder.fulfillment === 'factory_pickup' || selectedOrder.fulfillment === 'pickup' ? 'Ludhiana Factory Pickup' : 'Transport Freight Dispatch'}</p>
                                 {selectedOrder.address?.line1 && (
                                     <p>
                                         <MapPin size={15} /> <strong>Deliver to:</strong> {selectedOrder.address.name}, {selectedOrder.address.line1}, {selectedOrder.address.city} {selectedOrder.address.pincode}
@@ -243,7 +243,7 @@ export function MyOrders() {
                                         setSelectedOrder(null);
                                     }}
                                 >
-                                    Re-Order This Feast
+                                    Re-Order Bulk Lot
                                 </button>
                             </div>
                         </div>

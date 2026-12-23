@@ -387,14 +387,23 @@ export function Checkout() {
                         </div>
                     ) : (
                         /* CHECKOUT MAIN LAYOUT */
-                        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 540px), 1fr))', gap: '32px', alignItems: 'start' }}>
+                        <>
+                        <div className="vww-mobile-checkout-strip">
+                            <div>
+                                <small>Wholesale Quote Summary</small>
+                                <strong>{totalPieces} pcs · {money(totalWithGst, symbol)}</strong>
+                                <span>(Incl. est. 5% GST)</span>
+                            </div>
+                            <a href="#checkout-summary-box">View Items ↓</a>
+                        </div>
+                        <div className="vww-checkout-grid">
                             
                             {/* Left Column: Auth Gate OR Order Form */}
-                            <div style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
+                            <div style={{ display: 'flex', flexDirection: 'column', gap: '20px', minWidth: 0 }}>
                                 
                                 {/* AUTHENTICATION GATE (Shown if not logged in) */}
                                 {!user && !allowGuest && (
-                                    <div style={{ background: '#ffffff', borderRadius: '16px', border: '2px solid #1e3a8a', padding: '24px', boxShadow: '0 4px 20px rgba(30,58,138,0.08)' }}>
+                                    <div style={{ background: '#ffffff', borderRadius: '16px', border: '2px solid #1e3a8a', padding: 'clamp(16px, 3vw, 24px)', boxShadow: '0 4px 20px rgba(30,58,138,0.08)' }}>
                                         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '10px', marginBottom: '6px' }}>
                                             <div style={{ display: 'flex', alignItems: 'center', gap: '8px', color: '#1e3a8a', fontWeight: '800', fontSize: '18px' }}>
                                                 <LogIn size={20} /> Client Sign In / Register
@@ -511,7 +520,7 @@ export function Checkout() {
                                             </form>
                                         ) : (
                                             <form onSubmit={handleAuthRegister} style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
-                                                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px' }}>
+                                                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 190px), 1fr))', gap: '10px' }}>
                                                     <div>
                                                         <label style={{ display: 'block', fontSize: '11px', fontWeight: '700', color: '#334155', marginBottom: '4px' }}>
                                                             Contact Person Name *
@@ -538,7 +547,7 @@ export function Checkout() {
                                                         />
                                                     </div>
                                                 </div>
-                                                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px' }}>
+                                                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 190px), 1fr))', gap: '10px' }}>
                                                     <div>
                                                         <label style={{ display: 'block', fontSize: '11px', fontWeight: '700', color: '#334155', marginBottom: '4px' }}>
                                                             Email Address *
@@ -643,12 +652,12 @@ export function Checkout() {
                                 <form onSubmit={submit} style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
                                     
                                     {/* Step 1: Institution & Buyer Details */}
-                                    <div style={{ background: '#ffffff', borderRadius: '16px', border: '1px solid #e2e8f0', padding: '24px', boxShadow: '0 2px 10px rgba(0,0,0,0.03)' }}>
+                                    <div style={{ background: '#ffffff', borderRadius: '16px', border: '1px solid #e2e8f0', padding: 'clamp(16px, 3vw, 24px)', boxShadow: '0 2px 10px rgba(0,0,0,0.03)' }}>
                                         <h3 style={{ fontSize: '17px', fontWeight: '800', color: '#0f172a', margin: '0 0 18px', display: 'flex', alignItems: 'center', gap: '8px' }}>
                                             <Building2 size={18} color="#1e3a8a" /> 1. Institution & Contact Person Details
                                         </h3>
 
-                                        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '16px' }}>
+                                        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 220px), 1fr))', gap: '16px' }}>
                                             <div>
                                                 <label style={{ display: 'block', fontSize: '12px', fontWeight: '700', color: '#334155', marginBottom: '6px' }}>
                                                     Institution / School / Business Name: *
@@ -721,13 +730,13 @@ export function Checkout() {
                                     </div>
 
                                     {/* Step 2: Transport & Dispatch Address */}
-                                    <div style={{ background: '#ffffff', borderRadius: '16px', border: '1px solid #e2e8f0', padding: '24px', boxShadow: '0 2px 10px rgba(0,0,0,0.03)' }}>
+                                    <div style={{ background: '#ffffff', borderRadius: '16px', border: '1px solid #e2e8f0', padding: 'clamp(16px, 3vw, 24px)', boxShadow: '0 2px 10px rgba(0,0,0,0.03)' }}>
                                         <h3 style={{ fontSize: '17px', fontWeight: '800', color: '#0f172a', margin: '0 0 18px', display: 'flex', alignItems: 'center', gap: '8px' }}>
                                             <Truck size={18} color="#1e3a8a" /> 2. Logistics & Dispatch Destination
                                         </h3>
 
                                         {/* Transport Mode Options */}
-                                        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: '12px', marginBottom: '20px' }}>
+                                        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 180px), 1fr))', gap: '12px', marginBottom: '20px' }}>
                                             <button
                                                 type="button"
                                                 onClick={() => setTransportType('road_transport')}
@@ -789,7 +798,7 @@ export function Checkout() {
                                                 </div>
                                             </div>
                                         ) : (
-                                            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '16px' }}>
+                                            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 220px), 1fr))', gap: '16px' }}>
                                                 <div style={{ gridColumn: '1 / -1' }}>
                                                     <label style={{ display: 'block', fontSize: '12px', fontWeight: '700', color: '#334155', marginBottom: '6px' }}>
                                                         Transport Delivery Street Address: *
@@ -867,12 +876,12 @@ export function Checkout() {
                                     </div>
 
                                     {/* Step 3: Payment Preference & Special Instructions */}
-                                    <div style={{ background: '#ffffff', borderRadius: '16px', border: '1px solid #e2e8f0', padding: '24px', boxShadow: '0 2px 10px rgba(0,0,0,0.03)' }}>
+                                    <div style={{ background: '#ffffff', borderRadius: '16px', border: '1px solid #e2e8f0', padding: 'clamp(16px, 3vw, 24px)', boxShadow: '0 2px 10px rgba(0,0,0,0.03)' }}>
                                         <h3 style={{ fontSize: '17px', fontWeight: '800', color: '#0f172a', margin: '0 0 18px', display: 'flex', alignItems: 'center', gap: '8px' }}>
                                             <CreditCard size={18} color="#1e3a8a" /> 3. Wholesale Payment & Production Notes
                                         </h3>
 
-                                        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '12px', marginBottom: '20px' }}>
+                                        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 200px), 1fr))', gap: '12px', marginBottom: '20px' }}>
                                             <button
                                                 type="button"
                                                 onClick={() => setPaymentPreference('bank_transfer')}
@@ -966,7 +975,7 @@ export function Checkout() {
                             </div>
 
                             {/* Right Column: Order Lot Review & Summary */}
-                            <aside style={{ background: '#ffffff', borderRadius: '16px', border: '1px solid #e2e8f0', padding: '24px', boxShadow: '0 2px 10px rgba(0,0,0,0.03)' }}>
+                            <aside id="checkout-summary-box" className="vww-checkout-aside" style={{ background: '#ffffff', borderRadius: '16px', border: '1px solid #e2e8f0', padding: 'clamp(16px, 3vw, 24px)', boxShadow: '0 2px 10px rgba(0,0,0,0.03)' }}>
                                 <h3 style={{ fontSize: '18px', fontWeight: '800', color: '#0f172a', borderBottom: '1px solid #e2e8f0', paddingBottom: '14px', marginBottom: '18px' }}>
                                     Order Request Summary
                                 </h3>
@@ -1073,6 +1082,7 @@ export function Checkout() {
                                 </div>
                             </aside>
                         </div>
+                        </>
                     )}
                 </div>
             </section>

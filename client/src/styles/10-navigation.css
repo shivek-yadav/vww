@@ -38,8 +38,15 @@
 }
 .brand {
     display:flex;
-    gap:12px;
+    gap:10px;
     align-items:center;
+    flex-shrink:1;
+    min-width:0
+}
+.brand-logo-img {
+    height:44px;
+    width:auto;
+    object-fit:contain;
     flex-shrink:0
 }
 .brand-copy {
@@ -551,5 +558,44 @@
         color: #1e3a8a;
         cursor: pointer;
         padding: 4px;
+    }
+}
+@media (max-width: 768px) {
+    .topbar {
+        min-height: 30px;
+        padding: 4px 0;
+        font-size: 11px;
+    }
+    .topbar-left,
+    .topbar-location,
+    .topbar-label-prefix {
+        display: none !important;
+    }
+    .topbar-inner {
+        justify-content: center !important;
+    }
+    .topbar-right {
+        width: 100%;
+        justify-content: space-between !important;
+        gap: 10px !important;
+    }
+}
+@media (max-width: 560px) {
+    .nav-inner {
+        height: 62px !important;
+        gap: 8px !important;
+    }
+    .brand-logo-img {
+        height: 34px;
+    }
+    .brand-copy strong {
+        font-size: clamp(13px, 3.8vw, 16px) !important;
+        letter-spacing: -0.01em !important;
+    }
+    .brand-tagline {
+        display: none !important;
+    }
+    .nav-actions {
+        gap: 8px !important;
     }
 }

@@ -102,7 +102,7 @@ export function Register() {
                                 onChange={e => setForm({ ...form, orgName: e.target.value })}
                             />
                         </label>
-                        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: '12px' }}>
+                        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 190px), 1fr))', gap: '12px' }}>
                             <label>
                                 Official Email *
                                 <input
@@ -126,7 +126,7 @@ export function Register() {
                                 />
                             </label>
                         </div>
-                        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: '12px' }}>
+                        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 190px), 1fr))', gap: '12px' }}>
                             <label>
                                 City
                                 <input

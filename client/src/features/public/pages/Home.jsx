@@ -618,13 +618,13 @@ export function Home() {
             </section>
 
             {/* QUICK BULK QUOTATION & CONTACT SECTION */}
-            <section className="section" style={{ background: '#0f172a', color: '#ffffff', padding: '60px 0' }}>
-                <div className="container" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: '40px', alignItems: 'center' }}>
+            <section className="section" style={{ background: '#0f172a', color: '#ffffff', padding: 'clamp(40px, 6vw, 60px) 0' }}>
+                <div className="container" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 300px), 1fr))', gap: '32px', alignItems: 'center' }}>
                     <div>
                         <div style={{ color: '#fbbf24', fontSize: '13px', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: '8px' }}>
                             Direct Factory Procurement
                         </div>
-                        <h2 style={{ fontSize: '36px', fontWeight: '800', lineHeight: '1.2', color: '#ffffff', marginBottom: '18px' }}>
+                        <h2 style={{ fontSize: 'clamp(24px, 4.5vw, 36px)', fontWeight: '800', lineHeight: '1.2', color: '#ffffff', marginBottom: '18px' }}>
                             Need Custom Uniforms or Bulk Winter Knitwear?
                         </h2>
                         <p style={{ color: '#94a3b8', fontSize: '15px', lineHeight: '1.7', marginBottom: '24px' }}>
@@ -664,7 +664,7 @@ export function Home() {
                     </div>
 
                     {/* Quotation Request Form */}
-                    <div style={{ background: '#ffffff', color: '#0f172a', padding: '32px', borderRadius: '12px', boxShadow: '0 20px 40px rgba(0,0,0,0.3)' }}>
+                    <div style={{ background: '#ffffff', color: '#0f172a', padding: 'clamp(18px, 4vw, 32px)', borderRadius: '12px', boxShadow: '0 20px 40px rgba(0,0,0,0.3)' }}>
                         <h3 style={{ fontSize: '22px', fontWeight: '800', marginBottom: '6px', color: '#0f172a' }}>
                             Request Factory Quotation
                         </h3>
@@ -673,7 +673,7 @@ export function Home() {
                         </p>
 
                         <form onSubmit={handleQuoteSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
-                            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: '12px' }}>
+                            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 180px), 1fr))', gap: '12px' }}>
                                 <div>
                                     <label style={{ display: 'block', fontSize: '12px', fontWeight: '700', color: '#334155', marginBottom: '4px' }}>
                                         Contact Person *
@@ -702,7 +702,7 @@ export function Home() {
                                 </div>
                             </div>
 
-                            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: '12px' }}>
+                            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 180px), 1fr))', gap: '12px' }}>
                                 <div>
                                     <label style={{ display: 'block', fontSize: '12px', fontWeight: '700', color: '#334155', marginBottom: '4px' }}>
                                         Phone / WhatsApp *
@@ -796,7 +796,7 @@ export function Home() {
                             </p>
                         </div>
 
-                        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '24px' }}>
+                        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 260px), 1fr))', gap: '20px' }}>
                             {reviews.map(rev => (
                                 <div 
                                     key={rev._id}

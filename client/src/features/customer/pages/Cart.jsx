@@ -62,10 +62,10 @@ export function Cart() {
                             </Link>
                         </div>
                     ) : (
-                        <div className="cart-layout" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 540px), 1fr))', gap: '32px', alignItems: 'start' }}>
+                        <div className="vww-checkout-grid">
                             
                             {/* Left Column: Wholesale Lot Items */}
-                            <div style={{ background: '#ffffff', borderRadius: '16px', border: '1px solid #e2e8f0', padding: '24px', boxShadow: '0 2px 10px rgba(0,0,0,0.03)' }}>
+                            <div style={{ background: '#ffffff', borderRadius: '16px', border: '1px solid #e2e8f0', padding: 'clamp(16px, 3vw, 24px)', boxShadow: '0 2px 10px rgba(0,0,0,0.03)', minWidth: 0 }}>
                                 <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', borderBottom: '1px solid #e2e8f0', paddingBottom: '16px', marginBottom: '20px' }}>
                                     <h3 style={{ fontSize: '18px', fontWeight: '800', color: '#0f172a', margin: 0 }}>
                                         Selected Product Lots ({cart.length})
@@ -91,16 +91,16 @@ export function Cart() {
                                                     background: '#ffffff'
                                                 }}
                                             >
-                                                <div style={{ display: 'flex', gap: '16px', alignItems: 'start' }}>
+                                                <div className="vww-cart-item-row">
                                                     <img 
                                                         src={item.image || photoFallback} 
                                                         alt={item.name}
-                                                        style={{ width: '80px', height: '80px', objectFit: 'contain', background: '#f8fafc', borderRadius: '8px', border: '1px solid #e2e8f0', flexShrink: 0 }}
+                                                        className="vww-cart-item-img"
                                                         onError={(e) => { e.target.src = '/vww/branding/Vijay Woollen Works Apparel Solutions.png'; }}
                                                     />
 
-                                                    <div style={{ flex: 1 }}>
-                                                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: '10px' }}>
+                                                    <div style={{ flex: 1, minWidth: 0 }}>
+                                                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: '10px', flexWrap: 'wrap' }}>
                                                             <h4 style={{ fontSize: '16px', fontWeight: '700', color: '#0f172a', margin: 0 }}>
                                                                 <Link to={`/products/${item.slug || item.id}`} style={{ color: 'inherit', textDecoration: 'none' }}>
                                                                     {item.name}
@@ -245,7 +245,7 @@ export function Cart() {
                             </div>
 
                             {/* Right Column: Wholesale Quote Summary */}
-                            <aside style={{ background: '#ffffff', borderRadius: '16px', border: '1px solid #e2e8f0', padding: '24px', boxShadow: '0 2px 10px rgba(0,0,0,0.03)' }}>
+                            <aside className="vww-checkout-aside" style={{ background: '#ffffff', borderRadius: '16px', border: '1px solid #e2e8f0', padding: 'clamp(16px, 3vw, 24px)', boxShadow: '0 2px 10px rgba(0,0,0,0.03)' }}>
                                 <h3 style={{ fontSize: '18px', fontWeight: '800', color: '#0f172a', borderBottom: '1px solid #e2e8f0', paddingBottom: '14px', marginBottom: '20px' }}>
                                     Order Request Summary
                                 </h3>

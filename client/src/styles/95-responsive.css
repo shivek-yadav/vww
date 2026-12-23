@@ -625,3 +625,263 @@
         gap: 10px;
     }
 }
+
+/* ========================================================
+   PHONE-FIRST RESPONSIVE OVERRIDES (AUTH, ACCOUNT, CHECKOUT)
+   ======================================================== */
+.vww-checkout-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.55fr) minmax(320px, 1fr);
+    gap: 28px;
+    align-items: start;
+}
+.vww-checkout-aside {
+    position: sticky;
+    top: 96px;
+}
+.vww-mobile-checkout-strip {
+    display: none;
+}
+.vww-cart-item-row {
+    display: flex;
+    gap: 16px;
+    align-items: flex-start;
+}
+.vww-cart-item-img {
+    width: 80px;
+    height: 80px;
+    object-fit: contain;
+    background: #f8fafc;
+    border-radius: 8px;
+    border: 1px solid #e2e8f0;
+    flex-shrink: 0;
+}
+
+.account-user-icon {
+    width: 70px;
+    height: 70px;
+    border-radius: 50%;
+    font-size: 28px;
+    margin: 0 auto 12px;
+}
+.account-nav {
+    margin-top: 20px;
+}
+
+@media (max-width: 960px) {
+    /* Hide decorative marketing banner on phone/tablet auth screens so login & signup appear immediately */
+    .auth-wrap {
+        grid-template-columns: 1fr !important;
+        min-height: auto !important;
+        background: #f8fafc;
+    }
+    .auth-side {
+        display: none !important;
+    }
+    .auth-panel {
+        padding: 18px 16px 40px !important;
+        max-width: 540px;
+        width: 100%;
+        margin: 0 auto;
+        background: #ffffff;
+    }
+    .auth-mobile-brand {
+        display: flex !important;
+        align-items: center;
+        gap: 10px;
+        padding: 10px 12px;
+        background: linear-gradient(135deg, #071024, #1e3a8a);
+        color: #ffffff;
+        border-radius: 10px;
+        margin-bottom: 14px;
+    }
+    .auth-mobile-brand img {
+        height: 30px;
+        width: auto;
+        background: #ffffff;
+        padding: 2px;
+        border-radius: 6px;
+        flex-shrink: 0;
+    }
+    .auth-mobile-brand strong {
+        display: block;
+        font-size: 13px;
+        letter-spacing: 0.02em;
+        line-height: 1.2;
+    }
+    .auth-mobile-brand span {
+        display: block;
+        font-size: 10.5px;
+        color: #cbd5e1;
+    }
+    .auth-form-box {
+        margin: 14px auto 0 !important;
+        max-width: 100% !important;
+    }
+    .auth-form-box h1 {
+        font-size: clamp(24px, 6vw, 32px) !important;
+        margin: 10px 0 6px !important;
+    }
+    .auth-form-box > p {
+        margin-bottom: 18px !important;
+        font-size: 13px !important;
+    }
+    .auth-form input,
+    .auth-form select,
+    .auth-form textarea,
+    .form-stack input,
+    .form-stack select,
+    .form-stack textarea {
+        font-size: 16px !important;
+    }
+    .auth-form .btn {
+        min-height: 48px;
+        font-size: 14px;
+    }
+
+    /* Checkout & Cart single-column stack on mobile/tablet */
+    .vww-checkout-grid {
+        grid-template-columns: 1fr !important;
+        gap: 20px;
+    }
+    .vww-checkout-aside {
+        position: static !important;
+    }
+    .vww-mobile-checkout-strip {
+        display: flex !important;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        background: #eff6ff;
+        border: 1px solid #bfdbfe;
+        border-radius: 12px;
+        padding: 12px 14px;
+        margin-bottom: 16px;
+    }
+    .vww-mobile-checkout-strip small {
+        display: block;
+        font-size: 10.5px;
+        font-weight: 700;
+        color: #1e3a8a;
+        text-transform: uppercase;
+    }
+    .vww-mobile-checkout-strip strong {
+        font-size: 15px;
+        color: #0f172a;
+        font-weight: 800;
+        margin-right: 6px;
+    }
+    .vww-mobile-checkout-strip span {
+        font-size: 11px;
+        color: #475569;
+    }
+    .vww-mobile-checkout-strip a {
+        flex-shrink: 0;
+        background: #1e3a8a;
+        color: #ffffff;
+        padding: 7px 12px;
+        border-radius: 8px;
+        font-size: 12px;
+        font-weight: 700;
+        text-decoration: none;
+    }
+
+    /* Account portal compact horizontal profile + scrollable pills */
+    .account-layout {
+        grid-template-columns: 1fr !important;
+        gap: 16px !important;
+    }
+    .account-sidebar {
+        padding: 14px !important;
+        text-align: left !important;
+        border-radius: 12px;
+    }
+    .account-user-header {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+    .account-user-icon {
+        width: 44px !important;
+        height: 44px !important;
+        font-size: 18px !important;
+        margin: 0 !important;
+        flex-shrink: 0;
+    }
+    .account-user-meta {
+        min-width: 0;
+        overflow: hidden;
+    }
+    .account-user-meta p {
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+    .account-nav {
+        margin: 12px 0 0 !important;
+        flex-direction: row !important;
+        overflow-x: auto !important;
+        -webkit-overflow-scrolling: touch;
+        gap: 8px !important;
+        padding-bottom: 4px;
+    }
+    .account-nav a,
+    .account-nav button {
+        padding: 8px 13px !important;
+        font-size: 12px !important;
+        border-radius: 999px !important;
+        border: 1px solid #e2e8f0 !important;
+        background: #f8fafc !important;
+        white-space: nowrap !important;
+        flex-shrink: 0;
+    }
+    .account-nav a.active {
+        background: #1e3a8a !important;
+        color: #ffffff !important;
+        border-color: #1e3a8a !important;
+    }
+    .account-panel {
+        padding: 16px !important;
+        border-radius: 12px;
+    }
+    .profile-form {
+        max-width: 100% !important;
+    }
+    .receipt-modal {
+        max-height: 88vh;
+        overflow-y: auto;
+    }
+}
+
+@media (max-width: 640px) {
+    .footer-grid {
+        grid-template-columns: 1fr !important;
+        gap: 24px !important;
+    }
+    .footer-grid > div:first-child,
+    .footer-grid > div:last-child {
+        grid-column: auto !important;
+    }
+    .pdp-breadcrumb-trail {
+        display: none !important;
+    }
+    .vww-cart-item-img {
+        width: 62px;
+        height: 62px;
+    }
+    .vww-floating-cart {
+        padding: 10px 12px !important;
+        gap: 8px !important;
+    }
+    .vww-floating-cart-icon {
+        display: none !important;
+    }
+    .page-hero {
+        height: auto !important;
+        min-height: 170px;
+        padding: 28px 0 !important;
+    }
+    .page-hero h1 {
+        font-size: clamp(24px, 6.5vw, 34px) !important;
+    }
+}

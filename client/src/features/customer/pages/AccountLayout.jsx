@@ -14,56 +14,55 @@ export function AccountLayout() {
                 title="Client Account & Orders" 
                 description="Manage your institution profile, track wholesale uniform production, and monitor sample requests."
             />
-            <section className="section" style={{ background: '#f8fafc', padding: '40px 0 80px' }}>
+            <section className="section account-section" style={{ background: '#f8fafc', padding: 'clamp(20px, 4vw, 40px) 0 80px' }}>
                 <div className="container account-layout">
                     <aside className="account-sidebar">
-                        <div 
-                            className="account-user-icon"
-                            style={{
-                                width: '70px',
-                                height: '70px',
-                                borderRadius: '50%',
-                                background: 'linear-gradient(135deg, #1e3a8a 0%, #2563eb 100%)',
-                                color: '#ffffff',
-                                display: 'flex',
-                                alignItems: 'center',
-                                justifyContent: 'center',
-                                fontSize: '28px',
-                                fontWeight: '800',
-                                margin: '0 auto 12px',
-                                boxShadow: '0 4px 14px rgba(30, 58, 138, 0.25)',
-                                border: '3px solid #ffffff'
-                            }}
-                            title={user.name}
-                        >
-                            {user.name ? user.name.trim().charAt(0).toUpperCase() : 'U'}
+                        <div className="account-user-header">
+                            <div 
+                                className="account-user-icon"
+                                style={{
+                                    background: 'linear-gradient(135deg, #1e3a8a 0%, #2563eb 100%)',
+                                    color: '#ffffff',
+                                    display: 'flex',
+                                    alignItems: 'center',
+                                    justifyContent: 'center',
+                                    fontWeight: '800',
+                                    boxShadow: '0 4px 14px rgba(30, 58, 138, 0.25)',
+                                    border: '3px solid #ffffff'
+                                }}
+                                title={user.name}
+                            >
+                                {user.name ? user.name.trim().charAt(0).toUpperCase() : 'U'}
+                            </div>
+                            <div className="account-user-meta">
+                                <h3 style={{ fontSize: '17px', fontWeight: '800', color: '#0f172a', margin: '0 0 2px' }}>
+                                    {user.name}
+                                </h3>
+                                {user.orgName && (
+                                    <span style={{ fontSize: '12px', color: '#1e3a8a', fontWeight: '700', display: 'block', marginBottom: '2px' }}>
+                                        {user.orgName}
+                                    </span>
+                                )}
+                                <p style={{ fontSize: '12.5px', color: '#64748b', margin: 0 }}>{user.email}</p>
+                            </div>
                         </div>
-                        <h3 style={{ fontSize: '18px', fontWeight: '800', color: '#0f172a', margin: '8px 0 2px' }}>
-                            {user.name}
-                        </h3>
-                        {user.orgName && (
-                            <span style={{ fontSize: '12px', color: '#1e3a8a', fontWeight: '700', display: 'block', marginBottom: '4px' }}>
-                                {user.orgName}
-                            </span>
-                        )}
-                        <p style={{ fontSize: '13px', color: '#64748b' }}>{user.email}</p>
 
-                        <nav style={{ marginTop: '20px' }}>
+                        <nav className="account-nav">
                             <NavLink end to="/account">
-                                <UserRound size={17} /> Profile & Institution
+                                <UserRound size={16} /> Profile
                             </NavLink>
                             <NavLink to="/account/orders">
-                                <Package size={17} /> Wholesale Orders
+                                <Package size={16} /> Wholesale Orders
                             </NavLink>
                             <NavLink to="/account/sample-requests">
-                                <ClipboardList size={17} /> Sample Requests & Quotes
+                                <ClipboardList size={16} /> Sample Requests
                             </NavLink>
                             <button 
                                 type="button"
                                 onClick={async () => { await logout(); navigate('/'); }}
                                 style={{ display: 'flex', alignItems: 'center', gap: '8px', color: '#ef4444', fontWeight: '600' }}
                             >
-                                <LogOut size={17} /> Sign Out
+                                <LogOut size={16} /> Sign Out
                             </button>
                         </nav>
                     </aside>
