@@ -12,6 +12,7 @@ import { ProductDetails } from '../features/public/pages/ProductDetails';
 import { Gallery } from '../features/public/pages/Gallery';
 import { Contact } from '../features/public/pages/Contact';
 import { BookingPage } from '../features/public/pages/BookingPage';
+import { TermsAndConditions } from '../features/public/pages/TermsAndConditions';
 import { Login } from '../features/auth/pages/Login';
 import { Register } from '../features/auth/pages/Register';
 import { ForgotPassword } from '../features/auth/pages/ForgotPassword';
@@ -74,6 +75,10 @@ const ROUTE_SEO = {
     '/contact': {
         title: 'Contact Factory & Wholesale Inquiries | Vijay Woollen Work',
         description: 'Contact Vijay Woollen Work in Ludhiana, Punjab (+91 84272 57106) for wholesale school uniform orders, samples, and pan-India dispatch.'
+    },
+    '/terms-and-conditions': {
+        title: 'Terms & Conditions | Vijay Woollen Work',
+        description: 'Wholesale trade terms, MOQs, 5% GST invoicing, proforma advance, production timeline, and Ludhiana jurisdiction for Vijay Woollen Work.'
     }
 };
 
@@ -130,6 +135,8 @@ export default function App() {
             <Route path="showcase" element={<Gallery />} />
             <Route path="wholesale-quote" element={<BookingPage />} />
             <Route path="contact" element={<Contact />} />
+            <Route path="terms-and-conditions" element={<TermsAndConditions />} />
+            <Route path="terms" element={<RedirectWithQuery to="/terms-and-conditions" />} />
             {/* Legacy URL redirects for SEO continuity */}
             <Route path="menu" element={<RedirectWithQuery to="/products" />} />
             <Route path="menu/:id" element={<LegacyProductRedirect />} />

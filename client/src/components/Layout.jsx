@@ -399,6 +399,7 @@ export function Footer() {
                         <Link to="/vww/documents/vww_product list.pdf" target="_blank">Download Product List (PDF)</Link>
                         <Link to="/vww/documents/Udyam_Certificate_One_Page_Portrait_Final.pdf" target="_blank">Udyam MSME Certificate</Link>
                         <Link to="/showcase">Factory & Manufacturing</Link>
+                        <Link to="/terms-and-conditions">Terms & Conditions</Link>
                     </div>
 
                     <div>

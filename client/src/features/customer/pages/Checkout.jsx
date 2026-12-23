@@ -1064,8 +1064,11 @@ export function Checkout() {
                                 </div>
 
                                 <div style={{ textAlign: 'center', marginTop: '12px' }}>
-                                    <small style={{ color: '#64748b', fontSize: '11px' }}>
-                                        No advance payment required right now. Factory will verify specs & confirm proforma invoice.
+                                    <small style={{ color: '#64748b', fontSize: '11px', lineHeight: '1.5', display: 'block' }}>
+                                        No advance payment required right now. Factory will verify specs & confirm proforma invoice. By submitting, you agree to our{' '}
+                                        <Link to="/terms-and-conditions" style={{ color: '#1e3a8a', fontWeight: '700', textDecoration: 'underline' }}>
+                                            Terms & Conditions
+                                        </Link>.
                                     </small>
                                 </div>
 
