@@ -998,7 +998,6 @@ export function Checkout() {
                                                     </h5>
                                                     <small style={{ color: '#64748b', fontSize: '11px', display: 'block' }}>
                                                         {item.quantity} pcs @ ₹{item.price}/pc
-                                                        {item.customization?.color ? ` • ${item.customization.color}` : ''}
                                                     </small>
                                                     {item.customization?.withEmbroidery && (
                                                         <small style={{ color: '#15803d', fontSize: '10px', display: 'block', fontWeight: '700' }}>

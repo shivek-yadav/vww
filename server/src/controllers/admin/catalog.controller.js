@@ -177,11 +177,34 @@ export const post_menu_bulk = async (req, res) => {
         errors
     });
 };
+const normalizeSizeRates = (raw) => {
+    if (!Array.isArray(raw)) return [];
+    const cleaned = [];
+    for (const row of raw) {
+        if (!row) continue;
+        const size = String(row.size || '').trim().slice(0, 60);
+        const rate = Number(row.rate);
+        if (!size || !Number.isFinite(rate) || rate < 0) continue;
+        cleaned.push({
+            size,
+            rate: Math.round(rate * 100) / 100,
+            chest: String(row.chest || '').trim().slice(0, 60)
+        });
+    }
+    return cleaned.slice(0, 40);
+};
+
 /** Generic, field-whitelisted CRUD for small CMS collections. */
 export const catalogHandlers = (name, config) => ({
     list: async (req, res) => res.json({ data: await config.model.find().sort(config.sort).limit(1000).lean() }),
     create: async (req, res) => {
         const data = pick(req.body || {}, config.fields);
+        if (name === 'menu' && Array.isArray(data.sizeRates)) {
+            data.sizeRates = normalizeSizeRates(data.sizeRates);
+            if (data.sizeRates.length > 0 && (data.price === undefined || data.price === '' || Number(data.price) === 0)) {
+                data.price = Math.min(...data.sizeRates.map(r => r.rate));
+            }
+        }
         for (const field of config.create)
             ensure(data[field] !== undefined && data[field] !== null && data[field] !== '', 400, `${field} is required`);
         ensure(isSafeImageRef(data.image), 400, 'Image URL must start with https://, http://, or /');
@@ -195,6 +218,12 @@ export const catalogHandlers = (name, config) => ({
     update: async (req, res) => {
         ensure(validId(req.params.id), 400, 'Invalid ID');
         const data = pick(req.body || {}, config.fields);
+        if (name === 'menu' && Array.isArray(data.sizeRates)) {
+            data.sizeRates = normalizeSizeRates(data.sizeRates);
+            if (data.sizeRates.length > 0 && (data.price === undefined || data.price === '' || Number(data.price) === 0)) {
+                data.price = Math.min(...data.sizeRates.map(r => r.rate));
+            }
+        }
         ensure(isSafeImageRef(data.image), 400, 'Image URL must start with https://, http://, or /');
         ensure(isSafeImageRef(data.url), 400, 'URL must start with https://, http://, or /');
         if (data.slug)

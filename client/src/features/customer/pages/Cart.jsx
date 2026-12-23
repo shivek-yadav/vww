@@ -113,13 +113,8 @@ export function Cart() {
 
                                                         <div style={{ display: 'flex', gap: '10px', alignItems: 'center', marginTop: '4px', flexWrap: 'wrap' }}>
                                                             <small style={{ color: '#64748b', fontSize: '12px' }}>
-                                                                Rate: <strong>{money(item.price, symbol)}</strong> / pc
+                                                                {Object.keys(item.customization?.sizePrices || {}).length > 1 ? 'Avg. Rate:' : 'Rate:'} <strong>{money(item.price, symbol)}</strong> / pc
                                                             </small>
-                                                            {item.customization?.color && (
-                                                                <span style={{ fontSize: '11px', background: '#f1f5f9', color: '#334155', padding: '2px 8px', borderRadius: '4px', fontWeight: '600' }}>
-                                                                    Color: {item.customization.color}
-                                                                </span>
-                                                            )}
                                                             {item.customization?.withEmbroidery && (
                                                                 <span style={{ fontSize: '11px', background: '#dcfce7', color: '#15803d', padding: '2px 8px', borderRadius: '4px', fontWeight: '700' }}>
                                                                     ✓ Logo Embroidery Included
@@ -156,6 +151,7 @@ export function Cart() {
                                                                     }}
                                                                 >
                                                                     {sz}: <strong style={{ color: '#1e3a8a' }}>{qty} pcs</strong>
+                                                                    {item.customization?.sizePrices?.[sz] ? ` @ ₹${item.customization.sizePrices[sz]}` : ''}
                                                                 </span>
                                                             ))}
                                                         </div>

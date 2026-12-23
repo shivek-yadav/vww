@@ -540,3 +540,58 @@ test('Storewide MRP markup & global/item discount pricing applies authoritativel
     });
     assert.equal(resetRes.status, 200);
 });
+
+test('Size-wise product rates compute exact mixed-size order totals on server', async () => {
+    const adminPass = 'AdminSecTest@2026!';
+    const adminEmail = 'secadmin@test.local';
+    const adminLogin = await request('/api/v1/admin/auth/login', {
+        method: 'POST',
+        body: { email: adminEmail, password: adminPass }
+    });
+    assert.equal(adminLogin.status, 200);
+    const adminToken = adminLogin.json.token;
+
+    // 1. Admin creates product with explicit sizeRates (Size 24: 135, Size 28: 160)
+    const createProd = await request('/api/v1/admin/menu', {
+        method: 'POST',
+        token: adminToken,
+        body: {
+            name: 'Size Priced V-Neck Pullover',
+            description: 'Custom per-size factory rates',
+            price: 0,
+            category: '671500000000000000000001',
+            prepMinutes: 50,
+            available: true,
+            published: true,
+            sizeRates: [
+                { size: 'Size 24', rate: 135, chest: 'Chest 28"' },
+                { size: 'Size 28', rate: 160, chest: 'Chest 32"' }
+            ]
+        }
+    });
+    assert.equal(createProd.status, 201);
+    assert.equal(createProd.json.data.price, 135);
+    assert.equal(createProd.json.data.sizeRates.length, 2);
+    const prodId = createProd.json.data._id;
+
+    // 2. Customer submits mixed-size order (25 * 135 + 25 * 160 = 7375, avg = 147.5)
+    const orderRes = await request('/api/v1/wholesale-orders', {
+        method: 'POST',
+        body: {
+            institutionName: 'Mixed Size Academy',
+            contactPerson: 'Principal',
+            phone: '+91 9876543200',
+            email: 'mixedsize@test.local',
+            fulfillment: 'road_transport',
+            items: [{
+                id: prodId,
+                quantity: 50,
+                price: 10, // tamper attempt ignored
+                sizeBreakdown: { 'Size 24': 25, 'Size 28': 25 }
+            }]
+        }
+    });
+    assert.equal(orderRes.status, 201);
+    assert.equal(orderRes.json.data.items[0].price, 147.5);
+    assert.equal(orderRes.json.data.subtotal, 7375);
+});

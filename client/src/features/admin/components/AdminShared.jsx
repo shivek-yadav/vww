@@ -89,7 +89,123 @@ export function Field({ field: f, value, onChange, onUpload }) {
         return <ImageField label={f.label} value={value} onChange={onChange} onUpload={onUpload}/>;
     if (f.type === 'textarea')
         return <label>{f.label}{f.required && ' *'}<textarea rows={f.rows || 4} value={value || ''} required={f.required} onChange={e => onChange(e.target.value)}/></label>;
+    if (f.type === 'sizeRates')
+        return <SizeRatesField label={f.label} value={value} onChange={onChange} />;
     return <label>{f.label}{f.required && ' *'}<input required={f.required} type={f.type === 'number' ? 'number' : f.type === 'email' ? 'email' : 'text'} min={f.type === 'number' ? 0 : undefined} step={f.type === 'number' ? 'any' : undefined} value={value ?? ''} onChange={e => onChange(f.type === 'number' ? (e.target.value === '' ? '' : Number(e.target.value)) : e.target.value)}/></label>;
+}
+
+function SizeRatesField({ label, value, onChange }) {
+    const rows = Array.isArray(value) ? value : [];
+    const updateRow = (idx, patch) => {
+        onChange(rows.map((r, i) => (i === idx ? { ...r, ...patch } : r)));
+    };
+    const addRow = (size = '', rate = '', chest = '') => {
+        onChange([...rows, { size, rate, chest }]);
+    };
+    const removeRow = (idx) => {
+        onChange(rows.filter((_, i) => i !== idx));
+    };
+    const applyPreset = (list) => {
+        onChange(list);
+    };
+
+    return (
+        <div style={{ background: '#f8fafc', border: '1px solid #cbd5e1', borderRadius: '10px', padding: '14px' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '8px', marginBottom: '10px' }}>
+                <strong style={{ fontSize: '12.5px', color: '#0f172a' }}>{label}</strong>
+                <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
+                    <button
+                        type="button"
+                        className="admin-outline-small"
+                        onClick={() => addRow('', '', '')}
+                    >
+                        <Plus size={12} /> Add Size
+                    </button>
+                    <button
+                        type="button"
+                        className="admin-outline-small"
+                        onClick={() => applyPreset([
+                            { size: 'Size 20', rate: '', chest: 'Chest 24"' },
+                            { size: 'Size 22', rate: '', chest: 'Chest 26"' },
+                            { size: 'Size 24', rate: '', chest: 'Chest 28"' },
+                            { size: 'Size 26', rate: '', chest: 'Chest 30"' },
+                            { size: 'Size 28', rate: '', chest: 'Chest 32"' },
+                            { size: 'Size 30', rate: '', chest: 'Chest 34"' },
+                            { size: 'Size 32', rate: '', chest: 'Chest 35"' },
+                            { size: 'Size 34', rate: '', chest: 'Chest 36"' },
+                            { size: 'Size 36', rate: '', chest: 'Chest 38"' }
+                        ])}
+                    >
+                        School 20–36
+                    </button>
+                    <button
+                        type="button"
+                        className="admin-outline-small"
+                        onClick={() => applyPreset([
+                            { size: 'S (36)', rate: '', chest: 'Chest 36"' },
+                            { size: 'M (38)', rate: '', chest: 'Chest 38"' },
+                            { size: 'L (40)', rate: '', chest: 'Chest 40"' },
+                            { size: 'XL (42)', rate: '', chest: 'Chest 42"' },
+                            { size: 'XXL (44)', rate: '', chest: 'Chest 44"' }
+                        ])}
+                    >
+                        Adult S–XXL
+                    </button>
+                    {rows.length > 0 && (
+                        <button type="button" className="admin-outline-small" onClick={() => onChange([])}>
+                            Clear
+                        </button>
+                    )}
+                </div>
+            </div>
+
+            {rows.length === 0 ? (
+                <small style={{ color: '#64748b', fontSize: '11.5px', display: 'block' }}>
+                    No custom sizes added yet — click "+ Add Size" or a preset above to set individual rates per size (e.g., Size 24 → ₹135, Size 26 → ₹145).
+                </small>
+            ) : (
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                    {rows.map((row, idx) => (
+                        <div key={idx} style={{ display: 'grid', gridTemplateColumns: 'minmax(90px, 1.1fr) minmax(80px, 0.9fr) minmax(90px, 1fr) auto', gap: '8px', alignItems: 'center' }}>
+                            <input
+                                type="text"
+                                required
+                                placeholder="Size (e.g. Size 24)"
+                                value={row.size ?? ''}
+                                onChange={e => updateRow(idx, { size: e.target.value })}
+                                style={{ padding: '7px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '12.5px', background: '#ffffff' }}
+                            />
+                            <input
+                                type="number"
+                                required
+                                min="0"
+                                step="any"
+                                placeholder="Rate ₹"
+                                value={row.rate ?? ''}
+                                onChange={e => updateRow(idx, { rate: e.target.value === '' ? '' : Number(e.target.value) })}
+                                style={{ padding: '7px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '12.5px', background: '#ffffff', fontWeight: '700' }}
+                            />
+                            <input
+                                type="text"
+                                placeholder="Note / Chest (opt)"
+                                value={row.chest ?? ''}
+                                onChange={e => updateRow(idx, { chest: e.target.value })}
+                                style={{ padding: '7px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '12px', background: '#ffffff' }}
+                            />
+                            <button
+                                type="button"
+                                onClick={() => removeRow(idx)}
+                                aria-label="Remove size row"
+                                style={{ background: '#fee2e2', color: '#dc2626', border: '1px solid #fecaca', borderRadius: '6px', padding: '7px 9px', cursor: 'pointer' }}
+                            >
+                                <Trash2 size={14} />
+                            </button>
+                        </div>
+                    ))}
+                </div>
+            )}
+        </div>
+    );
 }
 export function ImageField({ label, value, onChange, onUpload }) {
     const [busy, setBusy] = useState(false);

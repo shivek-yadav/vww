@@ -2,7 +2,7 @@
 import { z } from 'zod';
 import { Category, MenuItem, GalleryImage, FAQ, Testimonial, PageContent, SiteSettings, Inquiry, Order, User, Coupon } from '../models/index.js';
 import { wrap, parse, httpError, ensure, validId } from '../lib/utils.js';
-import { computeProductPricing } from '../services/pricing.service.js';
+import { computeOrderItemPricing } from '../services/pricing.service.js';
 const publicSettings = (s) => s ? {
     restaurantName: s.restaurantName,
     tagline: s.tagline,
@@ -139,8 +139,13 @@ export const post_order_request = wrap(async (req, res) => {
         const prod = productById.get(requestedIds[idx]);
         ensure(prod, 400, 'One or more selected products are unavailable or no longer published');
         const hasEmbroidery = it.customization?.withEmbroidery === true;
-        const pricing = computeProductPricing(prod, activeSettings);
-        const authoritativeUnitPrice = Math.round((pricing.sellingPrice + (hasEmbroidery ? 15 : 0)) * 100) / 100;
+        const { unitPrice: authoritativeUnitPrice } = computeOrderItemPricing(
+            prod,
+            it.sizeBreakdown,
+            it.quantity,
+            hasEmbroidery,
+            activeSettings
+        );
         return {
             product: prod._id,
             name: prod.name,

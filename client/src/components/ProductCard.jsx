@@ -2,14 +2,28 @@ import { Link, useNavigate } from 'react-router-dom';
 import { ArrowRight, MessageCircle, Maximize2, ShoppingBag, Check } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { useApp } from '../context/AppContext';
-import { getProductSizeProfile, detectDefaultColor } from '../utils/productSizing';
+import { getProductSizeProfile } from '../utils/productSizing';
 import { computeProductPricing } from '../utils/pricing';
 
 export function ProductCard({ item, onZoom }) {
     const navigate = useNavigate();
     const { addCart, cart, settings } = useApp();
-    const { sizeRange, moq, defaultBreakdown } = getProductSizeProfile(item);
-    const pricing = computeProductPricing(item, settings);
+    const hasCustomSizes = Array.isArray(item.sizeRates) && item.sizeRates.length > 0;
+    const profile = getProductSizeProfile(item);
+    const moq = profile.moq;
+    const sizeRange = hasCustomSizes
+        ? (item.sizeRates.length === 1 ? item.sizeRates[0].size : `${item.sizeRates[0].size} – ${item.sizeRates[item.sizeRates.length - 1].size}`)
+        : profile.sizeRange;
+    const defaultBreakdown = hasCustomSizes
+        ? { [item.sizeRates[0].size]: moq }
+        : profile.defaultBreakdown;
+    const pricing = computeProductPricing(
+        hasCustomSizes ? { ...item, price: Math.min(...item.sizeRates.map(r => Number(r.rate) || 0)) } : item,
+        settings
+    );
+    const maxSellingPrice = hasCustomSizes
+        ? Math.max(...item.sizeRates.map(r => computeProductPricing({ ...item, price: Number(r.rate) || 0 }, settings).sellingPrice))
+        : pricing.sellingPrice;
 
     const inCartQty = (cart || [])
         .filter(x => x.id === item._id)
@@ -22,13 +36,11 @@ export function ProductCard({ item, onZoom }) {
 
     const handleQuickAdd = (e) => {
         e.stopPropagation();
-        const color = detectDefaultColor(item);
         addCart({ ...item, price: pricing.sellingPrice }, defaultBreakdown, moq, {
-            color,
             withEmbroidery: false,
             notes: 'Quick MOQ Assortment'
         });
-        toast.success(`Added ${moq} pcs (${color}) to Quote Cart`);
+        toast.success(`Added ${moq} pcs to Quote Cart`);
     };
 
     return (
@@ -98,9 +110,9 @@ export function ProductCard({ item, onZoom }) {
                         <small style={{ display: 'block', fontSize: '10px', color: '#94a3b8', textTransform: 'uppercase', fontWeight: '700' }}>Mill Rate</small>
                         <div style={{ display: 'flex', alignItems: 'baseline', gap: '6px', flexWrap: 'wrap' }}>
                             <strong style={{ fontSize: '20px', color: '#0f172a', fontWeight: '800' }}>
-                                ₹{pricing.sellingPrice} <span style={{ fontSize: '11px', fontWeight: '600', color: '#64748b' }}>/ pc</span>
+                                {maxSellingPrice > pricing.sellingPrice ? `₹${pricing.sellingPrice}–₹${maxSellingPrice}` : `₹${pricing.sellingPrice}`} <span style={{ fontSize: '11px', fontWeight: '600', color: '#64748b' }}>/ pc</span>
                             </strong>
-                            {pricing.hasDiscount && (
+                            {pricing.hasDiscount && maxSellingPrice === pricing.sellingPrice && (
                                 <s style={{ fontSize: '13px', color: '#94a3b8', fontWeight: '600' }}>
                                     ₹{pricing.compareAtPrice}
                                 </s>

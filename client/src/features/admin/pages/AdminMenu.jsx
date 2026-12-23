@@ -68,7 +68,8 @@ export function AdminMenu() {
         text('name', 'Product name', true),
         text('slug', 'URL slug (optional)'),
         { key: 'description', label: 'Fabric & Product Description', type: 'textarea', required: true },
-        { key: 'price', label: 'Base Wholesale Rate (₹ / pc)', type: 'number', required: true },
+        { key: 'price', label: 'Base / Starting Wholesale Rate (₹ / pc)', type: 'number', required: true },
+        { key: 'sizeRates', label: 'Size-Wise Rates (Only these sizes & their individual rates will show on product page)', type: 'sizeRates' },
         { key: 'mrp', label: 'Custom Crossed-Out MRP (₹, optional — leave 0 to use global MRP)', type: 'number' },
         { key: 'discountPercent', label: 'Item-Specific Discount % (0 = follow storewide discount %)', type: 'number' },
         { key: 'category', label: 'Category', type: 'select', required: true, options: (categories || []).map(c => ({ value: c._id, label: c.name })) },
@@ -223,7 +224,17 @@ export function AdminMenu() {
                 endpoint="menu"
                 headingLabel="Product"
                 fields={fields}
-                defaults={{ available: true, published: true, featured: false, popular: false, prepMinutes: 50, mrp: 0, discountPercent: 0 }}
+                defaults={{ available: true, published: true, featured: false, popular: false, prepMinutes: 50, mrp: 0, discountPercent: 0, sizeRates: [] }}
+                prepare={(v) => {
+                    const cleanRates = (Array.isArray(v.sizeRates) ? v.sizeRates : [])
+                        .filter(r => r && String(r.size || '').trim() && Number.isFinite(Number(r.rate)) && Number(r.rate) >= 0)
+                        .map(r => ({ size: String(r.size).trim(), rate: Number(r.rate), chest: String(r.chest || '').trim() }));
+                    return {
+                        ...v,
+                        sizeRates: cleanRates,
+                        price: cleanRates.length > 0 ? Math.min(...cleanRates.map(r => r.rate)) : Number(v.price || 0)
+                    };
+                }}
                 extraActions={({ reload, rows }) => (
                     <>
                         <button
@@ -264,6 +275,20 @@ export function AdminMenu() {
                     {
                         label: 'Live Wholesale Rate',
                         render: x => {
+                            const hasSizes = Array.isArray(x.sizeRates) && x.sizeRates.length > 0;
+                            if (hasSizes) {
+                                const prices = x.sizeRates.map(sr => computeProductPricing({ ...x, price: sr.rate }, settings).sellingPrice);
+                                const minP = Math.min(...prices);
+                                const maxP = Math.max(...prices);
+                                return (
+                                    <div>
+                                        <strong style={{ color: '#1e3a8a' }}>
+                                            {minP === maxP ? `${money(minP)} / pc` : `${money(minP)} – ${money(maxP)} / pc`}
+                                        </strong>
+                                        <small className="table-sub">{x.sizeRates.length} size tier(s) configured</small>
+                                    </div>
+                                );
+                            }
                             const p = computeProductPricing(x, settings);
                             return (
                                 <div>

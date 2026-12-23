@@ -11,7 +11,7 @@ import toast from 'react-hot-toast';
 import { api, money } from '../../../api';
 import { useApp } from '../../../context/AppContext';
 import { Loading } from '../../../components/UI';
-import { detectDefaultColor, getTechnicalSpecs } from '../../../utils/productSizing';
+import { getTechnicalSpecs } from '../../../utils/productSizing';
 import { computeProductPricing } from '../../../utils/pricing';
 
 // Size sets for institutional knitwear & apparel (includes Chest & Length inches)
@@ -44,17 +44,6 @@ const ACCESSORY_SIZES = [
     { label: 'Standard / Free Size', sub: 'Universal Fit' }
 ];
 
-const STANDARD_COLORS = [
-    { name: 'Navy Blue', hex: '#1e3a8a' },
-    { name: 'Maroon', hex: '#831843' },
-    { name: 'Bottle Green', hex: '#14532d' },
-    { name: 'Black', hex: '#0f172a' },
-    { name: 'Royal Blue', hex: '#2563eb' },
-    { name: 'Steel Grey', hex: '#475569' },
-    { name: 'Camel / Brown', hex: '#78350f' },
-    { name: 'White / Cream', hex: '#f8fafc' }
-];
-
 export function ProductDetails() {
     const { id } = useParams();
     const navigate = useNavigate();
@@ -73,7 +62,6 @@ export function ProductDetails() {
     // Sizing state
     const [sizeMode, setSizeMode] = useState('numeric'); // 'numeric' | 'alpha' | 'accessory'
     const [sizeQuantities, setSizeQuantities] = useState({});
-    const [selectedColor, setSelectedColor] = useState('Navy Blue');
     const [withEmbroidery, setWithEmbroidery] = useState(false);
     const [embroideryPlacement, setEmbroideryPlacement] = useState('Left Chest Crest');
     const [embroideryText, setEmbroideryText] = useState('');
@@ -83,7 +71,6 @@ export function ProductDetails() {
     // Sample Request Modal State
     const [showSampleModal, setShowSampleModal] = useState(false);
     const [sampleSize, setSampleSize] = useState('Size 28');
-    const [sampleColor, setSampleColor] = useState('Navy Blue');
     const [sampleOrg, setSampleOrg] = useState('');
     const [sampleName, setSampleName] = useState('');
     const [samplePhone, setSamplePhone] = useState('');
@@ -171,7 +158,6 @@ export function ProductDetails() {
                 if (!active) return;
                 const p = res.data.data;
                 setProduct(p);
-                setSelectedColor(detectDefaultColor(p));
                 window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
                 if (p?.name) {
                     const seoTitle = `${p.name} (Wholesale ₹${p.price}) | Vijay Woollen Work`;
@@ -192,35 +178,52 @@ export function ProductDetails() {
                     if (ogUrl) ogUrl.setAttribute('content', productUrl);
                 }
 
-                // Determine appropriate size mode based on product name/category
-                const text = (p.name + ' ' + (p.category?.name || '')).toLowerCase();
-                let mode = 'numeric';
-                if (text.includes('cap') || text.includes('tie') || text.includes('muffler') || text.includes('accessory')) {
-                    mode = 'accessory';
-                } else if (text.includes('hoodie') || text.includes('tracksuit') || text.includes('t-shirt') || text.includes('tshirt') || text.includes('jacket') || text.includes('corporate')) {
-                    mode = 'alpha';
-                }
-                setSizeMode(mode);
-                setSampleSize(mode === 'accessory' ? 'Standard / Free Size' : (mode === 'alpha' ? 'M (38)' : 'Size 28'));
-
-                // Set initial default quantity for the mode
+                const hasCustomSizes = Array.isArray(p?.sizeRates) && p.sizeRates.length > 0;
                 const moq = p.prepMinutes || 50;
-                if (mode === 'accessory') {
-                    setSizeQuantities({ 'Standard / Free Size': moq });
-                } else if (mode === 'alpha') {
-                    setSizeQuantities({
-                        'M (38)': Math.round(moq * 0.4),
-                        'L (40)': Math.round(moq * 0.4),
-                        'XL (42)': Math.round(moq * 0.2)
-                    });
+                if (hasCustomSizes) {
+                    setSampleSize(p.sizeRates[0].size);
+                    if (p.sizeRates.length === 1) {
+                        setSizeQuantities({ [p.sizeRates[0].size]: moq });
+                    } else {
+                        const initialMap = {};
+                        const per = Math.ceil(moq / Math.min(4, p.sizeRates.length));
+                        let left = moq;
+                        p.sizeRates.slice(0, 4).forEach((sr, idx, arr) => {
+                            const assign = idx === arr.length - 1 ? Math.max(0, left) : Math.min(per, left);
+                            if (assign > 0) initialMap[sr.size] = assign;
+                            left -= assign;
+                        });
+                        setSizeQuantities(initialMap);
+                    }
                 } else {
-                    // Spread across popular school sizes
-                    setSizeQuantities({
-                        'Size 26': 10,
-                        'Size 28': 15,
-                        'Size 30': 15,
-                        'Size 32': 10
-                    });
+                    // Determine appropriate size mode based on product name/category
+                    const text = (p.name + ' ' + (p.category?.name || '')).toLowerCase();
+                    let mode = 'numeric';
+                    if (text.includes('cap') || text.includes('tie') || text.includes('muffler') || text.includes('accessory')) {
+                        mode = 'accessory';
+                    } else if (text.includes('hoodie') || text.includes('tracksuit') || text.includes('t-shirt') || text.includes('tshirt') || text.includes('jacket') || text.includes('corporate')) {
+                        mode = 'alpha';
+                    }
+                    setSizeMode(mode);
+                    setSampleSize(mode === 'accessory' ? 'Standard / Free Size' : (mode === 'alpha' ? 'M (38)' : 'Size 28'));
+
+                    // Set initial default quantity for the mode
+                    if (mode === 'accessory') {
+                        setSizeQuantities({ 'Standard / Free Size': moq });
+                    } else if (mode === 'alpha') {
+                        setSizeQuantities({
+                            'M (38)': Math.round(moq * 0.4),
+                            'L (40)': Math.round(moq * 0.4),
+                            'XL (42)': Math.round(moq * 0.2)
+                        });
+                    } else {
+                        setSizeQuantities({
+                            'Size 26': 10,
+                            'Size 28': 15,
+                            'Size 30': 15,
+                            'Size 32': 10
+                        });
+                    }
                 }
 
                 // Fetch related products in the same category
@@ -268,16 +271,47 @@ export function ProductDetails() {
         );
     }
 
-    const availableSizes = sizeMode === 'accessory' 
-        ? ACCESSORY_SIZES 
-        : (sizeMode === 'alpha' ? ALPHA_SIZES : NUMERIC_SIZES);
+    const hasCustomSizes = Array.isArray(product.sizeRates) && product.sizeRates.length > 0;
+    const embroideryCostPerPc = withEmbroidery ? 15 : 0;
+
+    const baseSizes = hasCustomSizes
+        ? product.sizeRates.map(sr => ({
+            label: sr.size,
+            sub: sr.chest || '',
+            baseRate: Number(sr.rate)
+        }))
+        : (sizeMode === 'accessory'
+            ? ACCESSORY_SIZES
+            : (sizeMode === 'alpha' ? ALPHA_SIZES : NUMERIC_SIZES)
+        ).map(s => ({ ...s, baseRate: Number(product.price) }));
+
+    const availableSizes = baseSizes.map(s => {
+        const sp = computeProductPricing({ ...product, price: s.baseRate }, settings);
+        return {
+            ...s,
+            sellingPrice: sp.sellingPrice,
+            compareAtPrice: sp.compareAtPrice,
+            hasDiscount: sp.hasDiscount,
+            discountPercent: sp.discountPercent,
+            effectivePrice: sp.sellingPrice + embroideryCostPerPc
+        };
+    });
 
     const moq = product.prepMinutes || 50;
     const totalPieces = Object.values(sizeQuantities).reduce((acc, qty) => acc + (Number(qty) || 0), 0);
-    const embroideryCostPerPc = withEmbroidery ? 15 : 0;
-    const pricing = computeProductPricing(product, settings);
-    const effectiveUnitPrice = pricing.sellingPrice + embroideryCostPerPc;
-    const estimatedSubtotal = totalPieces * effectiveUnitPrice;
+    const pricing = computeProductPricing(
+        hasCustomSizes ? { ...product, price: Math.min(...product.sizeRates.map(r => Number(r.rate) || 0)) } : product,
+        settings
+    );
+    const minSellingPrice = Math.min(...availableSizes.map(s => s.effectivePrice));
+    const maxSellingPrice = Math.max(...availableSizes.map(s => s.effectivePrice));
+    const estimatedSubtotal = availableSizes.reduce(
+        (sum, s) => sum + (Number(sizeQuantities[s.label] || 0) * s.effectivePrice),
+        0
+    );
+    const effectiveUnitPrice = totalPieces > 0
+        ? Math.round((estimatedSubtotal / totalPieces) * 100) / 100
+        : (pricing.sellingPrice + embroideryCostPerPc);
     const meetsMoq = totalPieces >= moq;
 
     // Automatically detect size clicked on the page, or default to standard sample size
@@ -331,13 +365,18 @@ export function ProductDetails() {
         }
 
         const breakdown = {};
-        Object.entries(sizeQuantities).forEach(([k, v]) => {
-            if (v > 0) breakdown[k] = v;
+        const sizePrices = {};
+        availableSizes.forEach(s => {
+            const q = Number(sizeQuantities[s.label] || 0);
+            if (q > 0) {
+                breakdown[s.label] = q;
+                sizePrices[s.label] = s.effectivePrice;
+            }
         });
 
         const customization = {
-            color: selectedColor,
             withEmbroidery,
+            sizePrices,
             ...(withEmbroidery ? { placement: embroideryPlacement, monogram: embroideryText.trim() } : {}),
             notes: [
                 customNotes.trim(),
@@ -380,7 +419,6 @@ export function ProductDetails() {
 
         setSampleSubmitting(true);
         const sampleRef = `VWW-SMP-${Math.floor(1000 + Math.random() * 9000)}`;
-        const finalColor = selectedColor || 'Navy Blue';
         const finalSize = effectiveSampleSize;
 
         try {
@@ -394,7 +432,7 @@ export function ProductDetails() {
                     name: sampleName.trim(),
                     email: sampleEmail.trim() || user.email,
                     phone: samplePhone.trim(),
-                    occasion: `${product.name} (${finalSize}, ${finalColor})`,
+                    occasion: `${product.name} (${finalSize})`,
                     notes: `Sample Courier Address: ${sampleAddress}, ${sampleCity} - PIN: ${samplePincode}.\nInstitution: ${sampleOrg || 'N/A'}\nNote: ${sampleNotes || 'None'}`
                 });
                 if (bRes.data?.data?.bookingNumber) {
@@ -405,8 +443,8 @@ export function ProductDetails() {
                     name: sampleName.trim(),
                     email: sampleEmail.trim() || 'sample@client.com',
                     phone: samplePhone.trim(),
-                    subject: `Sample Request: ${product.name} (${finalSize}, ${finalColor}) - ${sampleOrg || sampleName}`,
-                    message: `Sample Ref: ${sampleRef}\nProduct: ${product.name}\nSize: ${finalSize}\nColor: ${finalColor}\nInstitution: ${sampleOrg || 'N/A'}\nCourier Destination: ${sampleAddress}, ${sampleCity} (PIN: ${samplePincode})\nNotes: ${sampleNotes || 'N/A'}`
+                    subject: `Sample Request: ${product.name} (${finalSize}) - ${sampleOrg || sampleName}`,
+                    message: `Sample Ref: ${sampleRef}\nProduct: ${product.name}\nSize: ${finalSize}\nInstitution: ${sampleOrg || 'N/A'}\nCourier Destination: ${sampleAddress}, ${sampleCity} (PIN: ${samplePincode})\nNotes: ${sampleNotes || 'N/A'}`
                 });
             }
 
@@ -414,7 +452,6 @@ export function ProductDetails() {
                 ref: assignedRef,
                 product: product.name,
                 size: finalSize,
-                color: finalColor,
                 recipient: sampleName,
                 phone: samplePhone,
                 address: `${sampleAddress}, ${sampleCity} ${samplePincode}`
@@ -438,7 +475,6 @@ export function ProductDetails() {
         `Category: ${product.category?.name || 'Uniform'}\n` +
         `Total Quantity: ${totalPieces} pcs\n` +
         `Size Breakdown: ${sizeDetailsSummary || 'To be decided'}\n` +
-        `Color: ${selectedColor}\n` +
         `Embroidery: ${withEmbroidery ? 'Yes (Logo needed)' : 'Plain / None'}\n` +
         `Estimated Factory Rate: ₹${effectiveUnitPrice}/pc (Total: ₹${estimatedSubtotal.toLocaleString('en-IN')})\n\n` +
         `Please confirm stock / manufacturing lead time and proforma invoice.`
@@ -613,15 +649,22 @@ export function ProductDetails() {
                                 </span>
                                 <div style={{ display: 'flex', alignItems: 'baseline', gap: '8px', flexWrap: 'wrap' }}>
                                     <strong style={{ fontSize: '30px', color: '#1e3a8a', fontWeight: '900' }}>
-                                        ₹{effectiveUnitPrice}
+                                        {hasCustomSizes && minSellingPrice !== maxSellingPrice
+                                            ? `₹${minSellingPrice} – ₹${maxSellingPrice}`
+                                            : `₹${effectiveUnitPrice}`}
                                     </strong>
-                                    {pricing.hasDiscount && (
+                                    {pricing.hasDiscount && minSellingPrice === maxSellingPrice && (
                                         <s style={{ fontSize: '16px', color: '#94a3b8', fontWeight: '700' }}>
                                             ₹{pricing.compareAtPrice + embroideryCostPerPc}
                                         </s>
                                     )}
                                     <span style={{ color: '#475569', fontSize: '13px', fontWeight: '600' }}>/ piece (ex-factory)</span>
                                 </div>
+                                {hasCustomSizes && minSellingPrice !== maxSellingPrice && (
+                                    <small style={{ color: '#1e3a8a', fontWeight: '700', fontSize: '11.5px', display: 'block', marginTop: '2px' }}>
+                                        Size-wise factory rates shown on each size card below
+                                    </small>
+                                )}
                                 {pricing.hasDiscount && (
                                     <div style={{ marginTop: '4px' }}>
                                         <span style={{ display: 'inline-block', background: '#dcfce7', color: '#15803d', fontSize: '11.5px', fontWeight: '800', padding: '3px 9px', borderRadius: '5px' }}>
@@ -651,38 +694,6 @@ export function ProductDetails() {
                                 <span style={{ fontSize: '11px', color: '#059669', display: 'block', fontWeight: '600' }}>
                                     Mix & Match Sizes Allowed
                                 </span>
-                            </div>
-                        </div>
-
-                        {/* Color Selection */}
-                        <div style={{ marginBottom: '20px' }}>
-                            <label style={{ display: 'block', fontSize: '12px', fontWeight: '800', color: '#0f172a', marginBottom: '8px', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
-                                1. Select Base Color: <span style={{ color: '#1e3a8a' }}>{selectedColor}</span>
-                            </label>
-                            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px' }}>
-                                {STANDARD_COLORS.map(c => (
-                                    <button
-                                        key={c.name}
-                                        type="button"
-                                        onClick={() => setSelectedColor(c.name)}
-                                        style={{
-                                            display: 'flex',
-                                            alignItems: 'center',
-                                            gap: '6px',
-                                            padding: '6px 10px',
-                                            borderRadius: '6px',
-                                            border: selectedColor === c.name ? '2px solid #1e3a8a' : '1px solid #cbd5e1',
-                                            background: selectedColor === c.name ? '#eff6ff' : '#ffffff',
-                                            cursor: 'pointer',
-                                            fontSize: '11px',
-                                            fontWeight: selectedColor === c.name ? '700' : '500',
-                                            color: '#0f172a'
-                                        }}
-                                    >
-                                        <span style={{ width: '10px', height: '10px', borderRadius: '50%', background: c.hex, border: '1px solid rgba(0,0,0,0.1)' }} />
-                                        {c.name}
-                                    </button>
-                                ))}
                             </div>
                         </div>
 
@@ -743,14 +754,14 @@ export function ProductDetails() {
                             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '8px', marginBottom: '10px' }}>
                                 <div>
                                     <label style={{ fontSize: '13px', fontWeight: '800', color: '#0f172a', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
-                                        2. Enter Pieces by Size (Size Matrix)
+                                        {hasCustomSizes ? `Available Sizes & Rates (${availableSizes.length})` : 'Enter Pieces by Size (Size Matrix)'}
                                     </label>
                                     <small style={{ display: 'block', color: '#64748b', fontSize: '11px' }}>
-                                        Input the required pieces for each size tier
+                                        Input the required pieces for each size
                                     </small>
                                 </div>
 
-                                {/* Sizing Switcher */}
+                                {!hasCustomSizes ? (
                                 <div style={{ display: 'flex', background: '#e2e8f0', borderRadius: '6px', padding: '2px' }}>
                                     <button
                                         type="button"
@@ -785,6 +796,11 @@ export function ProductDetails() {
                                         Standard (S-3XL)
                                     </button>
                                 </div>
+                                ) : (
+                                    <span style={{ fontSize: '11px', fontWeight: '700', color: '#1e3a8a', background: '#eff6ff', border: '1px solid #bfdbfe', padding: '3px 8px', borderRadius: '6px' }}>
+                                        Factory Size-Wise Rates
+                                    </span>
+                                )}
                             </div>
 
                             {/* Quick Batch Increment Helpers */}
@@ -814,7 +830,7 @@ export function ProductDetails() {
                                                 transition: 'all 0.2s ease'
                                             }}
                                         >
-                                            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: '2px' }}>
+                                            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: '2px', gap: '4px' }}>
                                                 <strong style={{ fontSize: '12px', color: '#0f172a' }}>{size.label}</strong>
                                                 {hasQty && (
                                                     <span style={{ fontSize: '10px', background: '#1e3a8a', color: '#ffffff', padding: '1px 4px', borderRadius: '3px', fontWeight: '700' }}>
@@ -822,9 +838,19 @@ export function ProductDetails() {
                                                     </span>
                                                 )}
                                             </div>
-                                            <small style={{ fontSize: '9px', color: '#64748b', display: 'block', marginBottom: '6px' }}>
-                                                {size.sub}
-                                            </small>
+                                            <div style={{ display: 'flex', alignItems: 'baseline', gap: '5px', marginBottom: '4px', flexWrap: 'wrap' }}>
+                                                <strong style={{ fontSize: '11.5px', color: '#1e3a8a', fontWeight: '800' }}>
+                                                    ₹{size.effectivePrice}/pc
+                                                </strong>
+                                                {size.hasDiscount && (
+                                                    <s style={{ fontSize: '10px', color: '#94a3b8' }}>₹{size.compareAtPrice + embroideryCostPerPc}</s>
+                                                )}
+                                            </div>
+                                            {size.sub && (
+                                                <small style={{ fontSize: '9px', color: '#64748b', display: 'block', marginBottom: '6px' }}>
+                                                    {size.sub}
+                                                </small>
+                                            )}
 
                                             <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
                                                 <button
@@ -1117,7 +1143,6 @@ export function ProductDetails() {
                                 <div style={{ background: '#f8fafc', borderRadius: '10px', padding: '14px', fontSize: '12px', textAlign: 'left', marginBottom: '18px' }}>
                                     <div><strong>Product:</strong> {sampleSuccess.product}</div>
                                     <div><strong>Sample Size:</strong> {sampleSuccess.size}</div>
-                                    <div><strong>Color:</strong> {sampleSuccess.color}</div>
                                     <div><strong>Courier Destination:</strong> {sampleSuccess.address}</div>
                                 </div>
                                 <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
@@ -1384,17 +1409,13 @@ export function ProductDetails() {
                                     </div>
                                 )}
 
-                                {/* Automatically Selected Product & Color Card (No redundant dropdowns) */}
+                                {/* Automatically Selected Product Card */}
                                 <div style={{ 
                                     background: '#eff6ff', 
                                     border: '1.5px solid #bfdbfe', 
                                     borderRadius: '8px', 
                                     padding: '12px 14px', 
-                                    marginBottom: '14px', 
-                                    display: 'flex', 
-                                    alignItems: 'center', 
-                                    justifyContent: 'space-between', 
-                                    gap: '12px' 
+                                    marginBottom: '14px'
                                 }}>
                                     <div>
                                         <span style={{ fontSize: '10px', color: '#1e3a8a', fontWeight: '800', textTransform: 'uppercase', letterSpacing: '0.04em', display: 'block' }}>
@@ -1403,24 +1424,10 @@ export function ProductDetails() {
                                         <h4 style={{ fontSize: '15px', fontWeight: '800', color: '#0f172a', margin: '2px 0 4px' }}>
                                             {product.name}
                                         </h4>
-                                        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '12px', color: '#334155' }}>
-                                            <span>Base Color: <strong style={{ color: '#1e3a8a' }}>{selectedColor}</strong></span>
-                                            <span>·</span>
+                                        <div style={{ fontSize: '12px', color: '#334155' }}>
                                             <span>Sample Size: <strong style={{ color: '#1e3a8a' }}>{effectiveSampleSize}</strong></span>
                                         </div>
                                     </div>
-                                    <div 
-                                        style={{ 
-                                            width: '36px', 
-                                            height: '36px', 
-                                            borderRadius: '50%', 
-                                            background: (STANDARD_COLORS.find(c => c.name === selectedColor)?.hex || '#1e3a8a'), 
-                                            border: '3px solid #ffffff', 
-                                            boxShadow: '0 2px 8px rgba(0,0,0,0.18)', 
-                                            flexShrink: 0 
-                                        }} 
-                                        title={`Selected Color: ${selectedColor}`} 
-                                    />
                                 </div>
 
                                 <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px', marginBottom: '12px' }}>
