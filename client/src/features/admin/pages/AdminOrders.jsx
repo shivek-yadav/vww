@@ -474,7 +474,7 @@ export function AdminOrders() {
                                     <input
                                         value={trackingForm.transportAgency}
                                         onChange={e => setTrackingForm({ ...trackingForm, transportAgency: e.target.value })}
-                                        placeholder="e.g. V-Trans / TCI / Safexpress"
+                                        placeholder="e.g. BRL Logistic / Xpressbees / VRL"
                                         style={{ padding: '8px', borderRadius: '6px', border: '1px solid #cbd5e1' }}
                                     />
                                 </label>
@@ -487,6 +487,19 @@ export function AdminOrders() {
                                         style={{ padding: '8px', borderRadius: '6px', border: '1px solid #cbd5e1' }}
                                     />
                                 </label>
+                            </div>
+                            <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap', marginBottom: '10px' }}>
+                                <span style={{ fontSize: '11px', fontWeight: '700', color: '#64748b' }}>Quick Carriers:</span>
+                                {['BRL Logistic Ltd.', 'Xpressbees B2B Surface', 'Allcargo Logistics Surface', 'Allcargo Logistics Air', 'Delhivery B2B Surface', 'VRL Logistics Ltd.'].map(carrier => (
+                                    <button
+                                        key={carrier}
+                                        type="button"
+                                        className="admin-outline-small"
+                                        onClick={() => setTrackingForm(f => ({ ...f, transportAgency: carrier }))}
+                                    >
+                                        {carrier}
+                                    </button>
+                                ))}
                             </div>
                             <button type="button" disabled={busy} className="admin-primary-small" onClick={saveOrderDetails}>
                                 <Save size={14} /> Save Client Link & Tracking

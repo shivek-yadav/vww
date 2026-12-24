@@ -1,16 +1,23 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import {
     ArrowRight, Truck, Store, MapPin, CheckCircle2, QrCode, CreditCard,
-    Banknote, Sparkles, AlertCircle, ShoppingBag, Factory, Shield, 
+    Banknote, Sparkles, AlertCircle, ShoppingBag, Factory, Shield,
     Phone, MessageCircle, FileText, Building2, UserRound, LogIn, UserPlus,
-    Package
+    Package, Plane, ExternalLink, ChevronDown, ChevronUp, Info
 } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { api, money } from '../../../api';
 import { useApp } from '../../../context/AppContext';
 import { PageHero, Empty } from '../../../components/UI';
 import { VerifyOtpCard } from '../../auth/components/VerifyOtpCard';
+import {
+    BHARATSHIP_RATE_CARDS,
+    BRL_LOGISTIC_INFO,
+    VRL_LOGISTICS_INFO,
+    EXTRA_LOGISTICS_PARTNERS,
+    calculateBharatShipEstimate
+} from '../../../utils/shippingPartners';
 
 const INDIAN_STATES = [
     'Andaman & Nicobar Islands', 'Andhra Pradesh', 'Arunachal Pradesh', 'Assam',
@@ -64,7 +71,12 @@ export function Checkout() {
 
     // Logistics Preference
     const [transportType, setTransportType] = useState('road_transport'); // 'road_transport' | 'express_courier' | 'factory_pickup'
-    const [transportAgency, setTransportAgency] = useState('');
+    const [selectedPartnerId, setSelectedPartnerId] = useState('xpressbees_surface');
+    const [transportAgency, setTransportAgency] = useState('Xpressbees B2B Surface');
+    const [brlSubMode, setBrlSubMode] = useState('Road Freight (FTL / Bulk)');
+    const [showBrlDetails, setShowBrlDetails] = useState(false);
+    const [showTariffTerms, setShowTariffTerms] = useState(false);
+    const [estWeightKg, setEstWeightKg] = useState(0);
     const [paymentPreference, setPaymentPreference] = useState('bank_transfer'); // 'bank_transfer' | 'advance_bilty' | 'upi'
     const [specialNotes, setSpecialNotes] = useState('');
 
@@ -73,6 +85,50 @@ export function Checkout() {
 
     const symbol = settings?.currencySymbol || '₹';
     const totalPieces = cart.reduce((acc, item) => acc + (Number(item.quantity) || 0), 0);
+    const defaultAutoWeightKg = Math.max(10, Math.round(totalPieces * 0.45));
+    const effectiveWeightKg = Number(estWeightKg) > 0 ? Number(estWeightKg) : defaultAutoWeightKg;
+
+    const selectDeliveryPartner = (partnerId) => {
+        setSelectedPartnerId(partnerId);
+        const bsCard = BHARATSHIP_RATE_CARDS[partnerId];
+        if (bsCard) {
+            setTransportType(bsCard.fulfillmentKey);
+            setTransportAgency(bsCard.name);
+            return;
+        }
+        const extra = EXTRA_LOGISTICS_PARTNERS.find(p => p.id === partnerId);
+        if (extra) {
+            setTransportType(extra.fulfillmentKey);
+            if (partnerId === 'custom_road_transport') {
+                setTransportAgency(prev =>
+                    (prev && !Object.values(BHARATSHIP_RATE_CARDS).some(c => c.name === prev) && !prev.startsWith('BRL ') && !prev.startsWith('VRL ') && prev !== 'Ludhiana Factory Self-Pickup')
+                        ? prev
+                        : ''
+                );
+            } else if (partnerId === 'brl_road_rail') {
+                setTransportAgency(`BRL Logistic Ltd. — ${brlSubMode}`);
+                setShowBrlDetails(true);
+            } else {
+                setTransportAgency(extra.transportLabel);
+            }
+        }
+    };
+
+    const bharatShipEstimates = useMemo(() => {
+        const out = {};
+        for (const id of Object.keys(BHARATSHIP_RATE_CARDS)) {
+            out[id] = calculateBharatShipEstimate({
+                partnerId: id,
+                weightKg: effectiveWeightKg,
+                invoiceValue: cartTotal,
+                state,
+                city
+            });
+        }
+        return out;
+    }, [effectiveWeightKg, cartTotal, state, city]);
+
+    const selectedBsEstimate = bharatShipEstimates[selectedPartnerId] || null;
     const gstEstimate = Math.round(cartTotal * 0.05);
     const totalWithGst = cartTotal + gstEstimate;
 
@@ -729,64 +785,262 @@ export function Checkout() {
                                         </div>
                                     </div>
 
-                                    {/* Step 2: Transport & Dispatch Address */}
+                                    {/* Step 2: Multiple Delivery Options, BharatShip B2B Rates, BRL Logistic Ltd. & Destination */}
                                     <div style={{ background: '#ffffff', borderRadius: '16px', border: '1px solid #e2e8f0', padding: 'clamp(16px, 3vw, 24px)', boxShadow: '0 2px 10px rgba(0,0,0,0.03)' }}>
-                                        <h3 style={{ fontSize: '17px', fontWeight: '800', color: '#0f172a', margin: '0 0 18px', display: 'flex', alignItems: 'center', gap: '8px' }}>
-                                            <Truck size={18} color="#1e3a8a" /> 2. Logistics & Dispatch Destination
-                                        </h3>
+                                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: '10px', marginBottom: '16px' }}>
+                                            <div>
+                                                <h3 style={{ fontSize: '17px', fontWeight: '800', color: '#0f172a', margin: '0 0 4px', display: 'flex', alignItems: 'center', gap: '8px' }}>
+                                                    <Truck size={18} color="#1e3a8a" /> 2. Multiple Delivery Options, BRL &amp; Dispatch Destination
+                                                </h3>
+                                                <small style={{ color: '#64748b', fontSize: '12px' }}>
+                                                    Choose BharatShip B2B Couriers (live state-wise rates from Ludhiana), BRL Logistic Ltd., VRL Transport, or Factory Pickup.
+                                                </small>
+                                            </div>
+                                            <label style={{ display: 'flex', alignItems: 'center', gap: '6px', background: '#f8fafc', border: '1px solid #cbd5e1', borderRadius: '8px', padding: '6px 10px', fontSize: '12px', fontWeight: '700', color: '#334155' }}>
+                                                Est. Weight (kg):
+                                                <input
+                                                    type="number"
+                                                    min="5"
+                                                    max="50000"
+                                                    value={effectiveWeightKg}
+                                                    onChange={e => setEstWeightKg(Math.max(5, Number(e.target.value) || 5))}
+                                                    style={{ width: '68px', padding: '4px 6px', borderRadius: '5px', border: '1px solid #cbd5e1', fontWeight: '800', fontSize: '12.5px', textAlign: 'center', background: '#ffffff' }}
+                                                />
+                                            </label>
+                                        </div>
 
-                                        {/* Transport Mode Options */}
-                                        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 180px), 1fr))', gap: '12px', marginBottom: '20px' }}>
-                                            <button
-                                                type="button"
-                                                onClick={() => setTransportType('road_transport')}
-                                                style={{
-                                                    textAlign: 'left',
-                                                    padding: '14px',
-                                                    borderRadius: '10px',
-                                                    border: transportType === 'road_transport' ? '2px solid #1e3a8a' : '1px solid #cbd5e1',
-                                                    background: transportType === 'road_transport' ? '#eff6ff' : '#ffffff',
-                                                    cursor: 'pointer'
-                                                }}
-                                            >
-                                                <Truck size={20} color="#1e3a8a" style={{ marginBottom: '6px' }} />
-                                                <strong style={{ fontSize: '13px', color: '#0f172a', display: 'block' }}>Road Transport / Freight</strong>
-                                                <small style={{ color: '#64748b', fontSize: '11px' }}>V-Trans, TCI, Safexpress, Bilty Dispatch</small>
-                                            </button>
+                                        {/* GROUP A: BharatShip B2B Express & Cargo Partners */}
+                                        <div style={{ marginBottom: '14px' }}>
+                                            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '6px', marginBottom: '8px' }}>
+                                                <span style={{ fontSize: '11.5px', fontWeight: '800', color: '#1e3a8a', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
+                                                    BharatShip B2B Courier Partners (Ludhiana → {state || 'India'})
+                                                </span>
+                                                <button
+                                                    type="button"
+                                                    onClick={() => setShowTariffTerms(v => !v)}
+                                                    style={{ background: 'none', border: 'none', color: '#1e3a8a', fontSize: '11.5px', fontWeight: '700', cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: '4px', textDecoration: 'underline' }}
+                                                >
+                                                    <Info size={13} /> {showTariffTerms ? 'Hide' : 'View'} B2B Surcharges &amp; GST Terms
+                                                </button>
+                                            </div>
 
-                                            <button
-                                                type="button"
-                                                onClick={() => setTransportType('express_courier')}
-                                                style={{
-                                                    textAlign: 'left',
-                                                    padding: '14px',
-                                                    borderRadius: '10px',
-                                                    border: transportType === 'express_courier' ? '2px solid #1e3a8a' : '1px solid #cbd5e1',
-                                                    background: transportType === 'express_courier' ? '#eff6ff' : '#ffffff',
-                                                    cursor: 'pointer'
-                                                }}
-                                            >
-                                                <Sparkles size={20} color="#2563eb" style={{ marginBottom: '6px' }} />
-                                                <strong style={{ fontSize: '13px', color: '#0f172a', display: 'block' }}>Express Courier / Air Cargo</strong>
-                                                <small style={{ color: '#64748b', fontSize: '11px' }}>Fast-track delivery for urgent lots</small>
-                                            </button>
+                                            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 215px), 1fr))', gap: '10px' }}>
+                                                {Object.values(BHARATSHIP_RATE_CARDS).map(card => {
+                                                    const est = bharatShipEstimates[card.id];
+                                                    const isSelected = selectedPartnerId === card.id;
+                                                    return (
+                                                        <button
+                                                            key={card.id}
+                                                            type="button"
+                                                            onClick={() => selectDeliveryPartner(card.id)}
+                                                            style={{
+                                                                textAlign: 'left',
+                                                                padding: '12px 14px',
+                                                                borderRadius: '10px',
+                                                                border: isSelected ? '2px solid #1e3a8a' : '1px solid #cbd5e1',
+                                                                background: isSelected ? '#eff6ff' : '#ffffff',
+                                                                cursor: 'pointer',
+                                                                display: 'flex',
+                                                                flexDirection: 'column',
+                                                                gap: '4px'
+                                                            }}
+                                                        >
+                                                            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '6px', width: '100%' }}>
+                                                                <span style={{ display: 'inline-flex', alignItems: 'center', gap: '5px', fontSize: '13px', fontWeight: '800', color: '#0f172a' }}>
+                                                                    {card.id === 'allcargo_air' ? <Plane size={15} color="#2563eb" /> : <Truck size={15} color="#1e3a8a" />}
+                                                                    {card.name}
+                                                                </span>
+                                                            </div>
+                                                            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', fontSize: '12px', marginTop: '2px' }}>
+                                                                <span style={{ color: '#475569', fontWeight: '600' }}>
+                                                                    Zone {est?.zoneKey}: <strong>₹{est?.ratePerKg}/kg</strong>
+                                                                </span>
+                                                                <strong style={{ color: '#1e3a8a', fontSize: '13px' }}>
+                                                                    ~{money(est?.estimatedTotal || 0, symbol)}
+                                                                </strong>
+                                                            </div>
+                                                            <small style={{ color: '#64748b', fontSize: '11px', lineHeight: 1.35 }}>
+                                                                {card.eta} · Min {card.minWeightKg}kg · Min ₹{card.minFreight} (+FSC/Docket/18% GST)
+                                                            </small>
+                                                        </button>
+                                                    );
+                                                })}
+                                            </div>
 
-                                            <button
-                                                type="button"
-                                                onClick={() => setTransportType('factory_pickup')}
-                                                style={{
-                                                    textAlign: 'left',
-                                                    padding: '14px',
-                                                    borderRadius: '10px',
-                                                    border: transportType === 'factory_pickup' ? '2px solid #1e3a8a' : '1px solid #cbd5e1',
-                                                    background: transportType === 'factory_pickup' ? '#eff6ff' : '#ffffff',
-                                                    cursor: 'pointer'
-                                                }}
-                                            >
-                                                <Factory size={20} color="#059669" style={{ marginBottom: '6px' }} />
-                                                <strong style={{ fontSize: '13px', color: '#0f172a', display: 'block' }}>Ludhiana Factory Pickup</strong>
-                                                <small style={{ color: '#64748b', fontSize: '11px' }}>Purana Bazaar, Buhrampuri</small>
-                                            </button>
+                                            {showTariffTerms && (
+                                                <div style={{ marginTop: '10px', background: '#f8fafc', border: '1px solid #cbd5e1', borderRadius: '10px', padding: '12px', overflowX: 'auto' }}>
+                                                    <strong style={{ fontSize: '12px', color: '#0f172a', display: 'block', marginBottom: '8px' }}>
+                                                        BharatShip B2B Rate Card Terms (Per-kg from Punjab Origin · Incl. 18% GST in Estimate):
+                                                    </strong>
+                                                    <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '11.5px', textAlign: 'left' }}>
+                                                        <thead>
+                                                            <tr style={{ borderBottom: '1px solid #cbd5e1', color: '#334155' }}>
+                                                                <th style={{ padding: '6px' }}>Partner</th>
+                                                                <th style={{ padding: '6px' }}>Fuel Surcharge</th>
+                                                                <th style={{ padding: '6px' }}>Docket / ROV</th>
+                                                                <th style={{ padding: '6px' }}>Min Wt / Freight</th>
+                                                                <th style={{ padding: '6px' }}>Additional Terms</th>
+                                                            </tr>
+                                                        </thead>
+                                                        <tbody>
+                                                            {Object.values(BHARATSHIP_RATE_CARDS).map(c => (
+                                                                <tr key={c.id} style={{ borderBottom: '1px solid #e2e8f0', color: '#475569' }}>
+                                                                    <td style={{ padding: '6px', fontWeight: '700', color: '#0f172a' }}>{c.name}</td>
+                                                                    <td style={{ padding: '6px' }}>{c.fscPercent}%</td>
+                                                                    <td style={{ padding: '6px' }}>₹{c.docketCharge} / ₹{c.rovBase}{c.rovPercent ? ` or ${c.rovPercent}%` : ''}</td>
+                                                                    <td style={{ padding: '6px' }}>{c.minWeightKg} kg / ₹{c.minFreight}</td>
+                                                                    <td style={{ padding: '6px' }}>{c.heavyNote}</td>
+                                                                </tr>
+                                                            ))}
+                                                        </tbody>
+                                                    </table>
+                                                </div>
+                                            )}
+                                        </div>
+
+                                        {/* GROUP B: Heavy Transport, BRL Logistic Ltd., VRL Logistics & Factory Pickup */}
+                                        <div style={{ marginBottom: '18px' }}>
+                                            <span style={{ fontSize: '11.5px', fontWeight: '800', color: '#0f172a', textTransform: 'uppercase', letterSpacing: '0.04em', display: 'block', marginBottom: '8px' }}>
+                                                Heavy Freight, Rail Container &amp; Bilty Transport Partners (BRL / VRL / Factory Pickup)
+                                            </span>
+                                            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 215px), 1fr))', gap: '10px' }}>
+                                                {EXTRA_LOGISTICS_PARTNERS.map(p => {
+                                                    const isSelected = selectedPartnerId === p.id;
+                                                    const isBrl = p.id === 'brl_road_rail';
+                                                    return (
+                                                        <button
+                                                            key={p.id}
+                                                            type="button"
+                                                            onClick={() => selectDeliveryPartner(p.id)}
+                                                            style={{
+                                                                textAlign: 'left',
+                                                                padding: '12px 14px',
+                                                                borderRadius: '10px',
+                                                                border: isSelected ? '2px solid #1e3a8a' : (isBrl ? '1.5px solid #93c5fd' : '1px solid #cbd5e1'),
+                                                                background: isSelected ? '#eff6ff' : (isBrl ? '#f8fbff' : '#ffffff'),
+                                                                cursor: 'pointer',
+                                                                display: 'flex',
+                                                                flexDirection: 'column',
+                                                                gap: '4px'
+                                                            }}
+                                                        >
+                                                            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '6px', width: '100%' }}>
+                                                                <strong style={{ fontSize: '13px', color: '#0f172a', display: 'inline-flex', alignItems: 'center', gap: '5px' }}>
+                                                                    {p.id === 'factory_pickup' ? <Factory size={15} color="#059669" /> : <Truck size={15} color="#1e3a8a" />}
+                                                                    {p.name}
+                                                                </strong>
+                                                            </div>
+                                                            <span style={{ fontSize: '11.5px', fontWeight: '700', color: '#1e3a8a' }}>{p.badge} · {p.eta}</span>
+                                                            <small style={{ color: '#64748b', fontSize: '11px', lineHeight: 1.35 }}>
+                                                                {p.billingNote}
+                                                            </small>
+                                                        </button>
+                                                    );
+                                                })}
+                                            </div>
+                                        </div>
+
+                                        {/* BRL Logistic Ltd. Dedicated Info & Branch Network Toggle + Panel */}
+                                        <div style={{ background: '#f8fafc', border: '1.5px solid #bfdbfe', borderRadius: '12px', padding: '12px 14px', marginBottom: '18px' }}>
+                                            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '8px' }}>
+                                                <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+                                                    <span style={{ background: '#1e3a8a', color: '#ffffff', fontSize: '10.5px', fontWeight: '800', padding: '2px 8px', borderRadius: '999px' }}>
+                                                        BRL LOGISTIC
+                                                    </span>
+                                                    <strong style={{ fontSize: '13px', color: '#0f172a' }}>
+                                                        BRL Logistic Ltd. — Road FTL, ConCor Rail, Air &amp; ODC Network
+                                                    </strong>
+                                                </div>
+                                                <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
+                                                    <a
+                                                        href={BRL_LOGISTIC_INFO.website}
+                                                        target="_blank"
+                                                        rel="noopener noreferrer"
+                                                        style={{ fontSize: '11.5px', fontWeight: '700', color: '#1e3a8a', display: 'inline-flex', alignItems: 'center', gap: '4px', textDecoration: 'none' }}
+                                                    >
+                                                        brllogistic.com <ExternalLink size={12} />
+                                                    </a>
+                                                    <button
+                                                        type="button"
+                                                        onClick={() => setShowBrlDetails(v => !v)}
+                                                        style={{ background: '#ffffff', border: '1px solid #93c5fd', borderRadius: '6px', padding: '4px 10px', fontSize: '11.5px', fontWeight: '700', color: '#1e3a8a', cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: '4px' }}
+                                                    >
+                                                        {showBrlDetails ? <>Hide BRL Details <ChevronUp size={13} /></> : <>Show BRL Branches &amp; Services <ChevronDown size={13} /></>}
+                                                    </button>
+                                                </div>
+                                            </div>
+
+                                            {selectedPartnerId === 'brl_road_rail' && (
+                                                <div style={{ marginTop: '10px', display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+                                                    <span style={{ fontSize: '11.5px', fontWeight: '700', color: '#334155' }}>BRL Preferred Mode:</span>
+                                                    {['Road Freight (FTL / Bulk)', 'ConCor Container Rail', 'Air Cargo (IGI Hub)'].map(modeOpt => (
+                                                        <button
+                                                            key={modeOpt}
+                                                            type="button"
+                                                            onClick={() => {
+                                                                setBrlSubMode(modeOpt);
+                                                                setTransportAgency(`BRL Logistic Ltd. — ${modeOpt}`);
+                                                            }}
+                                                            style={{
+                                                                padding: '4px 10px',
+                                                                borderRadius: '6px',
+                                                                border: brlSubMode === modeOpt ? '1.5px solid #1e3a8a' : '1px solid #cbd5e1',
+                                                                background: brlSubMode === modeOpt ? '#dbeafe' : '#ffffff',
+                                                                color: '#0f172a',
+                                                                fontSize: '11.5px',
+                                                                fontWeight: '700',
+                                                                cursor: 'pointer'
+                                                            }}
+                                                        >
+                                                            {modeOpt}
+                                                        </button>
+                                                    ))}
+                                                </div>
+                                            )}
+
+                                            {showBrlDetails && (
+                                                <div style={{ marginTop: '12px', paddingTop: '12px', borderTop: '1px solid #cbd5e1', display: 'flex', flexDirection: 'column', gap: '10px', fontSize: '12px', color: '#334155' }}>
+                                                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 240px), 1fr))', gap: '10px' }}>
+                                                        <div style={{ background: '#ffffff', padding: '10px', borderRadius: '8px', border: '1px solid #e2e8f0' }}>
+                                                            <strong style={{ color: '#1e3a8a', display: 'block', marginBottom: '4px' }}>Core BRL Services</strong>
+                                                            <ul style={{ margin: 0, paddingLeft: '16px', lineHeight: 1.5, fontSize: '11.5px' }}>
+                                                                {BRL_LOGISTIC_INFO.services.map(s => <li key={s}>{s}</li>)}
+                                                            </ul>
+                                                        </div>
+                                                        <div style={{ background: '#ffffff', padding: '10px', borderRadius: '8px', border: '1px solid #e2e8f0' }}>
+                                                            <strong style={{ color: '#1e3a8a', display: 'block', marginBottom: '4px' }}>BRL Call Center &amp; Registered Office</strong>
+                                                            <div style={{ fontSize: '11.5px', lineHeight: 1.5 }}>
+                                                                <div><strong>Helpline:</strong> {BRL_LOGISTIC_INFO.callCenterPhones.join(' / ')}</div>
+                                                                <div><strong>Landline:</strong> {BRL_LOGISTIC_INFO.landline}</div>
+                                                                <div><strong>Regd. Office:</strong> {BRL_LOGISTIC_INFO.headOfficeAddress}</div>
+                                                                <div style={{ marginTop: '4px', color: '#059669', fontWeight: '600' }}>
+                                                                    Nearest North Hub: Gurugram WH-8 ({BRL_LOGISTIC_INFO.northHub.phone})
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+
+                                                    <div>
+                                                        <strong style={{ fontSize: '11.5px', color: '#0f172a', display: 'block', marginBottom: '6px' }}>
+                                                            BRL Branch Network across India:
+                                                        </strong>
+                                                        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 210px), 1fr))', gap: '8px' }}>
+                                                            {BRL_LOGISTIC_INFO.branches.map(br => (
+                                                                <div key={br.city} style={{ background: '#ffffff', border: '1px solid #e2e8f0', borderRadius: '6px', padding: '7px 9px', fontSize: '11px', lineHeight: 1.4 }}>
+                                                                    <strong style={{ color: '#1e3a8a', display: 'block' }}>{br.city}</strong>
+                                                                    <div>{br.phone}</div>
+                                                                    <div style={{ color: '#64748b' }}>{br.email}</div>
+                                                                </div>
+                                                            ))}
+                                                        </div>
+                                                    </div>
+
+                                                    <div style={{ background: '#ffffff', border: '1px solid #e2e8f0', borderRadius: '8px', padding: '8px 10px', fontSize: '11.5px' }}>
+                                                        <strong style={{ color: '#0f172a' }}>Also Available — {VRL_LOGISTICS_INFO.name}:</strong>{' '}
+                                                        {VRL_LOGISTICS_INFO.ludhianaBranch} · Toll-Free: <strong>{VRL_LOGISTICS_INFO.helpline}</strong> (<a href={VRL_LOGISTICS_INFO.website} target="_blank" rel="noopener noreferrer" style={{ color: '#1e3a8a' }}>vrlgroup.in</a>)
+                                                    </div>
+                                                </div>
+                                            )}
                                         </div>
 
                                         {transportType === 'factory_pickup' ? (
@@ -861,14 +1115,14 @@ export function Checkout() {
 
                                                 <div>
                                                     <label style={{ display: 'block', fontSize: '12px', fontWeight: '700', color: '#334155', marginBottom: '6px' }}>
-                                                        Preferred Transport Agency (Optional):
+                                                        Selected / Preferred Transport Partner:
                                                     </label>
                                                     <input 
                                                         type="text" 
-                                                        placeholder="e.g. V-Trans, TCI Freight, ARC, Local Bilty"
+                                                        placeholder="e.g. BRL Logistic, Xpressbees B2B, VRL, TCI Freight"
                                                         value={transportAgency}
                                                         onChange={(e) => setTransportAgency(e.target.value)}
-                                                        style={{ width: '100%', padding: '10px 14px', borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '13px' }}
+                                                        style={{ width: '100%', padding: '10px 14px', borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '13px', fontWeight: '600' }}
                                                     />
                                                 </div>
                                             </div>
@@ -1042,9 +1296,21 @@ export function Checkout() {
                                         <span>Est. GST (5% HSN 6103/6110):</span>
                                         <strong style={{ color: '#0f172a' }}>{money(gstEstimate, symbol)}</strong>
                                     </div>
+                                    <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '13.5px', color: '#475569', gap: '8px' }}>
+                                        <span>Delivery Partner:</span>
+                                        <strong style={{ color: '#0f172a', textAlign: 'right', fontSize: '12.5px' }}>
+                                            {transportAgency || 'Standard Road Freight'}
+                                        </strong>
+                                    </div>
                                     <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '14px', color: '#475569' }}>
-                                        <span>Transport Bilty:</span>
-                                        <span style={{ color: '#059669', fontWeight: '600', fontSize: '12px' }}>Paid on Bilty Delivery</span>
+                                        <span>{selectedBsEstimate ? `Est. Freight (${selectedBsEstimate.chargeableWeight}kg):` : 'Transport / Freight:'}</span>
+                                        <span style={{ color: '#059669', fontWeight: '700', fontSize: '12px', textAlign: 'right' }}>
+                                            {transportType === 'factory_pickup'
+                                                ? '₹0 (Factory Pickup)'
+                                                : selectedBsEstimate
+                                                    ? `~${money(selectedBsEstimate.estimatedTotal, symbol)} (₹${selectedBsEstimate.ratePerKg}/kg + GST)`
+                                                    : 'Quoted / Paid on Bilty'}
+                                        </span>
                                     </div>
                                     <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '13px', color: '#475569' }}>
                                         <span>Est. Dispatch Timeline:</span>

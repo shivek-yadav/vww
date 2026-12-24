@@ -213,6 +213,7 @@ export const post_order_request = wrap(async (req, res) => {
         customer: customerId,
         items: resolvedItems,
         fulfillment: d.fulfillment,
+        transportAgency: orderAddress.transportPreference || '',
         address: orderAddress,
         notes: d.notes,
         subtotal,
@@ -236,7 +237,7 @@ export const post_order_request = wrap(async (req, res) => {
             email: orderAddress.email || 'orders@vijaywoollenwork.in',
             phone: orderAddress.phone || '',
             subject: `Wholesale Order Request: ${orderNumber} - ${totalPieces} pcs (${orderAddress.orgName || 'Institutional Order'})`,
-            message: `Institution: ${orderAddress.orgName || 'N/A'}\nContact: ${orderAddress.name}\nPhone: ${orderAddress.phone}\nDestination: ${orderAddress.city || ''}, ${orderAddress.state || ''} (PIN: ${orderAddress.pincode || ''})\nLogistics: ${d.fulfillment}\nPayment Preference: ${d.paymentMethod}\nItems:\n${itemSummary}\nSubtotal: ₹${subtotal}${discount ? `\nDiscount (${appliedPromoCode}): -₹${discount}` : ''}\nTotal: ₹${total}\nSpecial Notes: ${d.notes || 'None'}`
+            message: `Institution: ${orderAddress.orgName || 'N/A'}\nContact: ${orderAddress.name}\nPhone: ${orderAddress.phone}\nDestination: ${orderAddress.city || ''}, ${orderAddress.state || ''} (PIN: ${orderAddress.pincode || ''})\nLogistics: ${d.fulfillment}${orderAddress.transportPreference ? ` (${orderAddress.transportPreference})` : ''}\nPayment Preference: ${d.paymentMethod}\nItems:\n${itemSummary}\nSubtotal: ₹${subtotal}${discount ? `\nDiscount (${appliedPromoCode}): -₹${discount}` : ''}\nTotal: ₹${total}\nSpecial Notes: ${d.notes || 'None'}`
         });
     } catch (e) {
         // Non-blocking inquiry creation
