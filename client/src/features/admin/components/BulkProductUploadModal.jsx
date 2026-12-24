@@ -35,9 +35,14 @@ function parseDelimitedRow(line, delimiter) {
 function normalizeHeader(h) {
     const key = String(h || '').trim().toLowerCase().replace(/[^a-z0-9]/g, '');
     const map = {
+        srno: 'srNo',
+        sr: 'srNo',
+        sno: 'srNo',
+        serialno: 'srNo',
+        numbering: 'srNo',
         name: 'name',
         productname: 'name',
-        title: 'name',
+        title: 'title',
         item: 'name',
         category: 'category',
         categoryname: 'category',
@@ -45,7 +50,11 @@ function normalizeHeader(h) {
         price: 'price',
         rate: 'price',
         wholesalerate: 'price',
-        mrp: 'price',
+        mrp: 'mrp',
+        discountpercent: 'discountPercent',
+        discount: 'discountPercent',
+        sizerates: 'sizeRates',
+        sizes: 'sizeRates',
         description: 'description',
         desc: 'description',
         fabric: 'description',
@@ -89,8 +98,12 @@ function parseBulkText(rawText) {
         if (!Array.isArray(arr)) throw new Error('JSON must be an array of product objects');
         return arr.map(obj => ({
             name: String(obj.name || obj.title || '').trim(),
+            title: String(obj.title || obj.name || '').trim(),
             category: String(obj.category || obj.categoryName || obj.categoryId || '').trim(),
             price: obj.price ?? '',
+            mrp: obj.mrp ?? 0,
+            discountPercent: obj.discountPercent ?? 0,
+            sizeRates: obj.sizeRates ?? '',
             prepMinutes: obj.prepMinutes ?? obj.moq ?? 50,
             description: String(obj.description || '').trim(),
             image: String(obj.image || obj.imageUrl || '').trim(),
@@ -114,8 +127,8 @@ function parseBulkText(rawText) {
     const delimiter = tabCount >= commaCount && tabCount > 0 ? '\t' : ',';
 
     const headers = parseDelimitedRow(headerLine, delimiter).map(normalizeHeader);
-    if (!headers.includes('name')) {
-        throw new Error('Header row must contain a "name" (or "Product Name") column.');
+    if (!headers.includes('name') && !headers.includes('title')) {
+        throw new Error('Header row must contain a "name" (or "title" / "Product Name") column.');
     }
 
     const rows = [];
@@ -125,8 +138,12 @@ function parseBulkText(rawText) {
 
         const row = {
             name: '',
+            title: '',
             category: '',
             price: '',
+            mrp: 0,
+            discountPercent: 0,
+            sizeRates: '',
             prepMinutes: 50,
             description: '',
             image: '',
@@ -138,21 +155,24 @@ function parseBulkText(rawText) {
         };
 
         headers.forEach((h, idx) => {
-            if (!h || idx >= cells.length) return;
+            if (!h || h === 'srNo' || idx >= cells.length) return;
             const val = cells[idx];
             if (['available', 'published', 'featured', 'popular'].includes(h)) {
                 row[h] = parseBoolCell(val, row[h]);
             } else if (h === 'prepMinutes') {
                 const n = Number(String(val).replace(/[^0-9]/g, ''));
                 row.prepMinutes = Number.isFinite(n) && n > 0 ? n : 50;
-            } else if (h === 'price') {
+            } else if (['price', 'mrp', 'discountPercent'].includes(h)) {
                 const cleaned = String(val).replace(/[^0-9.]/g, '');
-                row.price = cleaned === '' ? '' : Number(cleaned);
+                row[h] = cleaned === '' ? (h === 'price' ? '' : 0) : Number(cleaned);
             } else {
                 row[h] = val;
             }
         });
 
+        if (!row.name && row.title) {
+            row.name = row.title;
+        }
         rows.push(row);
     }
 
@@ -341,10 +361,14 @@ export function BulkProductUploadModal({ categories = [], onClose, onSuccess }) 
         setResultReport(null);
         try {
             const payloadItems = rows.map(r => ({
-                name: String(r.name || '').trim(),
+                name: String(r.name || r.title || '').trim(),
+                title: String(r.title || r.name || '').trim(),
                 slug: r.slug ? String(r.slug).trim() : undefined,
                 category: r.categoryId || r.category || defaultCategoryId,
                 price: Number(r.price),
+                mrp: Number(r.mrp || 0),
+                discountPercent: Number(r.discountPercent || 0),
+                ...(r.sizeRates !== undefined && r.sizeRates !== '' ? { sizeRates: r.sizeRates } : {}),
                 prepMinutes: Number(r.prepMinutes) || 50,
                 description: String(r.description || '').trim(),
                 image: String(r.image || '').trim(),
@@ -413,7 +437,7 @@ export function BulkProductUploadModal({ categories = [], onClose, onSuccess }) 
                                     Upload CSV / JSON File or Paste from Excel / Google Sheets
                                 </strong>
                                 <small style={{ fontSize: '11.5px', color: '#64748b' }}>
-                                    Columns: <code>name, category, price, moq, description, image</code> (Category accepts Name, Slug, or ID)
+                                    Columns: <code>sr_no, name, title, category, price, mrp, discountPercent, sizeRates, moq, description, image</code> (exported CSVs re-import directly!)
                                 </small>
                             </div>
                             <label className="upload-trigger" style={{ cursor: 'pointer', margin: 0 }}>

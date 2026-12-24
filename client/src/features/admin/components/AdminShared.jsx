@@ -224,7 +224,7 @@ export function AdminCrud({
                 subtitle={subtitle}
                 action={
                     <div style={{ display: 'flex', flexWrap: 'wrap', gap: '10px', alignItems: 'center' }}>
-                        {typeof extraActions === 'function' ? extraActions({ reload, rows: data, setData, selectedIds, clearSelection }) : extraActions}
+                        {typeof extraActions === 'function' ? extraActions({ reload, rows: data, filteredRows: filtered, setData, selectedIds, clearSelection }) : extraActions}
                         <button className="admin-primary" onClick={() => open(null)}><Plus size={18}/> Add {headingLabel || 'New'}</button>
                     </div>
                 }

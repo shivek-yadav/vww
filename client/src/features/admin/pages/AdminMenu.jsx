@@ -148,20 +148,29 @@ export function AdminMenu() {
         { key: 'prepMinutes', label: 'Minimum Order Quantity (MOQ pcs)', type: 'number' }
     ];
 
-    const exportCatalogCsv = (rows = []) => {
+    const exportCatalogCsv = (rows = [], fileTag = '') => {
         if (!rows.length) {
-            toast.error('No products to export');
+            toast.error('No products to export for the selected category/filter');
             return;
         }
         const catMap = new Map((categories || []).map(c => [String(c._id), c.name]));
         const esc = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
-        const header = 'name,category,price,mrp,discountPercent,moq,description,image,available,published,featured,popular,slug';
-        const lines = rows.map(r => [
+        const formatSizeRates = (rates) => {
+            if (!Array.isArray(rates) || rates.length === 0) return '';
+            return rates
+                .map(sr => `${sr.size}:${sr.rate}${sr.chest ? ` (${sr.chest})` : ''}`)
+                .join(' | ');
+        };
+        const header = 'sr_no,name,title,category,price,mrp,discountPercent,sizeRates,moq,description,image,available,published,featured,popular,slug';
+        const lines = rows.map((r, idx) => [
+            idx + 1,
             esc(r.name),
-            esc(catMap.get(String(r.category?._id || r.category)) || ''),
+            esc(r.title || r.name),
+            esc(r.category?.name || catMap.get(String(r.category?._id || r.category)) || ''),
             Number(r.price || 0),
             Number(r.mrp || 0),
             Number(r.discountPercent || 0),
+            esc(formatSizeRates(r.sizeRates)),
             Number(r.prepMinutes || 50),
             esc(r.description),
             esc(r.image),
@@ -172,14 +181,15 @@ export function AdminMenu() {
             esc(r.slug)
         ].join(','));
 
+        const cleanTag = String(fileTag || 'catalog').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'catalog';
         const blob = new Blob(['\uFEFF' + [header, ...lines].join('\r\n')], { type: 'text/csv;charset=utf-8;' });
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;
-        a.download = `vww-catalog-${new Date().toISOString().slice(0, 10)}.csv`;
+        a.download = `vww-${cleanTag}-${new Date().toISOString().slice(0, 10)}.csv`;
         a.click();
         URL.revokeObjectURL(url);
-        toast.success(`Exported ${rows.length} products to CSV`);
+        toast.success(`Exported ${rows.length} product(s) with numbering & full details`);
     };
 
     return (
@@ -346,6 +356,14 @@ export function AdminMenu() {
                         <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
                             <button
                                 type="button"
+                                className="admin-secondary"
+                                onClick={() => exportCatalogCsv(selectedItems, 'selected-products')}
+                                style={{ gap: '6px' }}
+                            >
+                                <Download size={15} /> Export Selected ({selectedItems.length})
+                            </button>
+                            <button
+                                type="button"
                                 className="admin-primary"
                                 onClick={() => setBulkEditState({ selectedItems, allRows, setData, clearSelection })}
                                 style={{ gap: '7px' }}
@@ -385,30 +403,34 @@ export function AdminMenu() {
                         price: cleanRates.length > 0 ? Math.min(...cleanRates.map(r => r.rate)) : Number(v.price || 0)
                     };
                 }}
-                extraActions={({ reload, rows }) => (
-                    <>
-                        <button
-                            type="button"
-                            className="admin-secondary"
-                            onClick={() => exportCatalogCsv(rows)}
-                            style={{ gap: '6px' }}
-                            title="Export existing products to CSV"
-                        >
-                            <Download size={16} /> Export CSV
-                        </button>
-                        <button
-                            type="button"
-                            className="admin-secondary"
-                            onClick={() => {
-                                setReloadFn(() => reload);
-                                setBulkOpen(true);
-                            }}
-                            style={{ gap: '6px', background: '#eff6ff', borderColor: '#bfdbfe', color: '#1e3a8a' }}
-                        >
-                            <Upload size={16} /> Bulk Upload
-                        </button>
-                    </>
-                )}
+                extraActions={({ reload, rows, filteredRows }) => {
+                    const activeCatName = categoryFilter ? categoryNameMap.get(String(categoryFilter)) : '';
+                    const exportTargetRows = Array.isArray(filteredRows) ? filteredRows : rows;
+                    return (
+                        <>
+                            <button
+                                type="button"
+                                className="admin-secondary"
+                                onClick={() => exportCatalogCsv(exportTargetRows, activeCatName || 'catalog')}
+                                style={{ gap: '6px' }}
+                                title={activeCatName ? `Export all products in ${activeCatName} to CSV` : 'Export visible/filtered products to CSV'}
+                            >
+                                <Download size={16} /> {activeCatName ? `Export ${activeCatName} (${exportTargetRows.length})` : `Export CSV (${exportTargetRows.length})`}
+                            </button>
+                            <button
+                                type="button"
+                                className="admin-secondary"
+                                onClick={() => {
+                                    setReloadFn(() => reload);
+                                    setBulkOpen(true);
+                                }}
+                                style={{ gap: '6px', background: '#eff6ff', borderColor: '#bfdbfe', color: '#1e3a8a' }}
+                            >
+                                <Upload size={16} /> Bulk Upload
+                            </button>
+                        </>
+                    );
+                }}
                 columns={[
                     {
                         label: 'Product',

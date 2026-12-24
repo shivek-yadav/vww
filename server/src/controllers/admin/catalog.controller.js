@@ -16,6 +16,34 @@ const toBool = (val, fallback) => {
 
 const isSafeImageRef = isSafeUrl;
 
+const parseBulkSizeRates = (raw) => {
+    if (Array.isArray(raw)) return normalizeSizeRates(raw);
+    const text = String(raw || '').trim();
+    if (!text) return null;
+    if (text === '[]') return [];
+    if (text.startsWith('[')) {
+        try {
+            const parsed = JSON.parse(text);
+            if (Array.isArray(parsed)) return normalizeSizeRates(parsed);
+        } catch {
+            // fall through to delimited string parser
+        }
+    }
+    const parts = text.split(/[|\n;]+/).map(s => s.trim()).filter(Boolean);
+    const rows = [];
+    for (const part of parts) {
+        const m = part.match(/^(.*?)\s*[:=]\s*₹?\s*([0-9]+(?:\.[0-9]+)?)\s*(?:\(([^)]*)\))?$/);
+        if (m) {
+            rows.push({
+                size: m[1].trim(),
+                rate: Number(m[2]),
+                chest: String(m[3] || '').trim()
+            });
+        }
+    }
+    return rows.length > 0 ? normalizeSizeRates(rows) : null;
+};
+
 /** Bulk create/upsert products for Admin Product Catalog (max 500 per batch). */
 export const post_menu_bulk = async (req, res) => {
     const body = parse(z.object({
@@ -65,14 +93,18 @@ export const post_menu_bulk = async (req, res) => {
     for (let i = 0; i < body.items.length; i++) {
         const row = body.items[i] || {};
         const rowNum = i + 1;
-        const name = String(row.name || '').trim();
+        const name = String(row.name || row.title || '').trim();
 
         if (!name || name.length < 2) {
             errors.push({ row: rowNum, name: name || '(empty)', error: 'Product name must be at least 2 characters' });
             continue;
         }
 
-        const rawPrice = row.price !== undefined && row.price !== '' ? Number(String(row.price).replace(/[^0-9.-]/g, '')) : NaN;
+        const parsedSizeRates = parseBulkSizeRates(row.sizeRates);
+        let rawPrice = row.price !== undefined && row.price !== '' ? Number(String(row.price).replace(/[^0-9.-]/g, '')) : NaN;
+        if ((!Number.isFinite(rawPrice) || rawPrice < 0) && Array.isArray(parsedSizeRates) && parsedSizeRates.length > 0) {
+            rawPrice = Math.min(...parsedSizeRates.map(r => r.rate));
+        }
         if (!Number.isFinite(rawPrice) || rawPrice < 0) {
             errors.push({ row: rowNum, name, error: 'Valid non-negative wholesale price is required' });
             continue;
@@ -110,9 +142,12 @@ export const post_menu_bulk = async (req, res) => {
             name: name.slice(0, 160),
             slug: baseSlug,
             description: description.slice(0, 2000),
-            price: Math.round(rawPrice * 100) / 100,
+            price: Array.isArray(parsedSizeRates) && parsedSizeRates.length > 0
+                ? Math.min(...parsedSizeRates.map(r => r.rate))
+                : Math.round(rawPrice * 100) / 100,
             mrp: Number.isFinite(mrpRaw) && mrpRaw > 0 ? Math.round(mrpRaw * 100) / 100 : 0,
             discountPercent: Number.isFinite(discRaw) ? Math.min(90, Math.max(0, discRaw)) : 0,
+            ...(parsedSizeRates !== null ? { sizeRates: parsedSizeRates } : {}),
             category: matchedCat._id,
             image,
             available: toBool(row.available, true),

@@ -752,4 +752,33 @@ test('Admin bulk menu update updates sizeRates, price & MOQ on selected variants
     assert.equal(bulkDelRes.json.deletedCount, 2);
     assert.equal(bulkDelRes.json.blocked.length, 1);
     assert.equal(bulkDelRes.json.blocked[0].id, '671600000000000000000001');
+
+    // 4. Bulk CSV/round-trip import parses title, sizeRates string ("Size 20:140 (Chest 24\") | Size 22:160"), mrp & discountPercent
+    const csvImportRes = await request('/api/v1/admin/menu/bulk', {
+        method: 'POST',
+        token: adminToken,
+        body: {
+            mode: 'upsert',
+            items: [{
+                title: 'Roundtrip Exported Sweater',
+                category: 'School Uniform Sweaters (Full Sleeve)',
+                price: 155,
+                mrp: 220,
+                discountPercent: 10,
+                sizeRates: 'Size 20:155 (Chest 24") | Size 22:175 (Chest 26")',
+                prepMinutes: 60,
+                description: 'Exported and re-uploaded via CSV'
+            }]
+        }
+    });
+    assert.equal(csvImportRes.status, 200);
+    assert.equal(csvImportRes.json.summary.created, 1);
+
+    const listAfter = await request('/api/v1/admin/menu', { token: adminToken });
+    const importedItem = listAfter.json.data.find(x => x.name === 'Roundtrip Exported Sweater');
+    assert.ok(importedItem);
+    assert.equal(importedItem.mrp, 220);
+    assert.equal(importedItem.discountPercent, 10);
+    assert.equal(importedItem.sizeRates.length, 2);
+    assert.equal(importedItem.sizeRates[1].rate, 175);
 });
