@@ -595,3 +595,83 @@ test('Size-wise product rates compute exact mixed-size order totals on server', 
     assert.equal(orderRes.json.data.items[0].price, 147.5);
     assert.equal(orderRes.json.data.subtotal, 7375);
 });
+
+test('Admin bulk menu update updates sizeRates, price & MOQ on selected variants without changing names', async () => {
+    const adminLogin = await request('/api/v1/admin/auth/login', {
+        method: 'POST',
+        body: { email: 'secadmin@test.local', password: 'AdminSecTest@2026!' }
+    });
+    assert.equal(adminLogin.status, 200);
+    const adminToken = adminLogin.json.token;
+
+    const p1 = await request('/api/v1/admin/menu', {
+        method: 'POST',
+        token: adminToken,
+        body: {
+            name: 'Red V-Neck School Sweater',
+            description: 'Red variant',
+            price: 100,
+            category: '671500000000000000000001',
+            prepMinutes: 50
+        }
+    });
+    const p2 = await request('/api/v1/admin/menu', {
+        method: 'POST',
+        token: adminToken,
+        body: {
+            name: 'Navy V-Neck School Sweater',
+            description: 'Navy variant',
+            price: 110,
+            category: '671500000000000000000001',
+            prepMinutes: 50
+        }
+    });
+    assert.equal(p1.status, 201);
+    assert.equal(p2.status, 201);
+
+    const id1 = p1.json.data._id;
+    const id2 = p2.json.data._id;
+
+    // 1. Set common sizeRates & MOQ across both variants
+    const bulkSetRes = await request('/api/v1/admin/menu/bulk', {
+        method: 'PATCH',
+        token: adminToken,
+        body: {
+            ids: [id1, id2],
+            updates: {
+                sizeRates: [
+                    { size: 'Size 20', rate: 140, chest: 'Chest 24"' },
+                    { size: 'Size 22', rate: 160, chest: 'Chest 26"' }
+                ],
+                prepMinutes: 75
+            }
+        }
+    });
+    assert.equal(bulkSetRes.status, 200);
+    assert.equal(bulkSetRes.json.modifiedCount, 2);
+    const updated1 = bulkSetRes.json.data.find(x => x._id === id1);
+    const updated2 = bulkSetRes.json.data.find(x => x._id === id2);
+    assert.equal(updated1.name, 'Red V-Neck School Sweater');
+    assert.equal(updated2.name, 'Navy V-Neck School Sweater');
+    assert.equal(updated1.price, 140);
+    assert.equal(updated2.price, 140);
+    assert.equal(updated1.prepMinutes, 75);
+    assert.equal(updated2.sizeRates.length, 2);
+    assert.equal(updated2.sizeRates[1].rate, 160);
+
+    // 2. Apply flat +₹20 rateAdjustment to both selected variants
+    const bulkAdjRes = await request('/api/v1/admin/menu/bulk', {
+        method: 'PATCH',
+        token: adminToken,
+        body: {
+            ids: [id1, id2],
+            rateAdjustment: { mode: 'flat', amount: 20 }
+        }
+    });
+    assert.equal(bulkAdjRes.status, 200);
+    const adj1 = bulkAdjRes.json.data.find(x => x._id === id1);
+    const adj2 = bulkAdjRes.json.data.find(x => x._id === id2);
+    assert.equal(adj1.price, 160);
+    assert.equal(adj2.sizeRates[0].rate, 160);
+    assert.equal(adj2.sizeRates[1].rate, 180);
+});

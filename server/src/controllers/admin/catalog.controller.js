@@ -177,6 +177,113 @@ export const post_menu_bulk = async (req, res) => {
         errors
     });
 };
+
+/** Bulk update selected products' sizeRates, pricing, MOQ, category, or visibility without touching item names/images. */
+export const patch_menu_bulk = async (req, res) => {
+    const body = parse(z.object({
+        ids: z.array(z.string().trim()).min(1, 'Select at least 1 product').max(200, 'Maximum 200 products per batch'),
+        updates: z.object({
+            sizeRates: z.array(z.object({
+                size: z.string().trim().min(1).max(60),
+                rate: z.coerce.number().min(0),
+                chest: z.string().trim().max(60).optional().default('')
+            })).max(40).optional(),
+            price: z.coerce.number().min(0).optional(),
+            mrp: z.coerce.number().min(0).optional(),
+            discountPercent: z.coerce.number().min(0).max(90).optional(),
+            prepMinutes: z.coerce.number().int().min(1).max(100000).optional(),
+            category: z.string().trim().optional(),
+            available: z.boolean().optional(),
+            published: z.boolean().optional(),
+            featured: z.boolean().optional(),
+            popular: z.boolean().optional(),
+            description: z.string().trim().min(2).max(2000).optional()
+        }).optional().default({}),
+        rateAdjustment: z.object({
+            mode: z.enum(['flat', 'percent']).default('flat'),
+            amount: z.coerce.number().min(-100000).max(100000)
+        }).optional()
+    }), req.body || {});
+
+    const uniqueIds = [...new Set(body.ids)].filter(validId);
+    ensure(uniqueIds.length > 0, 400, 'No valid product IDs provided');
+
+    const updateDoc = {};
+    const u = body.updates || {};
+
+    if (u.sizeRates !== undefined) {
+        const cleanRates = normalizeSizeRates(u.sizeRates);
+        updateDoc.sizeRates = cleanRates;
+        if (u.price === undefined && cleanRates.length > 0) {
+            updateDoc.price = Math.min(...cleanRates.map(r => r.rate));
+        }
+    }
+    if (u.price !== undefined) {
+        updateDoc.price = Math.round(Number(u.price) * 100) / 100;
+    }
+    if (u.mrp !== undefined) {
+        updateDoc.mrp = Math.round(Number(u.mrp) * 100) / 100;
+    }
+    if (u.discountPercent !== undefined) {
+        updateDoc.discountPercent = Math.round(Number(u.discountPercent) * 100) / 100;
+    }
+    if (u.prepMinutes !== undefined) {
+        updateDoc.prepMinutes = Math.round(Number(u.prepMinutes));
+    }
+    if (u.category !== undefined) {
+        ensure(validId(u.category), 400, 'Invalid category ID');
+        const cat = await Category.findById(u.category).lean();
+        ensure(cat, 404, 'Selected category not found');
+        updateDoc.category = cat._id;
+    }
+    for (const flag of ['available', 'published', 'featured', 'popular']) {
+        if (u[flag] !== undefined) updateDoc[flag] = Boolean(u[flag]);
+    }
+    if (u.description !== undefined) {
+        updateDoc.description = u.description;
+    }
+
+    ensure(Object.keys(updateDoc).length > 0 || body.rateAdjustment, 400, 'Select at least one field to update');
+
+    if (Object.keys(updateDoc).length > 0) {
+        await MenuItem.updateMany({ _id: { $in: uniqueIds } }, { $set: updateDoc });
+    }
+
+    // Apply relative rate adjustment across existing price and sizeRates when requested (and sizeRates wasn't replaced)
+    if (body.rateAdjustment && Number.isFinite(body.rateAdjustment.amount) && body.rateAdjustment.amount !== 0) {
+        const { mode, amount } = body.rateAdjustment;
+        const adjustVal = (current) => {
+            const base = Number(current) || 0;
+            const next = mode === 'percent' ? base * (1 + amount / 100) : base + amount;
+            return Math.max(0, Math.round(next * 100) / 100);
+        };
+        const targets = await MenuItem.find({ _id: { $in: uniqueIds } }).lean();
+        for (const item of targets) {
+            const perItemPatch = {};
+            if (u.sizeRates === undefined && Array.isArray(item.sizeRates) && item.sizeRates.length > 0) {
+                const adjRates = item.sizeRates.map(r => ({ ...r, rate: adjustVal(r.rate) }));
+                perItemPatch.sizeRates = adjRates;
+                if (u.price === undefined) {
+                    perItemPatch.price = Math.min(...adjRates.map(r => r.rate));
+                }
+            } else if (u.price === undefined) {
+                perItemPatch.price = adjustVal(item.price);
+            }
+            if (Object.keys(perItemPatch).length > 0) {
+                await MenuItem.findByIdAndUpdate(item._id, { $set: perItemPatch }, { new: true, runValidators: true });
+            }
+        }
+    }
+
+    const updatedDocs = await MenuItem.find({ _id: { $in: uniqueIds } }).lean();
+    await log(req, 'bulk_update', 'menu', `${updatedDocs.length} product(s) updated`);
+
+    res.json({
+        message: `Updated ${updatedDocs.length} product(s) successfully`,
+        modifiedCount: updatedDocs.length,
+        data: updatedDocs
+    });
+};
 const normalizeSizeRates = (raw) => {
     if (!Array.isArray(raw)) return [];
     const cleaned = [];

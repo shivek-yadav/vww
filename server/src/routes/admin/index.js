@@ -1,7 +1,7 @@
 import { Router } from 'express';
 import { wrap } from '../../lib/utils.js';
 import { catalogConfig } from '../../services/catalog.config.js';
-import { catalogHandlers, post_menu_bulk } from '../../controllers/admin/catalog.controller.js';
+import { catalogHandlers, post_menu_bulk, patch_menu_bulk } from '../../controllers/admin/catalog.controller.js';
 import { requireAuth, requireAdmin } from '../../middlewares/auth.middleware.js';
 import authRoutes from './auth.routes.js';
 import ordersRoutes from './orders.routes.js';
@@ -17,6 +17,8 @@ router.use(authRoutes);
 router.use(requireAuth, requireAdmin);
 router.post('/menu/bulk', wrap(post_menu_bulk));
 router.post('/products/bulk', wrap(post_menu_bulk));
+router.patch('/menu/bulk', wrap(patch_menu_bulk));
+router.patch('/products/bulk', wrap(patch_menu_bulk));
 for (const [name, config] of Object.entries(catalogConfig)) {
     const handlers = catalogHandlers(name, config);
     const aliases = name === 'menu' ? ['menu', 'products'] : name === 'gallery' ? ['gallery', 'showcase'] : [name];

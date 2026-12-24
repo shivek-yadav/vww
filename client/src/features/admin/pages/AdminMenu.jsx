@@ -1,19 +1,28 @@
-import { useState, useEffect } from 'react';
-import { Upload, Download, Tag, Sparkles } from 'lucide-react';
+import { useState, useEffect, useMemo } from 'react';
+import { Upload, Download, Tag, Sparkles, SlidersHorizontal, X } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { api, money, photoFallback } from '../../../api';
 import { useApp } from '../../../context/AppContext';
 import { Status, useFetch } from '../../../components/UI';
 import { text, boolean, AdminCrud } from '../components/AdminShared';
 import { BulkProductUploadModal } from '../components/BulkProductUploadModal';
+import { BulkEditProductsModal } from '../components/BulkEditProductsModal';
 import { computeProductPricing } from '../../../utils/pricing';
 import { queueBufferedWrite } from '../../../utils/syncQueue';
+import { clearFetchCache, setCachedFetch } from '../../../utils/fetchCache';
 
 export function AdminMenu() {
     const { data: categories } = useFetch('/admin/categories');
     const { settings, setSettings } = useApp();
     const [bulkOpen, setBulkOpen] = useState(false);
     const [reloadFn, setReloadFn] = useState(null);
+    const [categoryFilter, setCategoryFilter] = useState('');
+    const [bulkEditState, setBulkEditState] = useState(null);
+
+    const categoryNameMap = useMemo(
+        () => new Map((categories || []).map(c => [String(c._id), c.name])),
+        [categories]
+    );
 
     // Live Storewide MRP & Discount Control Bar State
     const [markupPct, setMarkupPct] = useState(() => Number(settings?.globalMarkupPercent || 0));
@@ -220,10 +229,72 @@ export function AdminMenu() {
 
             <AdminCrud
                 title="Product Catalog & Wholesale Inventory"
-                subtitle="Create, edit and manage your school uniform, knitwear, and winter apparel products."
+                subtitle="Select multiple products (e.g. color variants of a sweater) to bulk update sizes & rates in one click, or edit individually."
                 endpoint="menu"
                 headingLabel="Product"
                 fields={fields}
+                selectable={true}
+                customFilter={(x) => !categoryFilter || String(x.category?._id || x.category) === String(categoryFilter)}
+                renderFilterControls={() => (
+                    <select
+                        value={categoryFilter}
+                        onChange={e => setCategoryFilter(e.target.value)}
+                        aria-label="Filter by category"
+                        style={{ padding: '8px 10px', borderRadius: '8px', border: '1px solid #cbd5e1', background: '#ffffff', fontSize: '13px', fontWeight: '600', color: '#334155', maxWidth: '220px' }}
+                    >
+                        <option value="">All Categories</option>
+                        {(categories || []).map(c => (
+                            <option key={c._id} value={c._id}>{c.name}</option>
+                        ))}
+                    </select>
+                )}
+                renderBulkBar={({ selectedItems, filteredItems, allRows, setData, clearSelection, selectFiltered }) => (
+                    <div
+                        style={{
+                            display: 'flex',
+                            justifyContent: 'space-between',
+                            alignItems: 'center',
+                            flexWrap: 'wrap',
+                            gap: '10px',
+                            background: '#eff6ff',
+                            border: '1.5px solid #93c5fd',
+                            borderRadius: '10px',
+                            padding: '10px 14px',
+                            marginBottom: '12px'
+                        }}
+                    >
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
+                            <strong style={{ color: '#1e3a8a', fontSize: '13.5px' }}>
+                                {selectedItems.length} product(s) selected
+                            </strong>
+                            {filteredItems.length > 0 && (
+                                <button
+                                    type="button"
+                                    className="admin-outline-small"
+                                    onClick={selectFiltered}
+                                >
+                                    Select all visible ({filteredItems.length})
+                                </button>
+                            )}
+                            <button
+                                type="button"
+                                className="admin-outline-small"
+                                onClick={clearSelection}
+                                style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}
+                            >
+                                <X size={13} /> Clear
+                            </button>
+                        </div>
+                        <button
+                            type="button"
+                            className="admin-primary"
+                            onClick={() => setBulkEditState({ selectedItems, allRows, setData, clearSelection })}
+                            style={{ gap: '7px' }}
+                        >
+                            <SlidersHorizontal size={16} /> Bulk Update Sizes &amp; Rates ({selectedItems.length})
+                        </button>
+                    </div>
+                )}
                 defaults={{ available: true, published: true, featured: false, popular: false, prepMinutes: 50, mrp: 0, discountPercent: 0, sizeRates: [] }}
                 prepare={(v) => {
                     const cleanRates = (Array.isArray(v.sizeRates) ? v.sizeRates : [])
@@ -262,15 +333,18 @@ export function AdminMenu() {
                 columns={[
                     {
                         label: 'Product',
-                        render: x => (
-                            <div className="table-product">
-                                <img src={x.image || photoFallback} alt="" onError={(e) => { e.target.src = '/vww/branding/Vijay Woollen Works Apparel Solutions.png'; }} />
-                                <div>
-                                    <strong>{x.name}</strong>
-                                    <small>MOQ: {x.prepMinutes || 50} pcs</small>
+                        render: x => {
+                            const catLabel = x.category?.name || categoryNameMap.get(String(x.category?._id || x.category));
+                            return (
+                                <div className="table-product">
+                                    <img src={x.image || photoFallback} alt="" onError={(e) => { e.target.src = '/vww/branding/Vijay Woollen Works Apparel Solutions.png'; }} />
+                                    <div>
+                                        <strong>{x.name}</strong>
+                                        <small>MOQ: {x.prepMinutes || 50} pcs{catLabel ? ` · ${catLabel}` : ''}</small>
+                                    </div>
                                 </div>
-                            </div>
-                        )
+                            );
+                        }
                     },
                     {
                         label: 'Live Wholesale Rate',
@@ -320,6 +394,84 @@ export function AdminMenu() {
                     onClose={() => setBulkOpen(false)}
                     onSuccess={() => {
                         if (typeof reloadFn === 'function') reloadFn();
+                    }}
+                />
+            )}
+
+            {bulkEditState && (
+                <BulkEditProductsModal
+                    selectedItems={bulkEditState.selectedItems}
+                    categories={categories || []}
+                    onClose={() => setBulkEditState(null)}
+                    onApply={({ updates, rateAdjustment }) => {
+                        const { selectedItems, allRows, setData, clearSelection } = bulkEditState;
+                        const targetIds = new Set(selectedItems.map(x => String(x._id)));
+                        const previousSnapshot = allRows;
+                        const adjustVal = (current, mode, amount) => {
+                            const base = Number(current) || 0;
+                            const next = mode === 'percent' ? base * (1 + amount / 100) : base + amount;
+                            return Math.max(0, Math.round(next * 100) / 100);
+                        };
+
+                        setData(prevRows => {
+                            const nextRows = prevRows.map(row => {
+                                if (!targetIds.has(String(row._id))) return row;
+                                const next = { ...row, ...updates };
+                                if (rateAdjustment && rateAdjustment.amount !== 0) {
+                                    const { mode, amount } = rateAdjustment;
+                                    if (updates.sizeRates === undefined && Array.isArray(row.sizeRates) && row.sizeRates.length > 0) {
+                                        const adjRates = row.sizeRates.map(r => ({ ...r, rate: adjustVal(r.rate, mode, amount) }));
+                                        next.sizeRates = adjRates;
+                                        if (updates.price === undefined) {
+                                            next.price = Math.min(...adjRates.map(r => r.rate));
+                                        }
+                                    } else if (updates.price === undefined) {
+                                        next.price = adjustVal(row.price, mode, amount);
+                                    }
+                                }
+                                return next;
+                            });
+                            setCachedFetch('/admin/menu', nextRows);
+                            return nextRows;
+                        });
+
+                        const idsList = [...targetIds];
+                        clearSelection();
+                        setBulkEditState(null);
+
+                        queueBufferedWrite({
+                            key: `PATCH:/admin/menu/bulk:${Date.now()}`,
+                            method: 'PATCH',
+                            url: '/admin/menu/bulk',
+                            payload: {
+                                ids: idsList,
+                                updates,
+                                ...(rateAdjustment ? { rateAdjustment } : {})
+                            },
+                            label: `Bulk update ${idsList.length} product(s)`,
+                            onSynced: (res) => {
+                                clearFetchCache('/products');
+                                clearFetchCache('/categories');
+                                clearFetchCache('/showcase');
+                                const serverDocs = Array.isArray(res?.data) ? res.data : [];
+                                if (serverDocs.length > 0) {
+                                    const byId = new Map(serverDocs.map(d => [String(d._id), d]));
+                                    setData(prevRows => {
+                                        const nextRows = prevRows.map(r => byId.get(String(r._id)) || r);
+                                        setCachedFetch('/admin/menu', nextRows);
+                                        return nextRows;
+                                    });
+                                }
+                            },
+                            onError: () => {
+                                if (Array.isArray(previousSnapshot) && previousSnapshot.length > 0) {
+                                    setData(previousSnapshot);
+                                    setCachedFetch('/admin/menu', previousSnapshot);
+                                }
+                            }
+                        });
+
+                        toast.success(`Updated ${idsList.length} product(s) locally — auto-syncing to server in 20s`);
                     }}
                 />
             )}

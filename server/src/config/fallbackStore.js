@@ -471,6 +471,24 @@ export function getFallbackModel(modelName) {
       return { modifiedCount: res ? 1 : 0, upsertedCount: res && options.upsert ? 1 : 0 };
     },
 
+    async updateMany(query, update) {
+      if (!store) await initFallbackStore();
+      const col = store[modelName] || [];
+      let matchedCount = 0;
+      let modifiedCount = 0;
+      const changes = update.$set || update;
+      const now = new Date().toISOString();
+      for (const item of col) {
+        if (matches(item, query)) {
+          matchedCount++;
+          Object.assign(item, clone(changes), { updatedAt: now });
+          modifiedCount++;
+        }
+      }
+      if (modifiedCount > 0) saveLocalDb();
+      return { matchedCount, modifiedCount };
+    },
+
     async deleteOne(query) {
       if (!store) await initFallbackStore();
       const col = store[modelName] || [];

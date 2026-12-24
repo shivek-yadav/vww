@@ -18,10 +18,109 @@ export const safeDate = (x) => x ? new Date(x).toLocaleString('en-IN', { dateSty
 export function AdminHeading({ title, subtitle, action }) { return <div className="admin-heading"><div><h1>{title}</h1><p>{subtitle}</p></div>{action}</div>; }
 export function Card({ children, title, action }) { return <section className="admin-card"><div className="admin-card-head"><h3>{title}</h3>{action}</div>{children}</section>; }
 export function IconButton({ icon: Icon, label, onClick, danger = false }) { return <button className={`table-action ${danger ? 'danger' : ''}`} onClick={onClick} title={label} type="button"><Icon size={17}/></button>; }
-export function AdminTable({ columns, rows, empty = 'No records available' }) { return <div className="table-scroll"><table className="admin-table"><thead><tr>{columns.map(c => <th key={c.key || c.label}>{c.label}</th>)}</tr></thead><tbody>{rows.length ? rows.map((row, index) => <tr key={row._id || row.id || index}>{columns.map(c => <td key={c.key || c.label}>{c.render ? c.render(row) : String(row[c.key] ?? '—')}</td>)}</tr>) : <tr><td colSpan={columns.length} className="no-results">{empty}</td></tr>}</tbody></table></div>; }
-export function AdminCrud({ title, subtitle, endpoint, fields, columns, defaults = {}, prepare = (v) => v, headingLabel, extraActions }) {
-    const { data, loading, error, reload, setData } = useFetch(`/admin/${endpoint}`), [editing, setEditing] = useState(null), [form, setForm] = useState(null), [busy, setBusy] = useState(false), [search, setSearch] = useState('');
-    const filtered = data.filter(x => JSON.stringify(x).toLowerCase().includes(search.toLowerCase()));
+export function AdminTable({
+    columns,
+    rows,
+    empty = 'No records available',
+    selectable = false,
+    selectedIds = [],
+    onToggleRow,
+    onToggleAll
+}) {
+    const selectedSet = new Set((selectedIds || []).map(String));
+    const visibleIds = rows.map(r => String(r._id || r.id || '')).filter(Boolean);
+    const allVisibleSelected = visibleIds.length > 0 && visibleIds.every(id => selectedSet.has(id));
+    const someVisibleSelected = visibleIds.some(id => selectedSet.has(id)) && !allVisibleSelected;
+
+    return (
+        <div className="table-scroll">
+            <table className="admin-table">
+                <thead>
+                    <tr>
+                        {selectable && (
+                            <th style={{ width: '42px', textAlign: 'center' }}>
+                                <input
+                                    type="checkbox"
+                                    aria-label="Select all visible items"
+                                    checked={allVisibleSelected}
+                                    ref={(el) => { if (el) el.indeterminate = someVisibleSelected; }}
+                                    onChange={() => onToggleAll?.(visibleIds, allVisibleSelected)}
+                                    style={{ width: '16px', height: '16px', cursor: 'pointer', accentColor: '#1e3a8a' }}
+                                />
+                            </th>
+                        )}
+                        {columns.map(c => <th key={c.key || c.label}>{c.label}</th>)}
+                    </tr>
+                </thead>
+                <tbody>
+                    {rows.length ? rows.map((row, index) => {
+                        const rowId = String(row._id || row.id || '');
+                        const isSelected = selectable && rowId && selectedSet.has(rowId);
+                        return (
+                            <tr
+                                key={rowId || index}
+                                style={isSelected ? { background: '#eff6ff' } : undefined}
+                            >
+                                {selectable && (
+                                    <td style={{ textAlign: 'center' }}>
+                                        <input
+                                            type="checkbox"
+                                            aria-label={`Select ${row.name || row.title || 'item'}`}
+                                            checked={isSelected}
+                                            onChange={() => rowId && onToggleRow?.(rowId)}
+                                            style={{ width: '16px', height: '16px', cursor: 'pointer', accentColor: '#1e3a8a' }}
+                                        />
+                                    </td>
+                                )}
+                                {columns.map(c => <td key={c.key || c.label}>{c.render ? c.render(row) : String(row[c.key] ?? '—')}</td>)}
+                            </tr>
+                        );
+                    }) : (
+                        <tr>
+                            <td colSpan={columns.length + (selectable ? 1 : 0)} className="no-results">{empty}</td>
+                        </tr>
+                    )}
+                </tbody>
+            </table>
+        </div>
+    );
+}
+
+export function AdminCrud({
+    title,
+    subtitle,
+    endpoint,
+    fields,
+    columns,
+    defaults = {},
+    prepare = (v) => v,
+    headingLabel,
+    extraActions,
+    selectable = false,
+    customFilter = null,
+    renderFilterControls = null,
+    renderBulkBar = null
+}) {
+    const { data, loading, error, reload, setData } = useFetch(`/admin/${endpoint}`), [editing, setEditing] = useState(null), [form, setForm] = useState(null), [busy, setBusy] = useState(false), [search, setSearch] = useState(''), [selectedIds, setSelectedIds] = useState([]);
+    const filtered = data.filter(x => {
+        if (typeof customFilter === 'function' && !customFilter(x)) return false;
+        return JSON.stringify(x).toLowerCase().includes(search.toLowerCase());
+    });
+    const toggleRow = (id) => {
+        const key = String(id);
+        setSelectedIds(prev => prev.includes(key) ? prev.filter(x => x !== key) : [...prev, key]);
+    };
+    const toggleAllVisible = (visibleIds, allSelected) => {
+        const visSet = new Set(visibleIds.map(String));
+        setSelectedIds(prev => {
+            if (allSelected) return prev.filter(id => !visSet.has(String(id)));
+            const next = new Set(prev.map(String));
+            visibleIds.forEach(id => next.add(String(id)));
+            return [...next];
+        });
+    };
+    const clearSelection = () => setSelectedIds([]);
+    const selectedItems = data.filter(x => selectedIds.includes(String(x._id || x.id)));
     const open = (record) => { setEditing(record || null); setForm(record ? Object.fromEntries(fields.map(f => [f.key, record[f.key] ?? (f.type === 'boolean' ? false : '')])) : { ...Object.fromEntries(fields.map(f => [f.key, f.type === 'boolean' ? false : ''])), ...defaults }); };
     const save = async (e) => {
         e.preventDefault();
@@ -98,6 +197,7 @@ export function AdminCrud({ title, subtitle, endpoint, fields, columns, defaults
             setCachedFetch(`/admin/${endpoint}`, next);
             return next;
         });
+        setSelectedIds(prev => prev.filter(id => String(id) !== String(targetId)));
         queueBufferedWrite({
             key: `DELETE:/admin/${endpoint}/${targetId}`,
             method: 'DELETE',
@@ -117,7 +217,54 @@ export function AdminCrud({ title, subtitle, endpoint, fields, columns, defaults
         });
         toast.success('Removed — auto-syncing to server in 20s');
     };
-    return <><AdminHeading title={title} subtitle={subtitle} action={<div style={{ display: 'flex', flexWrap: 'wrap', gap: '10px', alignItems: 'center' }}>{typeof extraActions === 'function' ? extraActions({ reload, rows: data }) : extraActions}<button className="admin-primary" onClick={() => open(null)}><Plus size={18}/> Add {headingLabel || 'New'}</button></div>}/><Card title={`${title} (${filtered.length})`} action={<label className="admin-search"><Search size={16}/><input value={search} onChange={e => setSearch(e.target.value)} placeholder="Search records..."/></label>}>{loading ? <Loading /> : error ? <Empty text={error}/> : <AdminTable rows={filtered} columns={[...columns, { label: 'Actions', render: x => <div className="table-actions"><IconButton icon={Pencil} label="Edit" onClick={() => open(x)}/><IconButton icon={Trash2} label="Delete" danger onClick={() => remove(x)}/></div> }]} empty="No records yet. Create your first one."/>}</Card>{form && <Modal title={editing ? `Edit ${headingLabel || 'Record'}` : `Add ${headingLabel || 'Record'}`} onClose={() => setForm(null)}><form className="form-stack" onSubmit={save}>{fields.map(f => <Field key={f.key} field={f} value={form[f.key]} onChange={v => setForm(x => ({ ...x, [f.key]: v }))} onUpload={fileId => setForm(x => ({ ...x, imageFileId: fileId }))}/>)}<div className="modal-actions"><button type="button" className="admin-secondary" onClick={() => setForm(null)}>Cancel</button><button disabled={busy} className="admin-primary" type="submit"><Save size={17}/> {busy ? 'Saving...' : 'Save Changes'}</button></div></form></Modal>}</>;
+    return (
+        <>
+            <AdminHeading
+                title={title}
+                subtitle={subtitle}
+                action={
+                    <div style={{ display: 'flex', flexWrap: 'wrap', gap: '10px', alignItems: 'center' }}>
+                        {typeof extraActions === 'function' ? extraActions({ reload, rows: data, setData, selectedIds, clearSelection }) : extraActions}
+                        <button className="admin-primary" onClick={() => open(null)}><Plus size={18}/> Add {headingLabel || 'New'}</button>
+                    </div>
+                }
+            />
+            <Card
+                title={`${title} (${filtered.length})`}
+                action={
+                    <div style={{ display: 'flex', flexWrap: 'wrap', gap: '10px', alignItems: 'center' }}>
+                        {typeof renderFilterControls === 'function' ? renderFilterControls({ rows: data, filtered, toggleAllVisible, clearSelection }) : null}
+                        <label className="admin-search"><Search size={16}/><input value={search} onChange={e => setSearch(e.target.value)} placeholder="Search records..."/></label>
+                    </div>
+                }
+            >
+                {selectable && typeof renderBulkBar === 'function' && selectedItems.length > 0 && (
+                    renderBulkBar({
+                        selectedIds,
+                        selectedItems,
+                        filteredItems: filtered,
+                        allRows: data,
+                        setData,
+                        reload,
+                        clearSelection,
+                        selectFiltered: () => toggleAllVisible(filtered.map(r => String(r._id || r.id)), false)
+                    })
+                )}
+                {loading ? <Loading /> : error ? <Empty text={error}/> : (
+                    <AdminTable
+                        rows={filtered}
+                        selectable={selectable}
+                        selectedIds={selectedIds}
+                        onToggleRow={toggleRow}
+                        onToggleAll={toggleAllVisible}
+                        columns={[...columns, { label: 'Actions', render: x => <div className="table-actions"><IconButton icon={Pencil} label="Edit" onClick={() => open(x)}/><IconButton icon={Trash2} label="Delete" danger onClick={() => remove(x)}/></div> }]}
+                        empty="No records yet. Create your first one."
+                    />
+                )}
+            </Card>
+            {form && <Modal title={editing ? `Edit ${headingLabel || 'Record'}` : `Add ${headingLabel || 'Record'}`} onClose={() => setForm(null)}><form className="form-stack" onSubmit={save}>{fields.map(f => <Field key={f.key} field={f} value={form[f.key]} onChange={v => setForm(x => ({ ...x, [f.key]: v }))} onUpload={fileId => setForm(x => ({ ...x, imageFileId: fileId }))}/>)}<div className="modal-actions"><button type="button" className="admin-secondary" onClick={() => setForm(null)}>Cancel</button><button disabled={busy} className="admin-primary" type="submit"><Save size={17}/> {busy ? 'Saving...' : 'Save Changes'}</button></div></form></Modal>}
+        </>
+    );
 }
 export function Modal({ title, children, onClose, wide = false }) {
     return <div className="modal-overlay" onMouseDown={e => {
@@ -164,7 +311,7 @@ const ADULT_SIZE_SCALE = [
     { size: '3XL (46)', chest: 'Chest 46"' }
 ];
 
-function SizeRatesField({ label, value, onChange }) {
+export function SizeRatesField({ label, value, onChange }) {
     const rows = Array.isArray(value) ? value : [];
     const [calcMode, setCalcMode] = useState('generate'); // 'generate' | 'adjust'
     const [scale, setScale] = useState('numeric'); // 'numeric' | 'alpha'
