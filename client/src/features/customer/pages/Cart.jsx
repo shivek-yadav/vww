@@ -356,7 +356,7 @@ export function Cart() {
                                     </div>
                                     <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                                         <Truck size={15} color="#d97706" />
-                                        <span>Multi-Delivery: <strong>Xpressbees · Allcargo · Delhivery · BRL Logistic · VRL</strong></span>
+                                        <span>Pan-India transport bilty & road freight dispatch</span>
                                     </div>
                                 </div>
                             </aside>
