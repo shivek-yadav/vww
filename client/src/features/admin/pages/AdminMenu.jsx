@@ -1,5 +1,5 @@
 import { useState, useEffect, useMemo } from 'react';
-import { Upload, Download, Tag, Sparkles, SlidersHorizontal, X } from 'lucide-react';
+import { Upload, Download, Tag, Sparkles, SlidersHorizontal, X, Trash2 } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { api, money, photoFallback } from '../../../api';
 import { useApp } from '../../../context/AppContext';
@@ -7,6 +7,7 @@ import { Status, useFetch } from '../../../components/UI';
 import { text, boolean, AdminCrud } from '../components/AdminShared';
 import { BulkProductUploadModal } from '../components/BulkProductUploadModal';
 import { BulkEditProductsModal } from '../components/BulkEditProductsModal';
+import { SettingsOtpModal } from '../components/SettingsOtpModal';
 import { computeProductPricing } from '../../../utils/pricing';
 import { queueBufferedWrite } from '../../../utils/syncQueue';
 import { clearFetchCache, setCachedFetch } from '../../../utils/fetchCache';
@@ -18,6 +19,7 @@ export function AdminMenu() {
     const [reloadFn, setReloadFn] = useState(null);
     const [categoryFilter, setCategoryFilter] = useState('');
     const [bulkEditState, setBulkEditState] = useState(null);
+    const [pendingGlobalPricing, setPendingGlobalPricing] = useState(null);
 
     const categoryNameMap = useMemo(
         () => new Map((categories || []).map(c => [String(c._id), c.name])),
@@ -37,35 +39,91 @@ export function AdminMenu() {
     const applyGlobalPricing = (nextMarkup, nextDiscount) => {
         const cleanMarkup = Math.min(300, Math.max(0, Number(nextMarkup) || 0));
         const cleanDiscount = Math.min(90, Math.max(0, Number(nextDiscount) || 0));
-        setMarkupPct(cleanMarkup);
-        setDiscountPct(cleanDiscount);
-        setSettings(s => ({
-            ...s,
-            globalMarkupPercent: cleanMarkup,
-            globalDiscountPercent: cleanDiscount
-        }));
+        setPendingGlobalPricing({
+            markup: cleanMarkup,
+            discount: cleanDiscount,
+            summary: `Storewide Pricing (+${cleanMarkup}% MRP, ${cleanDiscount}% OFF)`
+        });
+    };
+
+    const handleGlobalPricingOtpVerified = async (otp) => {
+        if (!pendingGlobalPricing) return;
+        setSavingGlobal(true);
+        try {
+            const res = await api.patch('/admin/settings', {
+                globalMarkupPercent: pendingGlobalPricing.markup,
+                globalDiscountPercent: pendingGlobalPricing.discount,
+                settingsOtp: otp
+            });
+            setMarkupPct(pendingGlobalPricing.markup);
+            setDiscountPct(pendingGlobalPricing.discount);
+            if (res.data?.data) {
+                setSettings(s => ({ ...s, ...res.data.data }));
+            } else {
+                setSettings(s => ({
+                    ...s,
+                    globalMarkupPercent: pendingGlobalPricing.markup,
+                    globalDiscountPercent: pendingGlobalPricing.discount
+                }));
+            }
+            toast.success('Storewide pricing verified & updated!');
+            setPendingGlobalPricing(null);
+        } catch (err) {
+            toast.error(err.message || 'Failed to update storewide pricing');
+        } finally {
+            setSavingGlobal(false);
+        }
+    };
+
+    const handleBulkDelete = ({ selectedItems, allRows, setData, clearSelection }) => {
+        if (!selectedItems.length) return;
+        if (!window.confirm(`Delete ${selectedItems.length} selected product(s)? Items with existing order history will be skipped automatically.`)) {
+            return;
+        }
+        const targetIds = selectedItems.map(x => String(x._id));
+        const targetSet = new Set(targetIds);
+        const previousSnapshot = allRows;
+
+        setData(prevRows => {
+            const nextRows = prevRows.filter(r => !targetSet.has(String(r._id)));
+            setCachedFetch('/admin/menu', nextRows);
+            return nextRows;
+        });
+        clearSelection();
 
         queueBufferedWrite({
-            key: 'PATCH:/admin/settings',
-            method: 'PATCH',
-            url: '/admin/settings',
-            payload: {
-                globalMarkupPercent: cleanMarkup,
-                globalDiscountPercent: cleanDiscount
-            },
-            label: `Pricing (${cleanDiscount}% OFF)`,
+            key: `POST:/admin/menu/bulk-delete:${Date.now()}`,
+            method: 'POST',
+            url: '/admin/menu/bulk-delete',
+            payload: { ids: targetIds },
+            label: `Delete ${targetIds.length} product(s)`,
             onSynced: (res) => {
-                if (res?.data) {
-                    setSettings(s => ({ ...s, ...res.data }));
+                clearFetchCache('/products');
+                clearFetchCache('/categories');
+                clearFetchCache('/showcase');
+                const blocked = Array.isArray(res?.blocked) ? res.blocked : [];
+                if (blocked.length > 0 && Array.isArray(previousSnapshot)) {
+                    const blockedIds = new Set(blocked.map(b => String(b.id)));
+                    const restoreDocs = previousSnapshot.filter(r => blockedIds.has(String(r._id)));
+                    if (restoreDocs.length > 0) {
+                        setData(prevRows => {
+                            const nextRows = [...restoreDocs, ...prevRows];
+                            setCachedFetch('/admin/menu', nextRows);
+                            return nextRows;
+                        });
+                    }
+                    toast.error(`${blocked.length} product(s) kept because they exist in past orders (unpublish instead).`);
+                }
+            },
+            onError: () => {
+                if (Array.isArray(previousSnapshot) && previousSnapshot.length > 0) {
+                    setData(previousSnapshot);
+                    setCachedFetch('/admin/menu', previousSnapshot);
                 }
             }
         });
 
-        toast.success(
-            cleanDiscount > 0 || cleanMarkup > 0
-                ? `Buffered locally (${cleanMarkup > 0 ? `+${cleanMarkup}% MRP, ` : ''}${cleanDiscount}% OFF) — auto-pushing to server in 20s`
-                : 'Reset buffered locally — auto-pushing to server in 20s'
-        );
+        toast.success(`Removed ${targetIds.length} product(s) — auto-syncing to server in 20s`);
     };
 
     const previewPricing = computeProductPricing(
@@ -285,14 +343,35 @@ export function AdminMenu() {
                                 <X size={13} /> Clear
                             </button>
                         </div>
-                        <button
-                            type="button"
-                            className="admin-primary"
-                            onClick={() => setBulkEditState({ selectedItems, allRows, setData, clearSelection })}
-                            style={{ gap: '7px' }}
-                        >
-                            <SlidersHorizontal size={16} /> Bulk Update Sizes &amp; Rates ({selectedItems.length})
-                        </button>
+                        <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+                            <button
+                                type="button"
+                                className="admin-primary"
+                                onClick={() => setBulkEditState({ selectedItems, allRows, setData, clearSelection })}
+                                style={{ gap: '7px' }}
+                            >
+                                <SlidersHorizontal size={16} /> Bulk Update Sizes &amp; Rates ({selectedItems.length})
+                            </button>
+                            <button
+                                type="button"
+                                onClick={() => handleBulkDelete({ selectedItems, allRows, setData, clearSelection })}
+                                style={{
+                                    display: 'inline-flex',
+                                    alignItems: 'center',
+                                    gap: '6px',
+                                    background: '#dc2626',
+                                    color: '#ffffff',
+                                    border: 'none',
+                                    borderRadius: '8px',
+                                    padding: '9px 14px',
+                                    fontSize: '13px',
+                                    fontWeight: '700',
+                                    cursor: 'pointer'
+                                }}
+                            >
+                                <Trash2 size={15} /> Delete Selected ({selectedItems.length})
+                            </button>
+                        </div>
                     </div>
                 )}
                 defaults={{ available: true, published: true, featured: false, popular: false, prepMinutes: 50, mrp: 0, discountPercent: 0, sizeRates: [] }}
@@ -475,6 +554,13 @@ export function AdminMenu() {
                     }}
                 />
             )}
+
+            <SettingsOtpModal
+                isOpen={Boolean(pendingGlobalPricing)}
+                actionSummary={pendingGlobalPricing?.summary}
+                onClose={() => setPendingGlobalPricing(null)}
+                onVerified={handleGlobalPricingOtpVerified}
+            />
         </>
     );
 }

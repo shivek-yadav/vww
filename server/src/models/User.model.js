@@ -20,6 +20,16 @@ const userSchema = new Schema({
     resetOtp: { type: String, select: false },
     resetTokenHash: { type: String, select: false }, 
     resetExpiresAt: Date, 
+    adminSecurityQuestions: {
+        type: [{
+            question: { type: String, required: true, trim: true },
+            answerHash: { type: String, required: true }
+        }],
+        select: false,
+        default: []
+    },
+    adminSettingsOtpHash: { type: String, select: false },
+    adminSettingsOtpExpiresAt: Date,
     lastLogin: Date, 
     sessionVersion: { type: Number, default: 0 } 
 }, config);

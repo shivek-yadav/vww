@@ -284,6 +284,55 @@ export const patch_menu_bulk = async (req, res) => {
         data: updatedDocs
     });
 };
+
+/** Bulk delete selected products from catalog, skipping items referenced in existing orders. */
+export const delete_menu_bulk = async (req, res) => {
+    const body = parse(z.object({
+        ids: z.array(z.string().trim()).min(1, 'Select at least 1 product to delete').max(200, 'Maximum 200 products per batch')
+    }), req.body || {});
+
+    const uniqueIds = [...new Set(body.ids)].filter(validId);
+    ensure(uniqueIds.length > 0, 400, 'No valid product IDs provided');
+
+    const targets = await MenuItem.find({ _id: { $in: uniqueIds } }).lean();
+    ensure(targets.length > 0, 404, 'No matching products found');
+
+    const deletableIds = [];
+    const blocked = [];
+
+    for (const item of targets) {
+        const hasOrder = await Order.exists({
+            $or: [{ 'items.product': item._id }, { 'items.menuItem': item._id }]
+        });
+        if (hasOrder) {
+            blocked.push({ id: String(item._id), name: item.name, reason: 'Referenced in existing order history (unpublish instead)' });
+        } else {
+            deletableIds.push(String(item._id));
+        }
+    }
+
+    if (deletableIds.length > 0) {
+        await MenuItem.deleteMany({ _id: { $in: deletableIds } });
+        await log(req, 'bulk_delete', 'menu', `${deletableIds.length} product(s) deleted`);
+    }
+
+    if (deletableIds.length === 0 && blocked.length > 0) {
+        return res.status(409).json({
+            message: `${blocked.length} selected product(s) have existing order history; unpublish them instead of deleting.`,
+            deletedIds: [],
+            blocked
+        });
+    }
+
+    res.json({
+        message: blocked.length > 0
+            ? `Deleted ${deletableIds.length} product(s); ${blocked.length} skipped (order history exists).`
+            : `Deleted ${deletableIds.length} product(s) successfully.`,
+        deletedCount: deletableIds.length,
+        deletedIds: deletableIds,
+        blocked
+    });
+};
 const normalizeSizeRates = (raw) => {
     if (!Array.isArray(raw)) return [];
     const cleaned = [];

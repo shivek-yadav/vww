@@ -24,6 +24,9 @@ export const clean = (doc) => {
         resetExpiresAt,
         emailVerificationOtp,
         emailVerificationExpiresAt,
+        adminSecurityQuestions,
+        adminSettingsOtpHash,
+        adminSettingsOtpExpiresAt,
         ...safe
     } = d;
     return { id: String(_id), ...safe };

@@ -213,6 +213,19 @@ function matches(item, query) {
       if (!value.some(sub => matches(item, sub))) return false;
       continue;
     }
+    if (key.includes('.') && !(key in item)) {
+      const [head, ...rest] = key.split('.');
+      const arrOrObj = item[head];
+      const subKey = rest.join('.');
+      if (Array.isArray(arrOrObj)) {
+        if (!arrOrObj.some(el => el && matches(el, { [subKey]: value }))) return false;
+        continue;
+      }
+      if (arrOrObj && typeof arrOrObj === 'object') {
+        if (!matches(arrOrObj, { [subKey]: value })) return false;
+        continue;
+      }
+    }
     const itemVal = item[key];
     if (value && typeof value === 'object' && !Array.isArray(value)) {
       if ('$in' in value) {

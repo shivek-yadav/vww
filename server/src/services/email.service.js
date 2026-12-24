@@ -387,3 +387,36 @@ export async function sendAdminCreatedAccountEmail({ toEmail, name, orgName, pas
 
     return result;
 }
+
+/**
+ * Sends a 6-digit security OTP to Admin's email before applying Factory Settings or Login Question changes.
+ */
+export async function sendAdminSettingsOtpEmail(toEmail, name, otp, actionSummary = 'Admin Settings Update') {
+    const subject = `[Vijay Woollen Work Security] ${otp} is your Admin Verification OTP`;
+    const text = `Admin Security Verification (${actionSummary}): Your 6-digit OTP code is ${otp}. Valid for 10 minutes. Do not share this code.`;
+    const html = getEmailTemplate({
+        title: 'Admin Security Verification - Vijay Woollen Work',
+        headline: 'Admin Settings / Security OTP',
+        name: name || 'Administrator',
+        message: `A sensitive configuration update (${actionSummary}) was requested in the Vijay Woollen Work Admin Console. Enter the 6-digit OTP code below to authorize this change:`,
+        otp,
+        note: 'Security Alert: This code expires in 10 minutes. If you did not initiate this change, do not share this OTP and review your admin activity log immediately.'
+    });
+
+    const result = await dispatchEmail({
+        to: toEmail,
+        subject,
+        text,
+        html,
+        fallbackLog: () => {
+            console.log(`\n======================================================`);
+            console.log(`[EMAIL SERVICE DEV/FALLBACK]`);
+            console.log(`Type: ADMIN SECURITY OTP (${actionSummary})`);
+            console.log(`To: ${toEmail}`);
+            console.log(`OTP Code: >>> ${otp} <<< (Valid for 10 minutes)`);
+            console.log(`======================================================\n`);
+        }
+    });
+
+    return result.fallback ? { ...result, ...(process.env.NODE_ENV !== 'production' ? { otp } : {}) } : result;
+}

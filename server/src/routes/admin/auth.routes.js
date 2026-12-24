@@ -1,9 +1,12 @@
 import { Router } from 'express';
 import { requireAuth, requireAdmin } from '../../middlewares/auth.middleware.js';
 import rateLimit from 'express-rate-limit';
-const loginLimiter = rateLimit({ windowMs: 15 * 60 * 1000, limit: 10, message: { message: 'Too many login attempts' } });
+const loginLimiter = rateLimit({ windowMs: 15 * 60 * 1000, limit: 15, message: { message: 'Too many login attempts' } });
 import * as controller from '../../controllers/admin/auth.controller.js';
 const router = Router();
 router.post('/auth/login', loginLimiter, controller.post_auth_login);
+router.post('/auth/verify-questions', loginLimiter, controller.post_auth_verify_questions);
+router.post('/auth/setup-questions', loginLimiter, controller.post_auth_setup_questions);
+router.post('/auth/request-question-reset-otp', loginLimiter, controller.post_auth_request_question_reset_otp);
 router.get('/auth/me', requireAuth, requireAdmin, controller.get_auth_me);
 export default router;

@@ -299,12 +299,67 @@ test('Admin CMS, Settings, and Gallery reject javascript: URLs and invalid slugs
         isEmailVerified: true
     });
 
-    const loginRes = await request('/api/v1/admin/auth/login', {
+    const secQ1 = 'What is your factory city?';
+    const secA1 = 'Ludhiana';
+    const secQ2 = 'What is your lucky wool number?';
+    const secA2 = '786';
+
+    async function loginSecAdmin() {
+        const step1 = await request('/api/v1/admin/auth/login', {
+            method: 'POST',
+            body: { email: adminEmail, password: adminPass }
+        });
+        assert.equal(step1.status, 200);
+        assert.equal(step1.json.token, undefined, 'Admin login step 1 must NOT issue session token before 2 security questions');
+        if (step1.json.requiresSecuritySetup) {
+            const setup = await request('/api/v1/admin/auth/setup-questions', {
+                method: 'POST',
+                body: {
+                    challengeToken: step1.json.challengeToken,
+                    questions: [
+                        { question: secQ1, answer: secA1 },
+                        { question: secQ2, answer: secA2 }
+                    ]
+                }
+            });
+            assert.equal(setup.status, 200);
+            assert.ok(setup.json.token);
+            return setup.json.token;
+        }
+        assert.equal(step1.json.requiresSecurityQuestions, true);
+        const step2 = await request('/api/v1/admin/auth/verify-questions', {
+            method: 'POST',
+            body: {
+                challengeToken: step1.json.challengeToken,
+                answers: [secA1, secA2]
+            }
+        });
+        assert.equal(step2.status, 200);
+        assert.ok(step2.json.token);
+        return step2.json.token;
+    }
+
+    // First-time setup + verify wrong security answer rejection
+    const adminToken = await loginSecAdmin();
+    const challengeProbe = await request('/api/v1/admin/auth/login', {
         method: 'POST',
         body: { email: adminEmail, password: adminPass }
     });
-    assert.equal(loginRes.status, 200);
-    const adminToken = loginRes.json.token;
+    assert.equal(challengeProbe.json.requiresSecurityQuestions, true);
+    const wrongAns = await request('/api/v1/admin/auth/verify-questions', {
+        method: 'POST',
+        body: { challengeToken: challengeProbe.json.challengeToken, answers: ['WrongCity', '000'] }
+    });
+    assert.equal(wrongAns.status, 401);
+    assert.equal(wrongAns.json.token, undefined);
+
+    // Settings update without Email OTP must fail
+    const noOtpSettings = await request('/api/v1/admin/settings', {
+        method: 'PATCH',
+        token: adminToken,
+        body: { reservationMaxGuests: 500 }
+    });
+    assert.equal(noOtpSettings.status, 400);
 
     // Unsafe URLs rejected
     const badSettings = await request('/api/v1/admin/settings', {
@@ -328,11 +383,20 @@ test('Admin CMS, Settings, and Gallery reject javascript: URLs and invalid slugs
     });
     assert.equal(badGallery.status, 400);
 
-    // Valid youtube URL and reservationMaxGuests=500 succeed
+    // Request Email OTP -> verify valid youtube URL and reservationMaxGuests=500 succeed
+    const otpReq = await request('/api/v1/admin/settings/request-otp', {
+        method: 'POST',
+        token: adminToken,
+        body: { summary: 'Test Settings Update' }
+    });
+    assert.equal(otpReq.status, 200);
+    assert.ok(otpReq.json.devOtp);
+
     const goodSettings = await request('/api/v1/admin/settings', {
         method: 'PATCH',
         token: adminToken,
         body: {
+            settingsOtp: otpReq.json.devOtp,
             youtube: 'https://www.youtube.com/@vijaywoollenwork',
             reservationMaxGuests: 500
         }
@@ -342,15 +406,23 @@ test('Admin CMS, Settings, and Gallery reject javascript: URLs and invalid slugs
     assert.equal(goodSettings.json.data.reservationMaxGuests, 500);
 });
 
-test('Admin can create verified client without OTP, link/manage orders & documents, and client views them after login', async () => {
-    const adminPass = 'AdminSecTest@2026!';
-    const adminEmail = 'secadmin@test.local';
-    const adminLogin = await request('/api/v1/admin/auth/login', {
+async function getAdminToken(email = 'secadmin@test.local', password = 'AdminSecTest@2026!') {
+    const s1 = await request('/api/v1/admin/auth/login', {
         method: 'POST',
-        body: { email: adminEmail, password: adminPass }
+        body: { email, password }
     });
-    assert.equal(adminLogin.status, 200);
-    const adminToken = adminLogin.json.token;
+    assert.equal(s1.status, 200);
+    assert.equal(s1.json.requiresSecurityQuestions, true);
+    const s2 = await request('/api/v1/admin/auth/verify-questions', {
+        method: 'POST',
+        body: { challengeToken: s1.json.challengeToken, answers: ['ludhiana', '786'] }
+    });
+    assert.equal(s2.status, 200);
+    return s2.json.token;
+}
+
+test('Admin can create verified client without OTP, link/manage orders & documents, and client views them after login', async () => {
+    const adminToken = await getAdminToken();
 
     // 1. Seed a guest wholesale order matching the client email before profile creation
     const guestOrder = await request('/api/v1/wholesale-orders', {
@@ -486,20 +558,21 @@ test('Admin can create verified client without OTP, link/manage orders & documen
 });
 
 test('Storewide MRP markup & global/item discount pricing applies authoritatively to public settings and orders', async () => {
-    const adminPass = 'AdminSecTest@2026!';
-    const adminEmail = 'secadmin@test.local';
-    const adminLogin = await request('/api/v1/admin/auth/login', {
-        method: 'POST',
-        body: { email: adminEmail, password: adminPass }
-    });
-    assert.equal(adminLogin.status, 200);
-    const adminToken = adminLogin.json.token;
+    const adminToken = await getAdminToken();
 
-    // 1. Set 20% MRP markup and 2% storewide discount (base sweater = 145 -> 2% off = 142, MRP = 174)
+    // 1. Request Email OTP & set 20% MRP markup and 2% storewide discount (base sweater = 145 -> 2% off = 142, MRP = 174)
+    const otpReq1 = await request('/api/v1/admin/settings/request-otp', {
+        method: 'POST',
+        token: adminToken,
+        body: { summary: 'Apply 20% MRP & 2% Discount' }
+    });
+    assert.equal(otpReq1.status, 200);
+
     const setDiscount = await request('/api/v1/admin/settings', {
         method: 'PATCH',
         token: adminToken,
         body: {
+            settingsOtp: otpReq1.json.devOtp,
             globalMarkupPercent: 20,
             globalDiscountPercent: 2
         }
@@ -529,11 +602,17 @@ test('Storewide MRP markup & global/item discount pricing applies authoritativel
     assert.equal(orderRes.json.data.items[0].price, 142);
     assert.equal(orderRes.json.data.subtotal, 7100);
 
-    // 3. Reset storewide markup & discount cleanly back to 0%
+    // 3. Reset storewide markup & discount cleanly back to 0% via fresh Email OTP
+    const otpReq2 = await request('/api/v1/admin/settings/request-otp', {
+        method: 'POST',
+        token: adminToken,
+        body: { summary: 'Reset Storewide Pricing' }
+    });
     const resetRes = await request('/api/v1/admin/settings', {
         method: 'PATCH',
         token: adminToken,
         body: {
+            settingsOtp: otpReq2.json.devOtp,
             globalMarkupPercent: 0,
             globalDiscountPercent: 0
         }
@@ -542,14 +621,7 @@ test('Storewide MRP markup & global/item discount pricing applies authoritativel
 });
 
 test('Size-wise product rates compute exact mixed-size order totals on server', async () => {
-    const adminPass = 'AdminSecTest@2026!';
-    const adminEmail = 'secadmin@test.local';
-    const adminLogin = await request('/api/v1/admin/auth/login', {
-        method: 'POST',
-        body: { email: adminEmail, password: adminPass }
-    });
-    assert.equal(adminLogin.status, 200);
-    const adminToken = adminLogin.json.token;
+    const adminToken = await getAdminToken();
 
     // 1. Admin creates product with explicit sizeRates (Size 24: 135, Size 28: 160)
     const createProd = await request('/api/v1/admin/menu', {
@@ -597,12 +669,7 @@ test('Size-wise product rates compute exact mixed-size order totals on server', 
 });
 
 test('Admin bulk menu update updates sizeRates, price & MOQ on selected variants without changing names', async () => {
-    const adminLogin = await request('/api/v1/admin/auth/login', {
-        method: 'POST',
-        body: { email: 'secadmin@test.local', password: 'AdminSecTest@2026!' }
-    });
-    assert.equal(adminLogin.status, 200);
-    const adminToken = adminLogin.json.token;
+    const adminToken = await getAdminToken();
 
     const p1 = await request('/api/v1/admin/menu', {
         method: 'POST',
@@ -674,4 +741,15 @@ test('Admin bulk menu update updates sizeRates, price & MOQ on selected variants
     assert.equal(adj1.price, 160);
     assert.equal(adj2.sizeRates[0].rate, 160);
     assert.equal(adj2.sizeRates[1].rate, 180);
+
+    // 3. Bulk delete both test items cleanly and confirm order-referenced product ('671600000000000000000001') is protected
+    const bulkDelRes = await request('/api/v1/admin/menu/bulk-delete', {
+        method: 'POST',
+        token: adminToken,
+        body: { ids: [id1, id2, '671600000000000000000001'] }
+    });
+    assert.equal(bulkDelRes.status, 200);
+    assert.equal(bulkDelRes.json.deletedCount, 2);
+    assert.equal(bulkDelRes.json.blocked.length, 1);
+    assert.equal(bulkDelRes.json.blocked[0].id, '671600000000000000000001');
 });

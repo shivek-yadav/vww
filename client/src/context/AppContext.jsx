@@ -131,18 +131,28 @@ export function AppProvider({ children }) {
         setCoupon(null);
     };
 
+    const completeAuthSession = (authData) => {
+        if (authData?.token) {
+            localStorage.setItem('vww_token', authData.token);
+            localStorage.removeItem('dakshayani_token');
+        }
+        if (authData?.user) {
+            setUser(authData.user);
+        }
+        return authData?.user;
+    };
+
     const login = async (data, isAdmin = false) => {
         const endpoint = isAdmin ? '/admin/auth/login' : '/auth/login';
         const result = await api.post(endpoint, data);
-        if (result.data.requiresVerification) {
+        if (
+            result.data.requiresVerification ||
+            result.data.requiresSecurityQuestions ||
+            result.data.requiresSecuritySetup
+        ) {
             return result.data;
         }
-        if (result.data.token) {
-            localStorage.setItem('vww_token', result.data.token);
-            localStorage.removeItem('dakshayani_token');
-        }
-        setUser(result.data.user);
-        return result.data.user;
+        return completeAuthSession(result.data);
     };
 
     const register = async (data) => {
@@ -245,6 +255,7 @@ export function AppProvider({ children }) {
                 applyCoupon,
                 removeCoupon,
                 login,
+                completeAuthSession,
                 register,
                 verifyEmailOtp,
                 resendVerificationOtp,
