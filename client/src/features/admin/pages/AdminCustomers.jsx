@@ -9,6 +9,7 @@ import { api, money, prettyDate } from '../../../api';
 import { Loading, Empty, Status, useFetch } from '../../../components/UI';
 import { AdminHeading, Card, AdminTable, Modal } from '../components/AdminShared';
 import { useApp } from '../../../context/AppContext';
+import { setCachedFetch } from '../../../utils/fetchCache';
 
 const emptyCreateForm = {
     name: '',
@@ -37,7 +38,7 @@ function generateStrongPassword() {
 export function AdminCustomers() {
     const { settings } = useApp();
     const symbol = settings?.currencySymbol || '₹';
-    const { data, loading, error, reload } = useFetch('/admin/customers');
+    const { data, loading, error, reload, setData } = useFetch('/admin/customers');
     const [search, setSearch] = useState('');
 
     // Create customer modal state
@@ -55,10 +56,15 @@ export function AdminCustomers() {
 
     const changeStatus = async (x) => {
         if (!window.confirm(`${x.status === 'active' ? 'Deactivate' : 'Activate'} account for ${x.name}?`)) return;
+        const nextStatus = x.status === 'active' ? 'blocked' : 'active';
         try {
-            await api.patch(`/admin/customers/${x._id}/status`, { status: x.status === 'active' ? 'blocked' : 'active' });
+            await api.patch(`/admin/customers/${x._id}/status`, { status: nextStatus });
+            setData(rows => {
+                const next = rows.map(r => String(r._id) === String(x._id) ? { ...r, status: nextStatus } : r);
+                setCachedFetch('/admin/customers', next);
+                return next;
+            });
             toast.success('Client account status updated');
-            reload();
         } catch (e) {
             toast.error(e.message);
         }
@@ -164,6 +170,12 @@ export function AdminCustomers() {
             };
             const res = await api.patch(`/admin/customers/${managing._id}`, payload);
             toast.success(res.data?.message || 'Client profile updated');
+            const updatedUser = res.data?.data;
+            setData(rows => {
+                const next = rows.map(r => String(r._id) === String(managing._id) ? { ...r, ...payload, ...(updatedUser || {}), _id: r._id } : r);
+                setCachedFetch('/admin/customers', next);
+                return next;
+            });
             if (editForm.newPassword) {
                 setCreatedCreds({
                     name: editForm.name,
@@ -176,7 +188,6 @@ export function AdminCustomers() {
                 });
             }
             setManaging(null);
-            reload();
         } catch (err) {
             toast.error(err.message || 'Failed to update customer profile');
         } finally {

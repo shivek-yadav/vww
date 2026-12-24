@@ -54,8 +54,8 @@ export function AdminMenu() {
 
         toast.success(
             cleanDiscount > 0 || cleanMarkup > 0
-                ? `Buffered locally (${cleanMarkup > 0 ? `+${cleanMarkup}% MRP, ` : ''}${cleanDiscount}% OFF) — auto-pushing to server in 10s`
-                : 'Reset buffered locally — auto-pushing to server in 10s'
+                ? `Buffered locally (${cleanMarkup > 0 ? `+${cleanMarkup}% MRP, ` : ''}${cleanDiscount}% OFF) — auto-pushing to server in 20s`
+                : 'Reset buffered locally — auto-pushing to server in 20s'
         );
     };
 

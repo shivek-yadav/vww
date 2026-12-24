@@ -52,7 +52,7 @@ export function AccountHome() {
                 }
             }
         });
-        toast.success('Profile updated locally — syncing to server in 10s!');
+        toast.success('Profile updated locally — syncing to server in 20s!');
     };
 
     return (

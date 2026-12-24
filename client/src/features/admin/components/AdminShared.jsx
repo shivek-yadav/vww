@@ -4,7 +4,7 @@ import toast from 'react-hot-toast';
 import { api } from '../../../api';
 import { Loading, Empty, useFetch } from '../../../components/UI';
 import { queueBufferedWrite } from '../../../utils/syncQueue';
-import { clearFetchCache } from '../../../utils/fetchCache';
+import { clearFetchCache, setCachedFetch } from '../../../utils/fetchCache';
 export const text = (key, label, required = false, other = {}) => ({ key, label, type: 'text', required, ...other });
 export const boolean = (key, label) => ({ key, label, type: 'boolean' });
 export const navGroups = [
@@ -28,7 +28,12 @@ export function AdminCrud({ title, subtitle, endpoint, fields, columns, defaults
         const d = prepare({ ...form });
         if (editing) {
             const targetId = editing._id;
-            setData(rows => rows.map(row => String(row._id) === String(targetId) ? { ...row, ...d } : row));
+            const prevRows = data;
+            setData(rows => {
+                const updated = rows.map(row => String(row._id) === String(targetId) ? { ...row, ...d } : row);
+                setCachedFetch(`/admin/${endpoint}`, updated);
+                return updated;
+            });
             setForm(null);
             queueBufferedWrite({
                 key: `PATCH:/admin/${endpoint}/${targetId}`,
@@ -36,21 +41,44 @@ export function AdminCrud({ title, subtitle, endpoint, fields, columns, defaults
                 url: `/admin/${endpoint}/${targetId}`,
                 payload: d,
                 label: `Edit ${headingLabel || endpoint}`,
-                onSynced: () => {
-                    clearFetchCache();
-                    reload();
+                onSynced: (res) => {
+                    clearFetchCache('/products');
+                    clearFetchCache('/categories');
+                    clearFetchCache('/showcase');
+                    if (res?.data?._id) {
+                        setData(rows => {
+                            const next = rows.map(r => String(r._id) === String(res.data._id) ? res.data : r);
+                            setCachedFetch(`/admin/${endpoint}`, next);
+                            return next;
+                        });
+                    }
+                },
+                onError: () => {
+                    setData(prevRows);
+                    setCachedFetch(`/admin/${endpoint}`, prevRows);
                 }
             });
-            toast.success('Updated locally — syncing to server in 10s');
+            toast.success('Saved locally — auto-syncing in 20s');
             return;
         }
         setBusy(true);
         try {
-            await api.post(`/admin/${endpoint}`, d);
-            clearFetchCache();
-            toast.success('Saved successfully');
+            const res = await api.post(`/admin/${endpoint}`, d);
+            const created = res.data?.data;
+            clearFetchCache('/products');
+            clearFetchCache('/categories');
+            clearFetchCache('/showcase');
+            if (created) {
+                setData(rows => {
+                    const next = [created, ...rows];
+                    setCachedFetch(`/admin/${endpoint}`, next);
+                    return next;
+                });
+            } else {
+                reload();
+            }
+            toast.success('Added successfully');
             setForm(null);
-            reload();
         }
         catch (e) {
             toast.error(e.message);
@@ -62,15 +90,32 @@ export function AdminCrud({ title, subtitle, endpoint, fields, columns, defaults
     const remove = async (x) => {
         if (!window.confirm(`Delete ${x.name || x.title || x.question || 'this record'}?`))
             return;
-        try {
-            await api.delete(`/admin/${endpoint}/${x._id}`);
-            clearFetchCache();
-            toast.success('Deleted');
-            reload();
-        }
-        catch (e) {
-            toast.error(e.message);
-        }
+        const targetId = x._id;
+        const prevRows = data;
+        // Optimistically remove ONLY this item cleanly without reloading the whole page
+        setData(rows => {
+            const next = rows.filter(r => String(r._id) !== String(targetId));
+            setCachedFetch(`/admin/${endpoint}`, next);
+            return next;
+        });
+        queueBufferedWrite({
+            key: `DELETE:/admin/${endpoint}/${targetId}`,
+            method: 'DELETE',
+            url: `/admin/${endpoint}/${targetId}`,
+            payload: {},
+            label: `Delete ${x.name || x.title || headingLabel || 'item'}`,
+            onSynced: () => {
+                clearFetchCache('/products');
+                clearFetchCache('/categories');
+                clearFetchCache('/showcase');
+            },
+            onError: () => {
+                // Roll back only this item if server rejects deletion (e.g., item in existing orders)
+                setData(prevRows);
+                setCachedFetch(`/admin/${endpoint}`, prevRows);
+            }
+        });
+        toast.success('Removed — auto-syncing to server in 20s');
     };
     return <><AdminHeading title={title} subtitle={subtitle} action={<div style={{ display: 'flex', flexWrap: 'wrap', gap: '10px', alignItems: 'center' }}>{typeof extraActions === 'function' ? extraActions({ reload, rows: data }) : extraActions}<button className="admin-primary" onClick={() => open(null)}><Plus size={18}/> Add {headingLabel || 'New'}</button></div>}/><Card title={`${title} (${filtered.length})`} action={<label className="admin-search"><Search size={16}/><input value={search} onChange={e => setSearch(e.target.value)} placeholder="Search records..."/></label>}>{loading ? <Loading /> : error ? <Empty text={error}/> : <AdminTable rows={filtered} columns={[...columns, { label: 'Actions', render: x => <div className="table-actions"><IconButton icon={Pencil} label="Edit" onClick={() => open(x)}/><IconButton icon={Trash2} label="Delete" danger onClick={() => remove(x)}/></div> }]} empty="No records yet. Create your first one."/>}</Card>{form && <Modal title={editing ? `Edit ${headingLabel || 'Record'}` : `Add ${headingLabel || 'Record'}`} onClose={() => setForm(null)}><form className="form-stack" onSubmit={save}>{fields.map(f => <Field key={f.key} field={f} value={form[f.key]} onChange={v => setForm(x => ({ ...x, [f.key]: v }))} onUpload={fileId => setForm(x => ({ ...x, imageFileId: fileId }))}/>)}<div className="modal-actions"><button type="button" className="admin-secondary" onClick={() => setForm(null)}>Cancel</button><button disabled={busy} className="admin-primary" type="submit"><Save size={17}/> {busy ? 'Saving...' : 'Save Changes'}</button></div></form></Modal>}</>;
 }

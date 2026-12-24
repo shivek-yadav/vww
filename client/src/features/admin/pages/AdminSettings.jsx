@@ -66,7 +66,7 @@ export function AdminSettings() {
                 }
             }
         });
-        toast.success('Settings buffered locally — auto-syncing to server in 10s!');
+        toast.success('Settings buffered locally — auto-syncing to server in 20s!');
     };
 
     return (

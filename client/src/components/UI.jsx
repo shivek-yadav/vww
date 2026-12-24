@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, ArrowUpRight, Leaf, Star, Plus, Flame, Award, Check } from 'lucide-react';
 import { api, money, photoFallback } from '../api';
@@ -12,6 +12,7 @@ export function useFetch(url, initial = []) {
     const [loading, setLoading] = useState(Boolean(url && !cachedInit));
     const [error, setError] = useState('');
     const [refresh, setRefresh] = useState(0);
+    const hasLoadedRef = useRef(Boolean(cachedInit));
 
     useEffect(() => {
         if (!url) {
@@ -22,6 +23,7 @@ export function useFetch(url, initial = []) {
         if (!forceBypass) {
             const cached = getCachedFetch(url);
             if (cached !== null) {
+                hasLoadedRef.current = true;
                 setData(cached);
                 setLoading(false);
                 setError('');
@@ -29,10 +31,14 @@ export function useFetch(url, initial = []) {
             }
         }
         let live = true;
-        setLoading(true);
+        // Never blank existing data with a loading spinner during background refreshes
+        if (!hasLoadedRef.current) {
+            setLoading(true);
+        }
         api.get(url).then(r => {
             if (live) {
                 const payload = r.data.data;
+                hasLoadedRef.current = true;
                 setCachedFetch(url, payload);
                 setData(payload);
                 setError('');

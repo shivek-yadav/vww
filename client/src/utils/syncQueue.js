@@ -4,8 +4,8 @@ import { api } from '../api';
 import { clearFetchCache } from './fetchCache';
 
 export const SYNC_STORAGE_KEY = 'vww_pending_sync_v1';
-export const SYNC_DEBOUNCE_MS = 10000; // 10 seconds idle window
-export const SYNC_MAX_WAIT_MS = 12000; // 12 seconds max batching window
+export const SYNC_DEBOUNCE_MS = 20000; // 20 seconds client buffer window
+export const SYNC_MAX_WAIT_MS = 22000; // 22 seconds max batching window
 
 let queue = [];
 let flushTimer = null;
@@ -107,14 +107,24 @@ export function queueBufferedWrite({
     url,
     payload,
     label = 'Changes',
-    onSynced
+    onSynced,
+    onError
 }) {
-    const opKey = key || `${method.toUpperCase()}:${url}`;
+    const upperMethod = method.toUpperCase();
+    const opKey = key || `${upperMethod}:${url}`;
     const now = Date.now();
+
+    // If deleting a resource, drop any pending PATCH/PUT on the exact same URL
+    if (upperMethod === 'DELETE') {
+        queue = queue.filter(item => item.url !== url && item.key !== `PATCH:${url}` && item.key !== `PUT:${url}`);
+        callbacksByKey.delete(`PATCH:${url}`);
+        callbacksByKey.delete(`PUT:${url}`);
+    }
+
     const existingIdx = queue.findIndex(item => item.key === opKey);
 
-    if (onSynced) {
-        callbacksByKey.set(opKey, onSynced);
+    if (onSynced || onError) {
+        callbacksByKey.set(opKey, { onSynced, onError });
     }
 
     if (existingIdx >= 0) {
@@ -197,7 +207,8 @@ export async function flushPendingWrites({ keepalive = false, silent = false } =
                 const cb = callbacksByKey.get(item.key);
                 if (cb) {
                     try {
-                        cb(res.data);
+                        if (typeof cb === 'function') cb(res.data);
+                        else cb.onSynced?.(res.data);
                     } catch {
                         // ignore callback errors
                     }
@@ -206,6 +217,15 @@ export async function flushPendingWrites({ keepalive = false, silent = false } =
             }
         } catch (err) {
             errors++;
+            const cb = callbacksByKey.get(item.key);
+            if (cb && typeof cb === 'object' && cb.onError) {
+                try {
+                    cb.onError(err);
+                } catch {
+                    // ignore rollback errors
+                }
+            }
+            callbacksByKey.delete(item.key);
             if (!silent && !keepalive) {
                 toast.error(`Sync failed (${item.label}): ${err.message || 'Server error'}`);
             }

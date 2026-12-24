@@ -5,6 +5,7 @@ import { Loading, Empty, Status, useFetch } from '../../../components/UI';
 import { safeDate, AdminHeading, Card, AdminTable, Modal } from '../components/AdminShared';
 import { useApp } from '../../../context/AppContext';
 import { queueBufferedWrite } from '../../../utils/syncQueue';
+import { setCachedFetch } from '../../../utils/fetchCache';
 import {
     Printer, Plus, Trash2, Upload, FileText, ExternalLink,
     Truck, UserCheck, Save
@@ -46,7 +47,7 @@ const emptyNewOrder = {
 export function AdminOrders() {
     const { settings } = useApp();
     const symbol = settings?.currencySymbol || '₹';
-    const { data, loading, error, reload } = useFetch('/admin/orders');
+    const { data, loading, error, reload, setData } = useFetch('/admin/orders');
     const { data: customers } = useFetch('/admin/customers');
     const { data: catalog } = useFetch('/admin/products');
 
@@ -99,13 +100,23 @@ export function AdminOrders() {
         setDocForm({ title: '', type: 'gst_invoice', url: '', note: '' });
     };
 
+    const patchOrderInList = (updatedOrder) => {
+        if (!updatedOrder?._id) return;
+        setData(rows => {
+            const next = rows.map(r => String(r._id) === String(updatedOrder._id) ? { ...r, ...updatedOrder } : r);
+            setCachedFetch('/admin/orders', next);
+            return next;
+        });
+    };
+
     const changeStatus = async (order, status) => {
         setBusy(true);
         try {
             const res = await api.patch(`/admin/orders/${order._id}/status`, { status });
             toast.success(`Order status changed to ${status}`);
-            setSelected(res.data?.data || { ...order, status });
-            reload();
+            const updated = { ...(res.data?.data || { ...order, status }), customer: order.customer };
+            setSelected(updated);
+            patchOrderInList(updated);
         } catch (e) {
             toast.error(e.message || 'Failed to update order');
         } finally {
@@ -118,8 +129,9 @@ export function AdminOrders() {
         try {
             const res = await api.patch(`/admin/orders/${order._id}/payment`, { paymentStatus });
             toast.success(`Payment marked as ${paymentStatus}`);
-            setSelected(res.data?.data || { ...order, paymentStatus });
-            reload();
+            const updated = { ...(res.data?.data || { ...order, paymentStatus }), customer: order.customer };
+            setSelected(updated);
+            patchOrderInList(updated);
         } catch (e) {
             toast.error(e.message || 'Failed to update payment');
         } finally {
@@ -137,13 +149,15 @@ export function AdminOrders() {
             notes: trackingForm.notes
         };
         const matchedCust = customers.find(c => String(c._id) === String(assignCustomerId));
-        setSelected(prev => prev ? {
-            ...prev,
-            customer: matchedCust || (assignCustomerId ? prev.customer : null),
+        const optimisticOrder = {
+            ...selected,
+            customer: matchedCust || (assignCustomerId ? selected.customer : null),
             transportAgency: payload.transportAgency,
             trackingNumber: payload.trackingNumber,
             notes: payload.notes
-        } : null);
+        };
+        setSelected(optimisticOrder);
+        patchOrderInList(optimisticOrder);
 
         queueBufferedWrite({
             key: `PATCH:/admin/orders/${targetId}`,
@@ -151,9 +165,13 @@ export function AdminOrders() {
             url: `/admin/orders/${targetId}`,
             payload,
             label: `Order #${selected.orderNumber}`,
-            onSynced: () => reload()
+            onSynced: (res) => {
+                if (res?.data?._id) {
+                    patchOrderInList({ ...res.data, customer: matchedCust || res.data.customer });
+                }
+            }
         });
-        toast.success('Tracking & client link saved locally — syncing in 10s');
+        toast.success('Tracking & client link saved locally — syncing in 20s');
     };
 
     const handleDocUploadFile = async (e) => {
@@ -188,9 +206,10 @@ export function AdminOrders() {
         try {
             const res = await api.post(`/admin/orders/${selected._id}/documents`, docForm);
             toast.success('Document attached to order');
-            setSelected(prev => ({ ...(res.data?.data || prev), customer: prev.customer }));
+            const updated = { ...(res.data?.data || selected), customer: selected.customer };
+            setSelected(updated);
+            patchOrderInList(updated);
             setDocForm({ title: '', type: 'gst_invoice', url: '', note: '' });
-            reload();
         } catch (err) {
             toast.error(err.message || 'Failed to attach document');
         } finally {
@@ -204,8 +223,9 @@ export function AdminOrders() {
         try {
             const res = await api.delete(`/admin/orders/${selected._id}/documents/${docId}`);
             toast.success('Document removed');
-            setSelected(prev => ({ ...(res.data?.data || prev), customer: prev.customer }));
-            reload();
+            const updated = { ...(res.data?.data || selected), customer: selected.customer };
+            setSelected(updated);
+            patchOrderInList(updated);
         } catch (err) {
             toast.error(err.message || 'Failed to remove document');
         } finally {
