@@ -1,21 +1,39 @@
-import { useState } from 'react';
-import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
+import { useState, useEffect } from 'react';
+import { Link, Navigate, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { ArrowRight, ShieldCheck } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { useApp } from '../../../context/AppContext';
 import { AuthPanel, PasswordInput } from '../components/AuthPanel';
 import { VerifyOtpCard } from '../components/VerifyOtpCard';
+import { savePendingOtp, loadPendingOtp, clearPendingOtp, extractSixDigitOtp } from '../../../utils/pendingOtpStorage';
 
 export function Login() {
     const { login, user } = useApp();
+    const [searchParams] = useSearchParams();
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
     const [busy, setBusy] = useState(false);
-    const [verifyState, setVerifyState] = useState(null); // { email, devOtp }
+    const [verifyState, setVerifyState] = useState(() => {
+        const qEmail = searchParams.get('verifyEmail');
+        const qOtp = extractSixDigitOtp(searchParams.get('otp') || '');
+        if (qEmail) {
+            return savePendingOtp('login', { email: qEmail, initialOtp: qOtp });
+        }
+        return loadPendingOtp('login');
+    });
     const navigate = useNavigate();
     const location = useLocation();
 
+    useEffect(() => {
+        const qEmail = searchParams.get('verifyEmail');
+        const qOtp = extractSixDigitOtp(searchParams.get('otp') || '');
+        if (qEmail) {
+            setVerifyState(savePendingOtp('login', { email: qEmail, initialOtp: qOtp }));
+        }
+    }, [searchParams]);
+
     if (user?.role === 'customer') {
+        clearPendingOtp('login');
         return <Navigate to={location.state?.from || '/account'} replace />;
     }
     if (user?.role === 'admin') {
@@ -28,13 +46,15 @@ export function Login() {
         try {
             const res = await login({ email, password });
             if (res && res.requiresVerification) {
-                setVerifyState({
+                const persisted = savePendingOtp('login', {
                     email: res.email || email,
                     devOtp: res.devOtp
                 });
+                setVerifyState(persisted);
                 toast('Please enter the verification code sent to your email.', { icon: '✉️' });
                 return;
             }
+            clearPendingOtp('login');
             toast.success('Welcome back to Vijay Woollen Work!');
             navigate(location.state?.from || '/account', { replace: true });
         } catch (err) {
@@ -53,10 +73,21 @@ export function Login() {
                 <VerifyOtpCard
                     email={verifyState.email}
                     devOtp={verifyState.devOtp}
+                    initialOtp={verifyState.initialOtp}
+                    expiresAt={verifyState.expiresAt}
                     title="First-Time Login Verification"
-                    subtitle="A 6-digit OTP code has been sent to your Gmail/email address. Enter it below to verify your email and sign in."
-                    onSuccess={() => navigate(location.state?.from || '/account', { replace: true })}
-                    onCancel={() => setVerifyState(null)}
+                    subtitle="A 6-digit OTP code has been sent to your Gmail/email address. Switching to check your mail won't close this screen — enter the code below."
+                    onResent={(res) => {
+                        setVerifyState(savePendingOtp('login', { email: verifyState.email, devOtp: res?.devOtp }));
+                    }}
+                    onSuccess={() => {
+                        clearPendingOtp('login');
+                        navigate(location.state?.from || '/account', { replace: true });
+                    }}
+                    onCancel={() => {
+                        clearPendingOtp('login');
+                        setVerifyState(null);
+                    }}
                 />
             ) : (
                 <>

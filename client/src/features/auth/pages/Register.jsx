@@ -5,6 +5,7 @@ import toast from 'react-hot-toast';
 import { useApp } from '../../../context/AppContext';
 import { AuthPanel, PasswordInput } from '../components/AuthPanel';
 import { VerifyOtpCard } from '../components/VerifyOtpCard';
+import { savePendingOtp, loadPendingOtp, clearPendingOtp } from '../../../utils/pendingOtpStorage';
 
 export function Register() {
     const { register, user } = useApp();
@@ -19,10 +20,11 @@ export function Register() {
         confirmPassword: '' 
     });
     const [busy, setBusy] = useState(false);
-    const [verifyState, setVerifyState] = useState(null); // { email, devOtp }
+    const [verifyState, setVerifyState] = useState(() => loadPendingOtp('register'));
     const navigate = useNavigate();
 
     if (user?.role === 'customer') {
+        clearPendingOtp('register');
         return <Navigate to="/account" replace />;
     }
 
@@ -49,13 +51,15 @@ export function Register() {
                 password: form.password
             });
             if (res && res.requiresVerification) {
-                setVerifyState({
+                const persisted = savePendingOtp('register', {
                     email: res.email || form.email.trim(),
                     devOtp: res.devOtp
                 });
+                setVerifyState(persisted);
                 toast('Please enter the 6-digit OTP sent to your email.', { icon: '✉️' });
                 return;
             }
+            clearPendingOtp('register');
             toast.success('Your wholesale account is ready! Welcome to Vijay Woollen Work.');
             navigate('/account');
         } catch (err) {
@@ -74,10 +78,20 @@ export function Register() {
                 <VerifyOtpCard
                     email={verifyState.email}
                     devOtp={verifyState.devOtp}
+                    expiresAt={verifyState.expiresAt}
                     title="Account Verification"
-                    subtitle="A 6-digit verification code was sent to your Gmail/email address. Enter it below to activate your wholesale account."
-                    onSuccess={() => navigate('/account', { replace: true })}
-                    onCancel={() => setVerifyState(null)}
+                    subtitle="A 6-digit verification code was sent to your Gmail/email address. This screen stays open while you check your mail — enter the code below."
+                    onResent={(res) => {
+                        setVerifyState(savePendingOtp('register', { email: verifyState.email, devOtp: res?.devOtp }));
+                    }}
+                    onSuccess={() => {
+                        clearPendingOtp('register');
+                        navigate('/account', { replace: true });
+                    }}
+                    onCancel={() => {
+                        clearPendingOtp('register');
+                        setVerifyState(null);
+                    }}
                 />
             ) : (
                 <>

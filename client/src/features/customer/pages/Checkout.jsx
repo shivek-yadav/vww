@@ -11,6 +11,7 @@ import { api, money } from '../../../api';
 import { useApp } from '../../../context/AppContext';
 import { PageHero, Empty } from '../../../components/UI';
 import { VerifyOtpCard } from '../../auth/components/VerifyOtpCard';
+import { savePendingOtp, loadPendingOtp, clearPendingOtp } from '../../../utils/pendingOtpStorage';
 
 const INDIAN_STATES = [
     'Andaman & Nicobar Islands', 'Andhra Pradesh', 'Arunachal Pradesh', 'Assam',
@@ -47,7 +48,7 @@ export function Checkout() {
     const [authOrg, setAuthOrg] = useState('');
     const [authPhone, setAuthPhone] = useState('');
     const [authBusy, setAuthBusy] = useState(false);
-    const [pendingOtp, setPendingOtp] = useState(null);
+    const [pendingOtp, setPendingOtp] = useState(() => loadPendingOtp('checkout'));
 
     // Institutional Order Request Details
     const [institutionName, setInstitutionName] = useState('');
@@ -79,6 +80,7 @@ export function Checkout() {
     // Auto-populate form when user is authenticated
     useEffect(() => {
         if (user) {
+            clearPendingOtp('checkout');
             if (user.name) setContactPerson(user.name);
             if (user.phone) setPhone(user.phone);
             if (user.email) setEmail(user.email);
@@ -98,7 +100,8 @@ export function Checkout() {
         try {
             const res = await login({ email: authEmail, password: authPassword });
             if (res?.requiresVerification) {
-                setPendingOtp({ email: res.email || authEmail, devOtp: res.devOtp });
+                const persisted = savePendingOtp('checkout', { email: res.email || authEmail, devOtp: res.devOtp });
+                setPendingOtp(persisted);
                 toast('Please verify the OTP sent to your email to complete sign in.');
                 return;
             }
@@ -123,7 +126,8 @@ export function Checkout() {
                 orgName: authOrg
             });
             if (res?.requiresVerification) {
-                setPendingOtp({ email: res.email || authEmail, devOtp: res.devOtp });
+                const persisted = savePendingOtp('checkout', { email: res.email || authEmail, devOtp: res.devOtp });
+                setPendingOtp(persisted);
                 toast.success('Verification OTP sent! Enter the code below to activate your account.');
                 return;
             }
@@ -433,13 +437,21 @@ export function Checkout() {
                                             <VerifyOtpCard
                                                 email={pendingOtp.email}
                                                 devOtp={pendingOtp.devOtp}
+                                                expiresAt={pendingOtp.expiresAt}
                                                 title="Verify Email to Load Wholesale Account"
-                                                subtitle="Enter the 6-digit OTP sent to your email so we can attach this order request to your verified account."
+                                                subtitle="Switching to check your Gmail won't clear this screen — enter the 6-digit OTP sent to your email."
+                                                onResent={(res) => {
+                                                    setPendingOtp(savePendingOtp('checkout', { email: pendingOtp.email, devOtp: res?.devOtp }));
+                                                }}
                                                 onSuccess={() => {
+                                                    clearPendingOtp('checkout');
                                                     setPendingOtp(null);
                                                     toast.success('Email verified! Account details loaded.');
                                                 }}
-                                                onCancel={() => setPendingOtp(null)}
+                                                onCancel={() => {
+                                                    clearPendingOtp('checkout');
+                                                    setPendingOtp(null);
+                                                }}
                                             />
                                         ) : (
                                         <>

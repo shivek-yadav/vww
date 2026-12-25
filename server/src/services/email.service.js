@@ -219,9 +219,10 @@ function getEmailTemplate({ title, headline, name, message, otp, ctaUrl, ctaText
 
                                 ${safeOtp ? `
                                 <div style="margin: 28px 0; text-align: center; background: #eff6ff; border: 2px dashed #93c5fd; border-radius: 12px; padding: 22px;">
-                                    <div style="font-size: 12px; text-transform: uppercase; letter-spacing: 2px; color: #1e40af; font-weight: 700; margin-bottom: 8px;">Your 6-Digit One-Time Code</div>
-                                    <div style="font-size: 36px; font-weight: 900; letter-spacing: 10px; color: #1e3a8a; font-family: monospace;">${safeOtp}</div>
-                                    <div style="font-size: 12px; color: #64748b; margin-top: 8px;">Valid for 15 minutes. Do not share this OTP with anyone.</div>
+                                    <div style="font-size: 12px; text-transform: uppercase; letter-spacing: 2px; color: #1e40af; font-weight: 700; margin-bottom: 10px;">Your 6-Digit One-Time Code</div>
+                                    <div style="display: inline-block; background: #ffffff; border: 2px solid #2563eb; border-radius: 10px; padding: 10px 24px; font-size: 36px; font-weight: 900; letter-spacing: 8px; color: #1e3a8a; font-family: monospace; font-variant-numeric: tabular-nums; user-select: all; -webkit-user-select: all; -moz-user-select: all; -ms-user-select: all; cursor: pointer;">${safeOtp}</div>
+                                    <div style="font-size: 12.5px; color: #1e40af; font-weight: 600; margin-top: 10px;">Tap / Click the code above to highlight &amp; copy</div>
+                                    <div style="font-size: 11.5px; color: #64748b; margin-top: 4px;">Valid for 15 minutes. Do not share this OTP with anyone.</div>
                                 </div>
                                 ` : ''}
 
@@ -261,16 +262,17 @@ function getEmailTemplate({ title, headline, name, message, otp, ctaUrl, ctaText
 /**
  * Sends a 6-digit email verification OTP to a user.
  */
-export async function sendVerificationOtpEmail(toEmail, name, otp) {
+export async function sendVerificationOtpEmail(toEmail, name, otp, verifyUrl = '') {
     const subject = `[Vijay Woollen Work] ${otp} is your Email Verification Code`;
-    const text = `Welcome to Vijay Woollen Work! Your 6-digit email verification code is: ${otp}. It expires in 15 minutes.`;
+    const text = `Welcome to Vijay Woollen Work! Your 6-digit email verification code is: ${otp} (Valid for 15 minutes).${verifyUrl ? `\nVerify directly at: ${verifyUrl}` : ''}`;
     const html = getEmailTemplate({
         title: 'Verify Your Email - Vijay Woollen Work',
         headline: 'Verify Your Account Email',
         name,
-        message: 'Thank you for registering on the Vijay Woollen Work wholesale platform. To activate your wholesale purchasing and sample request features, please verify your email address using the one-time password (OTP) below:',
+        message: 'Thank you for signing in on the Vijay Woollen Work wholesale platform. Tap the OTP code below to highlight & copy it, or click the button to open & auto-fill verification:',
         otp,
-        note: 'Security Note: If you did not create an account with Vijay Woollen Work, please safely disregard this email.'
+        ...(verifyUrl ? { ctaUrl: verifyUrl, ctaText: `Auto-Fill & Verify (${otp})` } : {}),
+        note: 'Security Note: Your browser verification screen stays active for 15 minutes so you can switch back smoothly. If you did not sign in, please disregard this email.'
     });
 
     const result = await dispatchEmail({

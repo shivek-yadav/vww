@@ -4,14 +4,16 @@ import { ArrowRight, Mail, KeyRound, CheckCircle2, RotateCw, Sparkles, ArrowLeft
 import toast from 'react-hot-toast';
 import { api } from '../../../api';
 import { AuthPanel, PasswordInput } from '../components/AuthPanel';
+import { savePendingOtp, loadPendingOtp, clearPendingOtp, extractSixDigitOtp } from '../../../utils/pendingOtpStorage';
 
 export function ForgotPassword() {
-    const [step, setStep] = useState(1); // 1: Email, 2: OTP & New Password, 3: Success
-    const [email, setEmail] = useState('');
-    const [otp, setOtp] = useState('');
+    const restoredForgot = loadPendingOtp('forgot');
+    const [step, setStep] = useState(restoredForgot?.step === 2 ? 2 : 1); // 1: Email, 2: OTP & New Password, 3: Success
+    const [email, setEmail] = useState(restoredForgot?.email || '');
+    const [otp, setOtp] = useState(restoredForgot?.devOtp || '');
     const [newPassword, setNewPassword] = useState('');
     const [confirmPassword, setConfirmPassword] = useState('');
-    const [devOtp, setDevOtp] = useState('');
+    const [devOtp, setDevOtp] = useState(restoredForgot?.devOtp || '');
     const [busy, setBusy] = useState(false);
     const [resending, setResending] = useState(false);
     const navigate = useNavigate();
@@ -32,6 +34,7 @@ export function ForgotPassword() {
                 setDevOtp(res.data.devOtp);
                 setOtp(res.data.devOtp);
             }
+            savePendingOtp('forgot', { step: 2, email: email.trim(), devOtp: res.data.devOtp || '' });
             setStep(2);
         } catch (err) {
             toast.error(err.message || 'Failed to request password reset');
@@ -51,6 +54,7 @@ export function ForgotPassword() {
                 setDevOtp(res.data.devOtp);
                 setOtp(res.data.devOtp);
             }
+            savePendingOtp('forgot', { step: 2, email: email.trim(), devOtp: res.data.devOtp || '' });
         } catch (err) {
             toast.error(err.message || 'Failed to resend code');
         } finally {
@@ -82,6 +86,7 @@ export function ForgotPassword() {
                 otp: cleanOtp,
                 password: newPassword
             });
+            clearPendingOtp('forgot');
             toast.success(res.data.message || 'Password reset successfully!');
             setStep(3);
         } catch (err) {
@@ -162,7 +167,14 @@ export function ForgotPassword() {
                             autoComplete="one-time-code"
                             placeholder="••••••"
                             value={otp}
-                            onChange={e => setOtp(e.target.value.replace(/[^0-9]/g, '').slice(0, 6))}
+                            onChange={e => setOtp(extractSixDigitOtp(e.target.value))}
+                            onPaste={e => {
+                                const extracted = extractSixDigitOtp(e.clipboardData?.getData('text') || '');
+                                if (extracted) {
+                                    e.preventDefault();
+                                    setOtp(extracted);
+                                }
+                            }}
                             style={{
                                 textAlign: 'center',
                                 fontSize: '24px',
@@ -220,7 +232,11 @@ export function ForgotPassword() {
                         </button>
                         <button
                             type="button"
-                            onClick={() => { setStep(1); setOtp(''); }}
+                            onClick={() => {
+                                clearPendingOtp('forgot');
+                                setStep(1);
+                                setOtp('');
+                            }}
                             style={{ background: 'none', border: 'none', padding: '0', color: '#64748b', fontWeight: '500', cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: '4px' }}
                         >
                             <ArrowLeft size={13} /> Change Email

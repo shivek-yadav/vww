@@ -13,6 +13,11 @@ const otpCode = z.string().trim().regex(/^\d{6}$/, 'OTP must be a 6-digit numeri
 
 const generateOtp = () => String(crypto.randomInt(100000, 1000000));
 const hashValue = (val) => crypto.createHash('sha256').update(String(val)).digest('hex');
+const getClientOrigin = (req) => {
+    const headerOrigin = String(req?.get?.('origin') || '').trim();
+    if (headerOrigin && /^https?:\/\//i.test(headerOrigin)) return headerOrigin;
+    return (process.env.CLIENT_URL || 'https://www.vijaywoollenwork.in').split(',')[0].trim();
+};
 const safeHashEquals = (storedHex, candidateHex) => {
     if (!storedHex || !candidateHex || storedHex.length !== candidateHex.length) return false;
     return crypto.timingSafeEqual(Buffer.from(storedHex, 'utf8'), Buffer.from(candidateHex, 'utf8'));
@@ -60,8 +65,9 @@ export const post_register = wrap(async (req, res) => {
         emailVerificationExpiresAt: otpExpires
     });
 
-    // Send verification email with OTP
-    await sendVerificationOtpEmail(user.email, user.name, otp);
+    // Send verification email with OTP + 1-click verify link
+    const verifyUrl = `${getClientOrigin(req)}/login?verifyEmail=${encodeURIComponent(user.email)}&otp=${encodeURIComponent(otp)}`;
+    await sendVerificationOtpEmail(user.email, user.name, otp, verifyUrl);
 
     res.status(201).json({ 
         requiresVerification: true,
@@ -91,7 +97,8 @@ export const post_login = wrap(async (req, res) => {
         user.emailVerificationExpiresAt = new Date(Date.now() + 15 * 60 * 1000);
         await user.save();
 
-        await sendVerificationOtpEmail(user.email, user.name, otp);
+        const verifyUrl = `${getClientOrigin(req)}/login?verifyEmail=${encodeURIComponent(user.email)}&otp=${encodeURIComponent(otp)}`;
+        await sendVerificationOtpEmail(user.email, user.name, otp, verifyUrl);
 
         return res.status(200).json({
             requiresVerification: true,
@@ -169,7 +176,8 @@ export const post_resend_verification_otp = wrap(async (req, res) => {
     user.emailVerificationExpiresAt = new Date(Date.now() + 15 * 60 * 1000);
     await user.save();
 
-    await sendVerificationOtpEmail(user.email, user.name, otp);
+    const verifyUrl = `${getClientOrigin(req)}/login?verifyEmail=${encodeURIComponent(user.email)}&otp=${encodeURIComponent(otp)}`;
+    await sendVerificationOtpEmail(user.email, user.name, otp, verifyUrl);
 
     res.json({ 
         message: 'A fresh 6-digit verification code has been sent to your email.',
@@ -208,7 +216,7 @@ export const post_forgot_password = wrap(async (req, res) => {
         user.resetExpiresAt = new Date(Date.now() + 15 * 60 * 1000);
         await user.save();
 
-        const clientOrigin = (process.env.CLIENT_URL || 'http://localhost:5173').split(',')[0].trim();
+        const clientOrigin = getClientOrigin(req);
         const resetUrl = `${clientOrigin}/reset-password?email=${encodeURIComponent(user.email)}&token=${token}&otp=${otp}`;
 
         await sendPasswordResetOtpEmail(user.email, user.name, otp, resetUrl);

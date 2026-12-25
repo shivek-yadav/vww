@@ -4,31 +4,33 @@ import { Lock, Mail, Eye, EyeOff, ShieldCheck, ArrowRight, ArrowLeft, HelpCircle
 import toast from 'react-hot-toast';
 import { api } from '../../../api';
 import { useApp } from '../../../context/AppContext';
+import { savePendingOtp, loadPendingOtp, clearPendingOtp, extractSixDigitOtp } from '../../../utils/pendingOtpStorage';
 
 export function AdminLogin() {
     const { login, completeAuthSession, user } = useApp();
-    const [form, setForm] = useState({ email: '', password: '' });
+    const restored2fa = loadPendingOtp('admin_2fa');
+    const [form, setForm] = useState({ email: restored2fa?.email || '', password: '' });
     const [showPass, setShowPass] = useState(false);
     const [busy, setBusy] = useState(false);
 
-    // 2FA Security Questions challenge state
-    const [step, setStep] = useState('credentials'); // 'credentials' | 'questions' | 'setup'
-    const [challengeToken, setChallengeToken] = useState('');
-    const [questions, setQuestions] = useState([]);
+    // 2FA Security Questions challenge state (persisted 10 min across mobile tab switches)
+    const [step, setStep] = useState(restored2fa?.step || 'credentials'); // 'credentials' | 'questions' | 'setup'
+    const [challengeToken, setChallengeToken] = useState(restored2fa?.challengeToken || '');
+    const [questions, setQuestions] = useState(restored2fa?.questions || []);
     const [answers, setAnswers] = useState(['', '']);
 
     // First-time setup OR Email OTP Reset state
-    const [suggestedQuestions, setSuggestedQuestions] = useState([
+    const [suggestedQuestions, setSuggestedQuestions] = useState(restored2fa?.suggestedQuestions || [
         'What is your factory / birth city?',
         'What is the name of your first school?'
     ]);
-    const [setupForm, setSetupForm] = useState([
+    const [setupForm, setSetupForm] = useState(restored2fa?.setupForm || [
         { question: 'What is your factory / birth city?', answer: '' },
         { question: 'What is the name of your first school?', answer: '' }
     ]);
-    const [isOtpResetMode, setIsOtpResetMode] = useState(false);
+    const [isOtpResetMode, setIsOtpResetMode] = useState(Boolean(restored2fa?.isOtpResetMode));
     const [resetOtp, setResetOtp] = useState('');
-    const [devOtpHint, setDevOtpHint] = useState('');
+    const [devOtpHint, setDevOtpHint] = useState(restored2fa?.devOtpHint || '');
 
     const navigate = useNavigate();
 
@@ -46,22 +48,38 @@ export function AdminLogin() {
                 setQuestions(res.questions || []);
                 setAnswers(['', '']);
                 setStep('questions');
+                savePendingOtp('admin_2fa', {
+                    step: 'questions',
+                    email: res.email || form.email,
+                    challengeToken: res.challengeToken,
+                    questions: res.questions || []
+                }, 10 * 60 * 1000);
                 toast.success('Password verified! Answer your 2 security questions.');
                 return;
             }
             if (res?.requiresSecuritySetup) {
                 setChallengeToken(res.challengeToken);
                 const sugg = res.suggestedQuestions || suggestedQuestions;
-                setSuggestedQuestions(sugg);
-                setSetupForm([
+                const nextSetup = [
                     { question: sugg[0] || '', answer: '' },
                     { question: sugg[1] || '', answer: '' }
-                ]);
+                ];
+                setSuggestedQuestions(sugg);
+                setSetupForm(nextSetup);
                 setIsOtpResetMode(false);
                 setStep('setup');
+                savePendingOtp('admin_2fa', {
+                    step: 'setup',
+                    email: res.email || form.email,
+                    challengeToken: res.challengeToken,
+                    suggestedQuestions: sugg,
+                    setupForm: nextSetup,
+                    isOtpResetMode: false
+                }, 10 * 60 * 1000);
                 toast('First-time setup: choose 2 security questions to protect your Admin Console.');
                 return;
             }
+            clearPendingOtp('admin_2fa');
             toast.success('Welcome back, Admin!');
             navigate('/admin', { replace: true });
         } catch (err) {
@@ -83,6 +101,7 @@ export function AdminLogin() {
                 challengeToken,
                 answers: [answers[0], answers[1]]
             });
+            clearPendingOtp('admin_2fa');
             completeAuthSession(res.data);
             toast.success('Security check passed! Welcome back, Admin.');
             navigate('/admin', { replace: true });
@@ -101,6 +120,15 @@ export function AdminLogin() {
             setDevOtpHint(res.data?.devOtp || '');
             setResetOtp('');
             setStep('setup');
+            savePendingOtp('admin_2fa', {
+                step: 'setup',
+                email: form.email,
+                challengeToken,
+                suggestedQuestions,
+                setupForm,
+                isOtpResetMode: true,
+                devOtpHint: res.data?.devOtp || ''
+            }, 10 * 60 * 1000);
             toast.success(res.data?.message || 'Verification OTP sent to your admin email!');
         } catch (err) {
             toast.error(err.message || 'Failed to send reset OTP');
@@ -126,6 +154,7 @@ export function AdminLogin() {
                 ...(isOtpResetMode ? { otp: resetOtp.trim() } : {}),
                 questions: setupForm
             });
+            clearPendingOtp('admin_2fa');
             completeAuthSession(res.data);
             toast.success('Security questions saved! Entering Admin Console.');
             navigate('/admin', { replace: true });
@@ -137,6 +166,7 @@ export function AdminLogin() {
     };
 
     const resetToStep1 = () => {
+        clearPendingOtp('admin_2fa');
         setStep('credentials');
         setChallengeToken('');
         setAnswers(['', '']);
@@ -320,7 +350,14 @@ export function AdminLogin() {
                                             required
                                             placeholder="6-digit OTP"
                                             value={resetOtp}
-                                            onChange={e => setResetOtp(e.target.value.replace(/\D/g, '').slice(0, 6))}
+                                            onChange={e => setResetOtp(extractSixDigitOtp(e.target.value))}
+                                            onPaste={e => {
+                                                const extracted = extractSixDigitOtp(e.clipboardData?.getData('text') || '');
+                                                if (extracted) {
+                                                    e.preventDefault();
+                                                    setResetOtp(extracted);
+                                                }
+                                            }}
                                         />
                                     </div>
                                 </div>

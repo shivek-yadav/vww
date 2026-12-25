@@ -3,6 +3,7 @@ import { ShieldCheck, Mail, RefreshCw, KeyRound } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { api } from '../../../api';
 import { Modal } from './AdminShared';
+import { extractSixDigitOtp } from '../../../utils/pendingOtpStorage';
 
 /**
  * Reusable Admin Email OTP Verification Modal for Factory Settings & Storewide Pricing changes.
@@ -86,8 +87,16 @@ export function SettingsOtpModal({ isOpen, actionSummary = 'Settings Update', on
                         required
                         autoFocus
                         placeholder="6-digit OTP (e.g. 482910)"
+                        autoComplete="one-time-code"
                         value={otp}
-                        onChange={e => setOtp(e.target.value.replace(/\D/g, '').slice(0, 6))}
+                        onChange={e => setOtp(extractSixDigitOtp(e.target.value))}
+                        onPaste={e => {
+                            const extracted = extractSixDigitOtp(e.clipboardData?.getData('text') || '');
+                            if (extracted) {
+                                e.preventDefault();
+                                setOtp(extracted);
+                            }
+                        }}
                         style={{
                             padding: '11px 14px',
                             borderRadius: '8px',

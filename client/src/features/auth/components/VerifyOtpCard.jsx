@@ -1,20 +1,26 @@
 import { useState, useEffect } from 'react';
-import { ShieldCheck, Mail, ArrowRight, RotateCw, Sparkles, ArrowLeft } from 'lucide-react';
+import { ShieldCheck, ArrowRight, RotateCw, Sparkles, ArrowLeft, Clock } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { useApp } from '../../../context/AppContext';
+import { extractSixDigitOtp } from '../../../utils/pendingOtpStorage';
 
-export function VerifyOtpCard({ email, devOtp, onSuccess, onCancel, title = 'Verify Your Email Address', subtitle }) {
+export function VerifyOtpCard({ email, devOtp, initialOtp = '', expiresAt = null, onSuccess, onCancel, onResent, title = 'Verify Your Email Address', subtitle }) {
     const { verifyEmailOtp, resendVerificationOtp } = useApp();
-    const [otp, setOtp] = useState(devOtp || '');
+    const [otp, setOtp] = useState(initialOtp || devOtp || '');
     const [busy, setBusy] = useState(false);
     const [resending, setResending] = useState(false);
     const [timer, setTimer] = useState(30);
+    const [sessionSecondsLeft, setSessionSecondsLeft] = useState(() =>
+        expiresAt ? Math.max(0, Math.floor((Number(expiresAt) - Date.now()) / 1000)) : 15 * 60
+    );
 
     useEffect(() => {
-        if (devOtp) {
+        if (initialOtp) {
+            setOtp(initialOtp);
+        } else if (devOtp) {
             setOtp(devOtp);
         }
-    }, [devOtp]);
+    }, [devOtp, initialOtp]);
 
     // Resend countdown
     useEffect(() => {
@@ -22,6 +28,21 @@ export function VerifyOtpCard({ email, devOtp, onSuccess, onCancel, title = 'Ver
         const interval = setInterval(() => setTimer(t => t - 1), 1000);
         return () => clearInterval(interval);
     }, [timer]);
+
+    // Hold window countdown (stays alive across app switch / page reload)
+    useEffect(() => {
+        const target = Number(expiresAt) || (Date.now() + 15 * 60 * 1000);
+        const tick = () => setSessionSecondsLeft(Math.max(0, Math.floor((target - Date.now()) / 1000)));
+        tick();
+        const interval = setInterval(tick, 1000);
+        return () => clearInterval(interval);
+    }, [expiresAt]);
+
+    const formatMMSS = (sec) => {
+        const m = String(Math.floor(sec / 60)).padStart(2, '0');
+        const s = String(sec % 60).padStart(2, '0');
+        return `${m}:${s}`;
+    };
 
     const handleVerify = async (e) => {
         if (e) e.preventDefault();
@@ -52,6 +73,7 @@ export function VerifyOtpCard({ email, devOtp, onSuccess, onCancel, title = 'Ver
             if (res.devOtp) {
                 setOtp(res.devOtp);
             }
+            if (onResent) onResent(res);
             setTimer(30);
         } catch (err) {
             toast.error(err.message || 'Failed to resend code');
@@ -62,8 +84,13 @@ export function VerifyOtpCard({ email, devOtp, onSuccess, onCancel, title = 'Ver
 
     return (
         <div className="otp-verification-card" style={{ textAlign: 'left' }}>
-            <div style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', background: '#eff6ff', color: '#1e40af', padding: '6px 12px', borderRadius: '20px', fontSize: '11px', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: '14px' }}>
-                <ShieldCheck size={14} /> One-Time Password Verification
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '8px', marginBottom: '14px' }}>
+                <div style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', background: '#eff6ff', color: '#1e40af', padding: '6px 12px', borderRadius: '20px', fontSize: '11px', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
+                    <ShieldCheck size={14} /> One-Time Password Verification
+                </div>
+                <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', fontSize: '11.5px', fontWeight: '700', color: '#059669', background: '#ecfdf5', border: '1px solid #a7f3d0', padding: '4px 9px', borderRadius: '999px' }}>
+                    <Clock size={12} /> Session held · {formatMMSS(sessionSecondsLeft)}
+                </span>
             </div>
 
             <h2 style={{ fontSize: '24px', fontWeight: '800', color: '#0f172a', margin: '0 0 8px 0' }}>{title}</h2>
@@ -101,7 +128,15 @@ export function VerifyOtpCard({ email, devOtp, onSuccess, onCancel, title = 'Ver
                         autoComplete="one-time-code"
                         placeholder="••••••"
                         value={otp}
-                        onChange={e => setOtp(e.target.value.replace(/[^0-9]/g, '').slice(0, 6))}
+                        onChange={e => setOtp(extractSixDigitOtp(e.target.value))}
+                        onPaste={e => {
+                            const pasted = e.clipboardData?.getData('text') || '';
+                            const extracted = extractSixDigitOtp(pasted);
+                            if (extracted) {
+                                e.preventDefault();
+                                setOtp(extracted);
+                            }
+                        }}
                         style={{
                             textAlign: 'center',
                             fontSize: '26px',
