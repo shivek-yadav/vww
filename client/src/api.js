@@ -17,7 +17,20 @@ api.interceptors.request.use((config) => {
 
 api.interceptors.response.use(
   r => r,
-  err => Promise.reject(new Error(err.response?.data?.message || err.message || 'Something went wrong'))
+  async (err) => {
+    const config = err?.config;
+    const method = String(config?.method || '').toLowerCase();
+    const status = err?.response?.status;
+    const isTransient = !err.response || [408, 429, 502, 503, 504].includes(status);
+    // Exponential backoff retry on idempotent GET requests for transient cold-start/network hiccups
+    if (config && method === 'get' && isTransient && (config.__retryCount || 0) < 2) {
+      config.__retryCount = (config.__retryCount || 0) + 1;
+      const delayMs = Math.round(250 * (2 ** (config.__retryCount - 1)) + Math.random() * 150);
+      await new Promise(resolve => setTimeout(resolve, delayMs));
+      return api.request(config);
+    }
+    return Promise.reject(new Error(err.response?.data?.message || err.message || 'Something went wrong'));
+  }
 );
 
 export const money = (n, symbol = '₹') => `${symbol}${Number(n || 0).toLocaleString('en-IN', { maximumFractionDigits: 2 })}`;

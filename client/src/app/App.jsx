@@ -1,8 +1,9 @@
 import { useEffect } from 'react';
 import { Analytics } from '@vercel/analytics/react';
-import { BrowserRouter, Routes, Route, Navigate, useLocation, useParams } from 'react-router-dom';
+import { BrowserRouter, Routes, Route, Navigate, useLocation, useParams, useNavigationType } from 'react-router-dom';
 import { Toaster } from 'react-hot-toast';
 import { AppProvider, useApp } from '../context/AppContext';
+import { ErrorBoundary } from '../components/ErrorBoundary';
 import { PublicLayout } from '../components/Layout';
 import { Loading } from '../components/UI';
 import { Home } from '../features/public/pages/Home';
@@ -93,10 +94,32 @@ function LegacyProductRedirect() {
     return <Navigate to={`/products/${id}${search}`} replace />;
 }
 
+const scrollPositions = new Map();
+
 function ScrollToTop() {
-    const { pathname } = useLocation();
+    const location = useLocation();
+    const { pathname } = location;
+    const navType = useNavigationType();
+
     useEffect(() => {
-        window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+        const key = location.key || pathname;
+        const save = () => scrollPositions.set(key, window.scrollY);
+        window.addEventListener('scroll', save, { passive: true });
+        return () => {
+            scrollPositions.set(key, window.scrollY);
+            window.removeEventListener('scroll', save);
+        };
+    }, [location.key, pathname]);
+
+    useEffect(() => {
+        if (navType === 'POP') {
+            const savedY = scrollPositions.get(location.key || pathname);
+            if (typeof savedY === 'number') {
+                requestAnimationFrame(() => window.scrollTo({ top: savedY, left: 0, behavior: 'instant' }));
+            }
+        } else {
+            window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+        }
         const meta = ROUTE_SEO[pathname];
         if (meta) {
             document.title = meta.title;
@@ -115,16 +138,18 @@ function ScrollToTop() {
         if (ogUrl && !pathname.startsWith('/products/')) {
             ogUrl.setAttribute('content', `https://www.vijaywoollenwork.in${pathname === '/' ? '/' : pathname}`);
         }
-    }, [pathname]);
+    }, [pathname, location.key, navType]);
     return null;
 }
 
 export default function App() {
   return (
-    <AppProvider>
-      <BrowserRouter>
-        <ScrollToTop />
-        <Routes>
+    <ErrorBoundary>
+      <AppProvider>
+        <BrowserRouter>
+          <ScrollToTop />
+          <ErrorBoundary>
+            <Routes>
           <Route element={<PublicLayout />}>
             <Route index element={<Home />} />
             <Route path="about" element={<About />} />
@@ -192,6 +217,7 @@ export default function App() {
             <Route path="activity" element={<AdminActivity />} />
           </Route>
         </Routes>
+          </ErrorBoundary>
 
         <Toaster
           position="top-right"
@@ -206,5 +232,6 @@ export default function App() {
         <Analytics mode={import.meta.env.PROD ? 'production' : 'development'} />
       </BrowserRouter>
     </AppProvider>
+    </ErrorBoundary>
   );
 }

@@ -437,8 +437,9 @@ export function Footer() {
 export function PublicLayout() {
     return (
         <div className="site-wrapper">
+            <a href="#main-content" className="skip-link">Skip to main content</a>
             <Header />
-            <main className="main-content">
+            <main id="main-content" tabIndex={-1} className="main-content">
                 <Outlet />
             </main>
             <Footer />

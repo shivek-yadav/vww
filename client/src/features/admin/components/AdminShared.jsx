@@ -1,8 +1,8 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { LayoutDashboard, Package, Tags, ClipboardCheck, ShoppingBag, Users, Images, FileText, MessageSquare, BarChart3, Settings, X, Plus, Pencil, Trash2, Save, Upload, Search, HelpCircle, Star, Activity, Tag as TagIcon } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { api } from '../../../api';
-import { Loading, Empty, useFetch } from '../../../components/UI';
+import { Loading, Empty, ErrorState, useFetch } from '../../../components/UI';
 import { queueBufferedWrite } from '../../../utils/syncQueue';
 import { clearFetchCache, setCachedFetch } from '../../../utils/fetchCache';
 export const text = (key, label, required = false, other = {}) => ({ key, label, type: 'text', required, ...other });
@@ -250,7 +250,7 @@ export function AdminCrud({
                         selectFiltered: () => toggleAllVisible(filtered.map(r => String(r._id || r.id)), false)
                     })
                 )}
-                {loading ? <Loading /> : error ? <Empty text={error}/> : (
+                {loading ? <Loading /> : error ? <ErrorState message={error} onRetry={reload} /> : (
                     <AdminTable
                         rows={filtered}
                         selectable={selectable}
@@ -267,10 +267,18 @@ export function AdminCrud({
     );
 }
 export function Modal({ title, children, onClose, wide = false }) {
+    useEffect(() => {
+        const onKeyDown = (e) => {
+            if (e.key === 'Escape') onClose?.();
+        };
+        document.addEventListener('keydown', onKeyDown);
+        return () => document.removeEventListener('keydown', onKeyDown);
+    }, [onClose]);
+
     return <div className="modal-overlay" onMouseDown={e => {
             if (e.target === e.currentTarget)
                 onClose();
-        }}><div className="admin-modal" style={wide ? { width: 'min(980px, 100%)' } : undefined} role="dialog" aria-modal="true"><div className="modal-heading"><h2>{title}</h2><button onClick={onClose} aria-label="Close"><X size={21}/></button></div>{children}</div></div>;
+        }}><div className="admin-modal" style={wide ? { width: 'min(980px, 100%)' } : undefined} role="dialog" aria-modal="true" aria-label={title}><div className="modal-heading"><h2>{title}</h2><button onClick={onClose} aria-label="Close"><X size={21}/></button></div>{children}</div></div>;
 }
 export function Field({ field: f, value, onChange, onUpload }) {
     if (f.type === 'boolean')

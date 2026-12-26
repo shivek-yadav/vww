@@ -7,7 +7,7 @@ import { Link, useSearchParams } from 'react-router-dom';
 
 export function MenuPage() {
     const [searchParams] = useSearchParams();
-    const { data: items, loading, error } = useFetch('/products');
+    const { data: items, loading, error, reload } = useFetch('/products');
     const { data: categories } = useFetch('/categories');
     const [category, setCategory] = useState(() => searchParams.get('category') || 'all');
     const [search, setSearch] = useState('');
@@ -213,7 +213,7 @@ export function MenuPage() {
                     {loading ? (
                         <Loading label="Loading product specifications..." />
                     ) : error ? (
-                        <ErrorState message={error} />
+                        <ErrorState message={error} onRetry={reload} />
                     ) : filtered.length === 0 ? (
                         <Empty
                             title="No products matched your search"

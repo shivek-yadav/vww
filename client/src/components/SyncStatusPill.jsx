@@ -1,10 +1,72 @@
-import { CloudUpload, Loader2, Check } from 'lucide-react';
-import { flushPendingWrites, useSyncQueue } from '../utils/syncQueue';
+import { CloudUpload, Loader2, Check, AlertTriangle, RotateCw, X } from 'lucide-react';
+import { flushPendingWrites, retryDeadLetters, dismissDeadLetters, useSyncQueue } from '../utils/syncQueue';
 
 export function SyncStatusPill() {
-    const { pendingCount, pendingLabels, secondsLeft, flushing } = useSyncQueue();
+    const { pendingCount, pendingLabels, deadLetterCount, secondsLeft, flushing } = useSyncQueue();
 
-    if (pendingCount === 0 && !flushing) return null;
+    if (pendingCount === 0 && deadLetterCount === 0 && !flushing) return null;
+
+    if (pendingCount === 0 && !flushing && deadLetterCount > 0) {
+        return (
+            <div
+                role="alert"
+                style={{
+                    position: 'fixed',
+                    bottom: '16px',
+                    left: '16px',
+                    zIndex: 950,
+                    background: '#7f1d1d',
+                    color: '#ffffff',
+                    border: '1px solid rgba(254, 202, 202, 0.45)',
+                    borderRadius: '12px',
+                    padding: '10px 14px',
+                    boxShadow: '0 12px 30px rgba(15, 23, 42, 0.35)',
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: '10px',
+                    maxWidth: 'min(440px, calc(100vw - 32px))',
+                    fontSize: '12.5px'
+                }}
+            >
+                <AlertTriangle size={16} color="#fecaca" style={{ flexShrink: 0 }} />
+                <div style={{ minWidth: 0, flex: 1 }}>
+                    <strong style={{ display: 'block', fontSize: '12.5px' }}>
+                        {deadLetterCount} change(s) failed to sync
+                    </strong>
+                    <small style={{ color: '#fecaca', fontSize: '11px', display: 'block' }}>
+                        Saved in offline retry queue
+                    </small>
+                </div>
+                <button
+                    type="button"
+                    onClick={() => retryDeadLetters()}
+                    style={{
+                        background: '#ffffff',
+                        color: '#7f1d1d',
+                        border: 'none',
+                        borderRadius: '7px',
+                        padding: '6px 10px',
+                        fontSize: '11.5px',
+                        fontWeight: '700',
+                        cursor: 'pointer',
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        gap: '4px'
+                    }}
+                >
+                    <RotateCw size={12} /> Retry
+                </button>
+                <button
+                    type="button"
+                    onClick={() => dismissDeadLetters()}
+                    aria-label="Dismiss failed sync notice"
+                    style={{ background: 'none', border: 'none', color: '#fecaca', padding: '4px', cursor: 'pointer' }}
+                >
+                    <X size={14} />
+                </button>
+            </div>
+        );
+    }
 
     return (
         <div

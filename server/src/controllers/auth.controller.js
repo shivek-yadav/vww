@@ -195,6 +195,14 @@ export const post_logout = wrap(async (req, res) => {
 
 export const get_me = (req, res) => res.json({ user: clean(req.user) });
 
+/** Rotates session token by incrementing sessionVersion (invalidating previous token) and issuing a fresh JWT + cookie. */
+export const post_rotate_token = wrap(async (req, res) => {
+    req.user.sessionVersion = (req.user.sessionVersion || 0) + 1;
+    await req.user.save();
+    const token = issueCookie(res, req.user);
+    res.json({ token, user: clean(req.user), message: 'Session token rotated' });
+});
+
 /**
  * Forgot Password:
  * Generates both a 6-digit OTP code and a token, saving them with 15 mins expiry.

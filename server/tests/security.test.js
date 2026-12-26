@@ -782,3 +782,43 @@ test('Admin bulk menu update updates sizeRates, price & MOQ on selected variants
     assert.equal(importedItem.sizeRates.length, 2);
     assert.equal(importedItem.sizeRates[1].rate, 175);
 });
+
+test('CSP headers, Cache-Control, token rotation & upload magic-byte checks are enforced', async () => {
+    const health = await request('/api/v1/health');
+    assert.equal(health.status, 200);
+    assert.ok(health.headers.get('content-security-policy'), 'CSP header should be present');
+    assert.equal(typeof health.json.uptimeSeconds, 'number');
+    assert.equal(typeof health.json.memoryMB, 'number');
+
+    const prods = await request('/api/v1/products');
+    assert.equal(prods.status, 200);
+    assert.match(prods.headers.get('cache-control') || '', /max-age=60/);
+
+    // Token rotation invalidates old token & keeps new token valid
+    const oldToken = await getAdminToken();
+    const rotated = await request('/api/v1/auth/rotate-token', {
+        method: 'POST',
+        token: oldToken
+    });
+    assert.equal(rotated.status, 200);
+    assert.ok(rotated.json.token);
+    assert.notEqual(rotated.json.token, oldToken);
+
+    const oldCheck = await request('/api/v1/admin/auth/me', { token: oldToken });
+    assert.equal(oldCheck.status, 401);
+
+    const newCheck = await request('/api/v1/admin/auth/me', { token: rotated.json.token });
+    assert.equal(newCheck.status, 200);
+
+    // Spoofed PNG upload (HTML bytes disguised with image/png mime) is rejected cleanly by magic-byte check
+    const form = new FormData();
+    form.append('image', new Blob(['<html><script>alert(1)</script></html>'], { type: 'image/png' }), 'evil.png');
+    const uploadRes = await fetch(`${baseUrl}/api/v1/admin/upload`, {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${rotated.json.token}` },
+        body: form
+    });
+    assert.equal(uploadRes.status, 400);
+    const uploadJson = await uploadRes.json();
+    assert.match(uploadJson.message, /Invalid file signature/i);
+});

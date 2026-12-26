@@ -20,7 +20,8 @@
     "start": "npm run start -w server",
     "seed": "npm run seed -w server",
     "check": "node --check server/src/app.js && node --check server/src/server.js && node --check server/src/routes/admin/index.js && npm run build -w client",
-    "test": "node --test server/tests/*.test.js"
+    "test": "node --test server/tests/*.test.js",
+    "loadtest": "node server/scripts/loadtest.mjs"
   },
   "dependencies": {
     "@vercel/analytics": "^2.0.1",

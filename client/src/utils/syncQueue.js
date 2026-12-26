@@ -4,10 +4,12 @@ import { api } from '../api';
 import { clearFetchCache } from './fetchCache';
 
 export const SYNC_STORAGE_KEY = 'vww_pending_sync_v1';
+export const SYNC_DLQ_STORAGE_KEY = 'vww_sync_dlq_v1';
 export const SYNC_DEBOUNCE_MS = 20000; // 20 seconds client buffer window
 export const SYNC_MAX_WAIT_MS = 22000; // 22 seconds max batching window
 
 let queue = [];
+let deadLetters = [];
 let flushTimer = null;
 let countdownTimer = null;
 let flushing = false;
@@ -18,10 +20,10 @@ function hasDom() {
     return typeof window !== 'undefined' && typeof localStorage !== 'undefined';
 }
 
-function loadQueue() {
+function loadJsonArray(storageKey) {
     if (!hasDom()) return [];
     try {
-        const raw = localStorage.getItem(SYNC_STORAGE_KEY);
+        const raw = localStorage.getItem(storageKey);
         const parsed = raw ? JSON.parse(raw) : [];
         return Array.isArray(parsed) ? parsed : [];
     } catch {
@@ -29,17 +31,29 @@ function loadQueue() {
     }
 }
 
-function persistQueue() {
+function persistArray(storageKey, arr) {
     if (!hasDom()) return;
     try {
-        if (queue.length === 0) {
-            localStorage.removeItem(SYNC_STORAGE_KEY);
+        if (!arr || arr.length === 0) {
+            localStorage.removeItem(storageKey);
         } else {
-            localStorage.setItem(SYNC_STORAGE_KEY, JSON.stringify(queue));
+            localStorage.setItem(storageKey, JSON.stringify(arr));
         }
     } catch {
         // ignore storage errors
     }
+}
+
+function loadQueue() {
+    return loadJsonArray(SYNC_STORAGE_KEY);
+}
+
+function persistQueue() {
+    persistArray(SYNC_STORAGE_KEY, queue);
+}
+
+function persistDeadLetters() {
+    persistArray(SYNC_DLQ_STORAGE_KEY, deadLetters);
 }
 
 export function getSyncSnapshot() {
@@ -52,6 +66,8 @@ export function getSyncSnapshot() {
     return {
         pendingCount: queue.length,
         pendingLabels: queue.map(x => x.label || x.url),
+        deadLetterCount: deadLetters.length,
+        deadLetters: [...deadLetters],
         secondsLeft,
         flushing
     };
@@ -217,6 +233,15 @@ export async function flushPendingWrites({ keepalive = false, silent = false } =
             }
         } catch (err) {
             errors++;
+            const status = err?.response?.status;
+            // Push non-4xx transient failures (or network errors) to dead-letter queue so changes are never silently dropped
+            if (!status || status >= 500 || status === 429) {
+                deadLetters = [
+                    ...deadLetters.filter(d => d.key !== item.key),
+                    { ...item, failedAt: Date.now(), lastError: err.message || 'Server error', attempts: (item.attempts || 0) + 1 }
+                ].slice(-25);
+                persistDeadLetters();
+            }
             const cb = callbacksByKey.get(item.key);
             if (cb && typeof cb === 'object' && cb.onError) {
                 try {
@@ -248,15 +273,36 @@ export async function flushPendingWrites({ keepalive = false, silent = false } =
     return { flushed, errors };
 }
 
+export async function retryDeadLetters() {
+    if (deadLetters.length === 0) return { flushed: 0, errors: 0 };
+    const toRetry = [...deadLetters];
+    deadLetters = [];
+    persistDeadLetters();
+    for (const item of toRetry) {
+        queue.push({ ...item, flushAt: Date.now() });
+    }
+    persistQueue();
+    notify();
+    return flushPendingWrites();
+}
+
+export function dismissDeadLetters() {
+    deadLetters = [];
+    persistDeadLetters();
+    notify();
+}
+
 export function clearSyncQueueForTests() {
     if (flushTimer) clearTimeout(flushTimer);
     if (countdownTimer) clearInterval(countdownTimer);
     flushTimer = null;
     countdownTimer = null;
     queue = [];
+    deadLetters = [];
     flushing = false;
     callbacksByKey.clear();
     persistQueue();
+    persistDeadLetters();
     notify();
 }
 
@@ -272,6 +318,7 @@ export function useSyncQueue() {
 
 if (hasDom()) {
     queue = loadQueue();
+    deadLetters = loadJsonArray(SYNC_DLQ_STORAGE_KEY);
     if (queue.length > 0) {
         // Flush any leftover pending client edits recovered from localStorage after a brief delay
         setTimeout(() => {

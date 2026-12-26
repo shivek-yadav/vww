@@ -64,7 +64,21 @@ app.use(cors({
   allowedHeaders: ['Content-Type', 'Authorization'],
 }));
 
-// Robust security headers via Helmet
+// Force HTTPS in production behind proxy (excluding health checks & localhost)
+app.use((req, res, next) => {
+  if (
+    isProd &&
+    req.headers['x-forwarded-proto'] === 'http' &&
+    !String(req.hostname || '').startsWith('localhost') &&
+    !String(req.hostname || '').startsWith('127.0.0.1') &&
+    req.path !== '/api/v1/health'
+  ) {
+    return res.redirect(301, `https://${req.headers.host}${req.originalUrl}`);
+  }
+  return next();
+});
+
+// Robust security headers via Helmet (including strict Content Security Policy)
 app.use(
   helmet({
     crossOriginResourcePolicy: false,
@@ -72,12 +86,38 @@ app.use(
     xFrameOptions: { action: 'deny' },
     referrerPolicy: { policy: 'strict-origin-when-cross-origin' },
     hsts: isProd ? { maxAge: 31536000, includeSubDomains: true, preload: true } : false,
+    contentSecurityPolicy: {
+      directives: {
+        defaultSrc: ["'self'"],
+        scriptSrc: ["'self'", "'unsafe-inline'", 'https://va.vercel-scripts.com'],
+        styleSrc: ["'self'", "'unsafe-inline'", 'https://fonts.googleapis.com'],
+        fontSrc: ["'self'", 'https://fonts.gstatic.com', 'data:'],
+        imgSrc: ["'self'", 'data:', 'blob:', 'https://ik.imagekit.io', 'https:'],
+        frameSrc: ["'self'", 'https://www.youtube.com', 'https://www.youtube-nocookie.com'],
+        connectSrc: [
+          "'self'",
+          'https://www.vijaywoollenwork.in',
+          'https://vijaywoollenwork.in',
+          'https://vww-1.onrender.com',
+          'https://vitals.vercel-insights.com',
+          'https://ik.imagekit.io',
+        ],
+        objectSrc: ["'none'"],
+        baseUri: ["'self'"],
+        frameAncestors: ["'none'"],
+        ...(isProd ? { upgradeInsecureRequests: [] } : {}),
+      },
+    },
   })
 );
 
-// Body parsing with size limit
+// Body parsing with strict size limit & socket backpressure timeout
 app.use(express.json({ limit: '1mb' }));
 app.use(cookieParser());
+app.use((req, res, next) => {
+  res.setTimeout(30000);
+  next();
+});
 
 // Anti-NoSQL-injection sanitizer (strips malicious operators from body, query & params)
 app.use(sanitizeInputs);
@@ -92,6 +132,9 @@ app.get('/api/v1/health', (req, res) => {
     status: 'ok',
     database: db.connected ? 'connected' : 'disconnected',
     mode: db.mode,
+    uptimeSeconds: Math.round(process.uptime()),
+    memoryMB: Math.round(process.memoryUsage().rss / 1024 / 1024),
+    timestamp: new Date().toISOString(),
     ...(db.lastError ? { dbNotice: db.lastError } : {}),
   });
 });

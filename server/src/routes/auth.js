@@ -7,6 +7,7 @@ router.post('/login', controller.post_login);
 router.post('/verify-email-otp', controller.post_verify_email_otp);
 router.post('/resend-verification-otp', controller.post_resend_verification_otp);
 router.post('/logout', requireAuth, controller.post_logout);
+router.post('/rotate-token', requireAuth, controller.post_rotate_token);
 router.get('/me', requireAuth, controller.get_me);
 router.post('/forgot-password', controller.post_forgot_password);
 router.post('/verify-reset-otp', controller.post_verify_reset_otp);

@@ -1,10 +1,10 @@
 import { useEffect, useState, useRef } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, ArrowUpRight, Leaf, Star, Plus, Flame, Award, Check } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, Leaf, Star, Plus, Flame, Award, Check, RotateCw } from 'lucide-react';
 import { api, money, photoFallback } from '../api';
 import { useApp } from '../context/AppContext';
 import toast from 'react-hot-toast';
-import { getCachedFetch, setCachedFetch } from '../utils/fetchCache';
+import { getCachedFetch, setCachedFetch, dedupeFetch } from '../utils/fetchCache';
 
 export function useFetch(url, initial = []) {
     const cachedInit = url ? getCachedFetch(url) : null;
@@ -35,7 +35,7 @@ export function useFetch(url, initial = []) {
         if (!hasLoadedRef.current) {
             setLoading(true);
         }
-        api.get(url).then(r => {
+        dedupeFetch(url, () => api.get(url)).then(r => {
             if (live) {
                 const payload = r.data.data;
                 hasLoadedRef.current = true;
@@ -77,7 +77,36 @@ export function PageHero({ eyebrow, title, description, image }) {
     );
 }
 export function Loading({ label = 'Loading Vijay Woollen Work catalog...' }) { return <div className="loading-state"><span className="spinner"/>{label}</div>; }
-export function ErrorState({ message }) { return <div className="empty-state"><h3>We couldn't load this just yet.</h3><p>{message || 'Please make sure the API and database are running, then refresh.'}</p></div>; }
+export function ErrorState({ message, onRetry }) {
+    return (
+        <div className="empty-state" role="alert">
+            <h3>We couldn&apos;t load this just yet.</h3>
+            <p>{message || 'Please check your internet connection or try again.'}</p>
+            {typeof onRetry === 'function' && (
+                <button
+                    type="button"
+                    onClick={onRetry}
+                    style={{
+                        marginTop: '14px',
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        gap: '6px',
+                        background: '#1e3a8a',
+                        color: '#ffffff',
+                        border: 'none',
+                        borderRadius: '8px',
+                        padding: '10px 18px',
+                        fontSize: '13.5px',
+                        fontWeight: '700',
+                        cursor: 'pointer'
+                    }}
+                >
+                    <RotateCw size={15} /> Try Again
+                </button>
+            )}
+        </div>
+    );
+}
 export function Empty({ title = 'Nothing here yet', text = 'Come back soon for updated knitwear & uniform lines.' }) { return <div className="empty-state"><h3>{title}</h3><p>{text}</p></div>; }
 export function Status({ value }) { return <span className={`status status-${value}`}>{String(value || 'pending').replaceAll('_', ' ')}</span>; }
 export function FoodCard({ item }) {

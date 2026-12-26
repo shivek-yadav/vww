@@ -1,6 +1,24 @@
 const MEMORY_CACHE = new Map();
+const INFLIGHT_REQUESTS = new Map();
 const DEFAULT_TTL_MS = 60 * 1000; // 60 seconds client-side read cache
 const STORAGE_PREFIX = 'vww_fc_';
+
+/** Deduplicates simultaneous identical GET requests so duplicate network calls don't fire in parallel. */
+export function dedupeFetch(key, fetcher) {
+    if (!key) return fetcher();
+    const existing = INFLIGHT_REQUESTS.get(key);
+    if (existing) return existing;
+
+    const promise = Promise.resolve()
+        .then(fetcher)
+        .finally(() => {
+            if (INFLIGHT_REQUESTS.get(key) === promise) {
+                INFLIGHT_REQUESTS.delete(key);
+            }
+        });
+    INFLIGHT_REQUESTS.set(key, promise);
+    return promise;
+}
 
 export function getCachedFetch(url, ttlMs = DEFAULT_TTL_MS) {
     if (!url) return null;
