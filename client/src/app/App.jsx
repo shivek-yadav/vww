@@ -99,16 +99,17 @@ function ScrollToTop() {
             window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
         }
 
-        // Dynamic pages (/products?category=... and /products/:slug) apply their own rich SEO & JSON-LD
+        // Dynamic pages (/category/:slug, /products?category=..., and /products/:slug) apply their own rich SEO & JSON-LD
         const isProductDetail = pathname.startsWith('/products/');
+        const isCategoryPage = pathname.startsWith('/category/');
         const hasCategoryParam = pathname === '/products' && new URLSearchParams(location.search).has('category');
-        if (!isProductDetail && !hasCategoryParam) {
+        if (!isProductDetail && !isCategoryPage && !hasCategoryParam) {
             const meta = resolveRouteSeo(pathname);
             const canonicalUrl = `https://www.vijaywoollenwork.in${pathname === '/' ? '/' : pathname}`;
             applyPageSeo({
                 ...(meta || {}),
                 canonicalUrl,
-                jsonLd: pathname === '/' || pathname === '/products' ? null : null
+                jsonLd: null
             });
         }
 
@@ -138,6 +139,7 @@ export default function App() {
             <Route path="about-us" element={<RedirectWithQuery to="/about" />} />
             <Route path="about-factory" element={<RedirectWithQuery to="/about" />} />
             <Route path="products" element={<MenuPage />} />
+            <Route path="category/:categorySlug" element={<MenuPage />} />
             <Route path="products/:id" element={<ProductDetails />} />
             <Route path="showcase" element={<Gallery />} />
             <Route path="wholesale-quote" element={<BookingPage />} />

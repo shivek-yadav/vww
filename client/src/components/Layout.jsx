@@ -386,28 +386,28 @@ export function Footer() {
 
                     <div>
                         <h4>Product Catalog</h4>
-                        <Link to="/products?category=school-uniforms">School Uniforms & Sweaters</Link>
-                        <Link to="/products?category=college-uniforms">College & Varsity Hoodies</Link>
-                        <Link to="/products?category=corporate-uniforms">Corporate Blazers & Polos</Link>
-                        <Link to="/products?category=industrial-uniforms">Industrial Workwear Jackets</Link>
-                        <Link to="/products?category=hoodies-tracksuits">Athletic Tracksuits</Link>
-                        <Link to="/products?category=uniform-accessories">Uniform Ties & Caps</Link>
+                        <Link to="/category/school-uniforms">School Uniforms &amp; Sweaters</Link>
+                        <Link to="/category/college-uniforms">College &amp; Varsity Hoodies</Link>
+                        <Link to="/category/corporate-uniforms">Corporate Blazers &amp; Polos</Link>
+                        <Link to="/category/industrial-uniforms">Industrial Workwear Jackets</Link>
+                        <Link to="/category/hoodies-tracksuits">Athletic Tracksuits</Link>
+                        <Link to="/category/uniform-accessories">Uniform Ties &amp; Caps</Link>
                     </div>
 
                     <div>
-                        <h4>Wholesale & Client</h4>
+                        <h4>Wholesale &amp; Client</h4>
                         <Link to="/wholesale-quote">Request Bulk Quotation</Link>
                         <Link to="/vww/documents/vww_product list.pdf" target="_blank">Download Product List (PDF)</Link>
                         <Link to="/vww/documents/Udyam_Certificate_One_Page_Portrait_Final.pdf" target="_blank">Udyam MSME Certificate</Link>
-                        <Link to="/showcase">Factory & Manufacturing</Link>
-                        <Link to="/terms-and-conditions">Terms & Conditions</Link>
+                        <Link to="/showcase">Factory &amp; Manufacturing</Link>
+                        <Link to="/terms-and-conditions">Terms &amp; Conditions</Link>
                     </div>
 
                     <div>
-                        <h4>Factory & Head Office</h4>
+                        <h4>Factory &amp; Head Office</h4>
                         <p className="footer-contact">
                             <MapPin size={16} />
-                            <span>B-V-1209, Purana Bazaar, Buhrampuri, Ludhiana - 141008, Punjab, India</span>
+                            <span>B-V-1209, Purana Bazaar (Near Dal Bazar), Buhrampuri, Ludhiana - 141008, Punjab, India</span>
                         </p>
                         <p className="footer-contact">
                             <Phone size={16} />

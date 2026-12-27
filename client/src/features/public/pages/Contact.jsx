@@ -61,9 +61,9 @@ export function Contact() {
                                     <MapPin size={20} />
                                 </div>
                                 <div>
-                                    <strong style={{ display: 'block', fontSize: '15px', color: '#0f172a' }}>Factory Address</strong>
-                                    <p style={{ color: '#64748b', fontSize: '14px', margin: '4px 0 0' }}>
-                                        Building B-V-1209, Purana Bazaar, Buhrampuri, Ludhiana - 141008, Punjab, India
+                                    <strong style={{ display: 'block', fontSize: '15px', color: '#0f172a' }}>Factory &amp; Wholesale Office Address</strong>
+                                    <p style={{ color: '#475569', fontSize: '14px', margin: '4px 0 0' }}>
+                                        Building B-V-1209, Purana Bazaar (Near Dal Bazar), Buhrampuri, Ludhiana - 141008, Punjab, India
                                     </p>
                                 </div>
                             </div>
@@ -239,6 +239,41 @@ export function Contact() {
                                 {busy ? 'Submitting...' : 'Send Inquiry to Factory'} <ArrowRight size={17} />
                             </button>
                         </form>
+                    </div>
+                </div>
+
+                {/* Embedded Google Maps Location for Local SEO (Dal Bazar / Purana Bazaar, Ludhiana) */}
+                <div className="container" style={{ marginTop: '40px' }}>
+                    <div style={{ background: '#ffffff', border: '1px solid #e2e8f0', borderRadius: '14px', padding: '20px', boxShadow: '0 6px 20px rgba(0,0,0,0.04)' }}>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '10px', marginBottom: '14px' }}>
+                            <div>
+                                <h3 style={{ margin: '0 0 4px', fontSize: '18px', fontWeight: '800', color: '#0f172a' }}>
+                                    Find Vijay Woollen Work in Ludhiana (Near Dal Bazar &amp; Purana Bazaar)
+                                </h3>
+                                <small style={{ color: '#475569', fontSize: '13px' }}>
+                                    B-V-1209, Purana Bazaar (Near Dal Bazar), Buhrampuri, Ludhiana - 141008, Punjab
+                                </small>
+                            </div>
+                            <a
+                                href="https://www.google.com/maps/search/?api=1&query=Vijay+Woollen+Work+Purana+Bazaar+Ludhiana+141008"
+                                target="_blank"
+                                rel="noreferrer"
+                                style={{ background: '#eff6ff', border: '1px solid #bfdbfe', color: '#1e3a8a', padding: '8px 14px', borderRadius: '8px', fontSize: '12.5px', fontWeight: '700', textDecoration: 'none', display: 'inline-flex', alignItems: 'center', gap: '6px' }}
+                            >
+                                <MapPin size={14} /> Open in Google Maps
+                            </a>
+                        </div>
+                        <div style={{ borderRadius: '10px', overflow: 'hidden', border: '1px solid #cbd5e1', background: '#f1f5f9' }}>
+                            <iframe
+                                title="Vijay Woollen Work Ludhiana Factory Map"
+                                src="https://www.google.com/maps?q=Purana+Bazaar+Dal+Bazar+Ludhiana+141008+Punjab&output=embed"
+                                width="100%"
+                                height="320"
+                                style={{ border: 0, display: 'block' }}
+                                loading="lazy"
+                                referrerPolicy="no-referrer-when-downgrade"
+                            />
+                        </div>
                     </div>
                 </div>
             </section>

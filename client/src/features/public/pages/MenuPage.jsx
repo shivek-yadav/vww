@@ -3,14 +3,17 @@ import { Search, X, Download, ArrowRight, Layers, LayoutGrid, MessageCircle, Shi
 import { useFetch, PageHero, Loading, ErrorState, Empty } from '../../../components/UI';
 import { ProductCard } from '../../../components/ProductCard';
 import { FloatingQuoteBar } from '../../../components/FloatingQuoteBar';
-import { Link, useSearchParams } from 'react-router-dom';
+import { CategorySeoGuide } from '../../../components/CategorySeoGuide';
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { applyPageSeo } from '../../../utils/seo';
 
 export function MenuPage() {
-    const [searchParams, setSearchParams] = useSearchParams();
+    const { categorySlug } = useParams();
+    const navigate = useNavigate();
+    const [searchParams] = useSearchParams();
     const { data: items, loading, error, reload } = useFetch('/products');
     const { data: categories } = useFetch('/categories');
-    const [category, setCategory] = useState(() => searchParams.get('category') || 'all');
+    const [category, setCategory] = useState(() => categorySlug || searchParams.get('category') || 'all');
     const [search, setSearch] = useState('');
     const [sortBy, setSortBy] = useState('featured');
     const [viewMode, setViewMode] = useState('grouped'); // 'grouped' | 'grid'
@@ -22,23 +25,19 @@ export function MenuPage() {
     }, [category, search, sortBy, viewMode]);
 
     useEffect(() => {
-        const qCat = searchParams.get('category');
-        setCategory(qCat || 'all');
-    }, [searchParams]);
+        const nextCat = categorySlug || searchParams.get('category') || 'all';
+        setCategory(nextCat);
+    }, [categorySlug, searchParams]);
 
     const selectCategory = (catOrAll) => {
         if (!catOrAll || catOrAll === 'all') {
             setCategory('all');
-            const next = new URLSearchParams(searchParams);
-            next.delete('category');
-            setSearchParams(next);
+            navigate('/products');
             return;
         }
         const paramVal = catOrAll.slug || catOrAll._id || catOrAll;
         setCategory(paramVal);
-        const next = new URLSearchParams(searchParams);
-        next.set('category', paramVal);
-        setSearchParams(next);
+        navigate(`/category/${paramVal}`);
     };
 
     const activeCategoryObj = useMemo(() => {
@@ -103,12 +102,12 @@ export function MenuPage() {
         if (loading) return;
         if (activeCategoryObj) {
             const catSlug = activeCategoryObj.slug || activeCategoryObj._id;
-            const catUrl = `https://www.vijaywoollenwork.in/products?category=${catSlug}`;
-            const catDesc = `${activeCategoryObj.name} wholesale manufacturer in Ludhiana — ${filtered.length} styles available${minFilteredPrice > 0 ? ` starting ₹${minFilteredPrice}/pc` : ''}. ${activeCategoryObj.description || 'Direct factory rates, custom logo embroidery & pan-India GST dispatch.'}`;
+            const catUrl = `https://www.vijaywoollenwork.in/category/${catSlug}`;
+            const catDesc = `Wholesale ${activeCategoryObj.name} manufacturer in Dal Bazar & Purana Bazaar, Ludhiana (${filtered.length} styles${minFilteredPrice > 0 ? ` from ₹${minFilteredPrice}/pc` : ''}). ${activeCategoryObj.description || 'Cashmilon, pure wool & fleece options with custom school logo embroidery.'}`;
             applyPageSeo({
-                title: `${activeCategoryObj.name} Wholesale${minFilteredPrice > 0 ? ` (From ₹${minFilteredPrice}/pc)` : ''} | Vijay Woollen Work`,
+                title: `Wholesale ${activeCategoryObj.name} Manufacturer in Ludhiana${minFilteredPrice > 0 ? ` (From ₹${minFilteredPrice})` : ''} - Vijay Woollen Work`,
                 description: catDesc.slice(0, 165),
-                keywords: `${activeCategoryObj.name}, ${activeCategoryObj.name} wholesale price, ${activeCategoryObj.name} manufacturer Ludhiana, Vijay Woollen Work`,
+                keywords: `${activeCategoryObj.name} manufacturer in Ludhiana, wholesale ${activeCategoryObj.name} Ludhiana, Dal Bazar ${activeCategoryObj.name}, Vijay Woollen Work`,
                 canonicalUrl: catUrl,
                 ogImage: activeCategoryObj.image || filtered[0]?.image,
                 jsonLd: {
@@ -124,7 +123,7 @@ export function MenuPage() {
                         },
                         {
                             '@type': 'CollectionPage',
-                            name: `${activeCategoryObj.name} — Wholesale Factory Range`,
+                            name: `Wholesale ${activeCategoryObj.name} Manufacturer in Ludhiana`,
                             description: catDesc,
                             url: catUrl,
                             mainEntity: {
@@ -144,14 +143,14 @@ export function MenuPage() {
         } else {
             const catCount = groupedCategories.length || categories.length;
             applyPageSeo({
-                title: `Wholesale Uniform & Knitwear Catalog (${items.length || 300}+ SKUs) | Vijay Woollen Work`,
-                description: `Browse ${items.length || 300}+ direct factory school uniform sweaters, blazers, shirts, tracksuits & corporate wear across ${catCount} categories from Ludhiana.`,
-                keywords: 'school uniform sweaters wholesale, Ludhiana knitwear manufacturer, school blazer wholesale catalog, uniform distributor India',
+                title: `Wholesale School Uniform & Sweater Catalog in Ludhiana (${items.length || 300}+ SKUs) - Vijay Woollen Work`,
+                description: `Browse ${items.length || 300}+ factory-direct cashmilon sweaters, blazers, fleece tracksuits, and school uniforms across ${catCount} categories from Dal Bazar & Purana Bazaar, Ludhiana.`,
+                keywords: 'school uniform manufacturers in Ludhiana, cashmilon sweater wholesale Dal Bazar, blazer & tracksuit manufacturer Ludhiana',
                 canonicalUrl: 'https://www.vijaywoollenwork.in/products',
                 jsonLd: {
                     '@context': 'https://schema.org',
                     '@type': 'CollectionPage',
-                    name: 'Vijay Woollen Work Wholesale Product Catalog',
+                    name: 'Vijay Woollen Work Wholesale Uniform Catalog Ludhiana',
                     url: 'https://www.vijaywoollenwork.in/products',
                     mainEntity: {
                         '@type': 'ItemList',
@@ -159,7 +158,7 @@ export function MenuPage() {
                             '@type': 'ListItem',
                             position: idx + 1,
                             name: cat.name,
-                            url: `https://www.vijaywoollenwork.in/products?category=${cat.slug || cat._id}`
+                            url: `https://www.vijaywoollenwork.in/category/${cat.slug || cat._id}`
                         }))
                     }
                 }
@@ -170,12 +169,12 @@ export function MenuPage() {
     return (
         <>
             <PageHero
-                eyebrow={activeCategoryObj ? `TOP WHOLESALE CATEGORY · ${filtered.length} STYLES` : 'FACTORY DIRECT WHOLESALE CATALOG'}
-                title={activeCategoryObj ? activeCategoryObj.name : 'Uniforms & Winter Knitwear Range'}
+                eyebrow={activeCategoryObj ? `DAL BAZAR & PURANA BAZAAR, LUDHIANA · ${filtered.length} WHOLESALE STYLES` : 'LUDHIANA FACTORY DIRECT WHOLESALE CATALOG'}
+                title={activeCategoryObj ? `Wholesale ${activeCategoryObj.name} Manufacturer in Ludhiana` : 'School Uniforms, Cashmilon Sweaters & Blazers in Ludhiana'}
                 description={
                     activeCategoryObj
                         ? `${activeCategoryObj.description || `Direct factory wholesale ${activeCategoryObj.name} manufactured in Ludhiana.`}${minFilteredPrice > 0 ? ` Starting from ₹${minFilteredPrice}/pc.` : ''}`
-                        : 'Specialized School Uniforms, Sweaters, Hoodies, Corporate Blazers, and Industrial Safety Wear manufactured in Ludhiana.'
+                        : 'Direct wholesale manufacturing of Cashmilon Sweaters, School Uniform Blazers, Fleece Tracksuits, Hoodies, and Corporate Wear in Purana Bazaar & Dal Bazar, Ludhiana.'
                 }
                 image={activeCategoryObj?.image || filtered[0]?.image || '/vww/branding/Vijay Woollen Works Apparel Solutions.png'}
             />
@@ -433,6 +432,13 @@ export function MenuPage() {
                             )}
                         </>
                     )}
+
+                    {/* 350–450 word Manufacturer Specifications & Buyer Guide for SEO */}
+                    <CategorySeoGuide
+                        categoryName={activeCategoryObj?.name}
+                        itemCount={filtered.length}
+                        minPrice={minFilteredPrice}
+                    />
                 </div>
             </section>
             <FloatingQuoteBar />

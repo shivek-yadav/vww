@@ -9,6 +9,7 @@ import { useFetch, Loading, ErrorState } from '../../../components/UI';
 import { YouTubeSection } from '../../../components/YouTubeSection';
 import { ProductCard } from '../../../components/ProductCard';
 import { FloatingQuoteBar } from '../../../components/FloatingQuoteBar';
+import { CategorySeoGuide } from '../../../components/CategorySeoGuide';
 import { useApp } from '../../../context/AppContext';
 import toast from 'react-hot-toast';
 import { api } from '../../../api';
@@ -129,9 +130,9 @@ export function Home() {
 
     useEffect(() => {
         applyPageSeo({
-            title: `Vijay Woollen Work | Manufacturer of School Uniforms & Winter Knitwear in Ludhiana`,
-            description: `Direct Ludhiana factory wholesale manufacturer (${products.length || 300}+ SKUs across ${rankedCategories.length || 11} categories). School sweaters, blazers, shirts, pants, NCC knitwear, tracksuits & corporate uniforms.`,
-            keywords: 'Vijay Woollen Work, school uniform manufacturer Ludhiana, wholesale school sweaters, winter knitwear manufacturer, school blazers wholesale India',
+            title: 'School Uniform Manufacturers in Ludhiana | Sweaters, Blazers & Tracksuits - Vijay Woollen Work',
+            description: `Leading wholesale school uniform, cashmilon sweater, and blazer manufacturer in Dal Bazar & Purana Bazaar, Ludhiana (${products.length || 300}+ SKUs across ${rankedCategories.length || 11} categories). Custom school logo embroidery & bulk supply across India.`,
+            keywords: 'school uniform manufacturers in Ludhiana, cashmilon sweater manufacturer Dal Bazar Ludhiana, wholesale school blazers tracksuits hoodies India, Vijay Woollen Work',
             canonicalUrl: 'https://www.vijaywoollenwork.in/',
             jsonLd: {
                 '@context': 'https://schema.org',
@@ -142,18 +143,18 @@ export function Home() {
                         url: 'https://www.vijaywoollenwork.in/',
                         potentialAction: {
                             '@type': 'SearchAction',
-                            target: 'https://www.vijaywoollenwork.in/products?category={search_term_string}',
+                            target: 'https://www.vijaywoollenwork.in/category/{search_term_string}',
                             'query-input': 'required name=search_term_string'
                         }
                     },
                     ...(rankedCategories.length > 0 ? [{
                         '@type': 'ItemList',
-                        name: 'Wholesale Uniform & Knitwear Categories',
+                        name: 'Wholesale Uniform & Knitwear Categories in Ludhiana',
                         itemListElement: rankedCategories.filter(c => c.count > 0).map((cat, idx) => ({
                             '@type': 'ListItem',
                             position: idx + 1,
                             name: cat.name,
-                            url: `https://www.vijaywoollenwork.in/products?category=${cat.slug || cat._id}`
+                            url: `https://www.vijaywoollenwork.in/category/${cat.slug || cat._id}`
                         }))
                     }] : [])
                 ]
@@ -350,7 +351,7 @@ export function Home() {
                             onClick={() => setActiveModalImage({ url: activeSlide.image, title: activeSlide.title })}
                             title="Click to view full screen"
                         >
-                            <img src={activeSlide.image} alt={activeSlide.title} />
+                            <img src={activeSlide.image} alt={`${activeSlide.title} - Vijay Woollen Work Ludhiana`} fetchPriority="high" />
                             <div style={{ position: 'absolute', bottom: '14px', right: '14px', background: 'rgba(15,23,42,0.85)', color: '#ffffff', padding: '5px 10px', borderRadius: '8px', fontSize: '11px', fontWeight: '600', display: 'flex', alignItems: 'center', gap: '5px', backdropFilter: 'blur(4px)' }}>
                                 <Maximize2 size={12} /> Full View
                             </div>
@@ -588,7 +589,7 @@ export function Home() {
                             {rankedCategories.filter(c => c.count > 0).slice(0, 8).map((cat, idx) => (
                                 <Link
                                     key={cat._id}
-                                    to={`/products?category=${cat.slug || cat._id}`}
+                                    to={`/category/${cat.slug || cat._id}`}
                                     style={{
                                         display: 'flex',
                                         alignItems: 'center',
@@ -604,8 +605,9 @@ export function Home() {
                                 >
                                     <img
                                         src={cat.previewImage}
-                                        alt={cat.name}
+                                        alt={`${cat.name} Wholesale Manufacturer in Ludhiana - Vijay Woollen Work`}
                                         loading="lazy"
+                                        decoding="async"
                                         style={{ width: '48px', height: '48px', objectFit: 'cover', borderRadius: '8px', background: '#ffffff', border: '1px solid #e2e8f0', flexShrink: 0 }}
                                         onError={(e) => { e.target.src = '/vww/branding/Vijay Woollen Works Apparel Solutions.png'; }}
                                     />
@@ -877,6 +879,11 @@ export function Home() {
 
             {/* YOUTUBE FACTORY & PRODUCT VIDEO SHOWCASE */}
             <YouTubeSection homePageData={pageData} />
+
+            {/* 350+ WORD LUDHIANA WHOLESALE MANUFACTURING SEO GUIDE */}
+            <div className="container" style={{ marginBottom: '48px' }}>
+                <CategorySeoGuide itemCount={products.length} />
+            </div>
 
             {/* VERIFIED CLIENT TESTIMONIALS */}
             {reviews.length > 0 && (

@@ -325,7 +325,7 @@ export const get_sitemap_xml = wrap(async (req, res) => {
         const lastmod = new Date(latestTs || Date.now()).toISOString().slice(0, 10);
         const catParam = cat.slug || cat._id;
         urls.push(
-            `  <url>\n    <loc>${xmlEsc(`${baseUrl}/products?category=${catParam}`)}</loc>\n    <lastmod>${lastmod}</lastmod>\n    <changefreq>weekly</changefreq>\n    <priority>${count > 0 ? '0.90' : '0.75'}</priority>\n  </url>`
+            `  <url>\n    <loc>${xmlEsc(`${baseUrl}/category/${catParam}`)}</loc>\n    <lastmod>${lastmod}</lastmod>\n    <changefreq>weekly</changefreq>\n    <priority>${count > 0 ? '0.92' : '0.75'}</priority>\n  </url>`
         );
     }
 

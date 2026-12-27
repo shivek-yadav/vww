@@ -14,6 +14,7 @@ import { Loading } from '../../../components/UI';
 import { getTechnicalSpecs } from '../../../utils/productSizing';
 import { computeProductPricing } from '../../../utils/pricing';
 import { applyPageSeo } from '../../../utils/seo';
+import { CategorySeoGuide } from '../../../components/CategorySeoGuide';
 
 // Size sets for institutional knitwear & apparel (includes Chest & Length inches)
 const NUMERIC_SIZES = [
@@ -167,10 +168,10 @@ export function ProductDetails() {
                     const catName = p.category?.name || 'School Uniforms & Knitwear';
                     const catSlug = p.category?.slug || p.category?._id || '';
                     const productUrl = `https://www.vijaywoollenwork.in/products/${p.slug || id}`;
-                    const seoTitle = `${p.name} (Wholesale ₹${lowPrice}) | ${catName} | Vijay Woollen Work`;
+                    const seoTitle = `${p.name} (Wholesale ₹${lowPrice}) | ${catName} Manufacturer Ludhiana - Vijay Woollen Work`;
                     const seoDesc = p.description
-                        ? `${p.name} — ₹${lowPrice}/pc factory wholesale rate in ${catName}. ${p.description.slice(0, 130)}`
-                        : `${p.name} wholesale ${catName} directly from Vijay Woollen Work, Ludhiana. Direct mill pricing & pan-India dispatch.`;
+                        ? `${p.name} — ₹${lowPrice}/pc factory wholesale rate in ${catName} (Purana Bazaar / Dal Bazar, Ludhiana). ${p.description.slice(0, 120)}`
+                        : `${p.name} wholesale ${catName} manufacturer in Ludhiana. Cashmilon/wool options, custom school logo embroidery & bulk supply across India.`;
                     const absImage = p.image?.startsWith('http')
                         ? p.image
                         : `https://www.vijaywoollenwork.in${p.image || '/vww/branding/Vijay Woollen Works Apparel Solutions.png'}`;
@@ -189,7 +190,7 @@ export function ProductDetails() {
                                     itemListElement: [
                                         { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://www.vijaywoollenwork.in/' },
                                         { '@type': 'ListItem', position: 2, name: 'Product Catalog', item: 'https://www.vijaywoollenwork.in/products' },
-                                        ...(catSlug ? [{ '@type': 'ListItem', position: 3, name: catName, item: `https://www.vijaywoollenwork.in/products?category=${catSlug}` }] : []),
+                                        ...(catSlug ? [{ '@type': 'ListItem', position: 3, name: catName, item: `https://www.vijaywoollenwork.in/category/${catSlug}` }] : []),
                                         { '@type': 'ListItem', position: catSlug ? 4 : 3, name: p.name, item: productUrl }
                                     ]
                                 },
@@ -584,7 +585,8 @@ export function ProductDetails() {
                             >
                                 <img 
                                     src={product.image} 
-                                    alt={product.name}
+                                    alt={`${product.name} - ${product.category?.name || 'School Uniform'} Wholesale Manufacturer Ludhiana | Vijay Woollen Work`}
+                                    decoding="async"
                                     style={{ width: '100%', height: '100%', objectFit: 'contain', transition: 'transform 0.3s ease' }}
                                     onError={(e) => { e.target.src = '/vww/branding/Vijay Woollen Works Apparel Solutions.png'; }}
                                 />
@@ -673,7 +675,7 @@ export function ProductDetails() {
                             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '10px', flexWrap: 'wrap' }}>
                                 {product.category?.slug || product.category?._id ? (
                                     <Link
-                                        to={`/products?category=${product.category.slug || product.category._id}`}
+                                        to={`/category/${product.category.slug || product.category._id}`}
                                         style={{ background: '#eff6ff', color: '#1e3a8a', padding: '4px 10px', borderRadius: '4px', fontSize: '12px', fontWeight: '800', textTransform: 'uppercase', letterSpacing: '0.04em', textDecoration: 'none' }}
                                     >
                                         {product.category?.name || 'Institutional Uniforms'} →
@@ -1146,6 +1148,12 @@ export function ProductDetails() {
                         </div>
                     </div>
                 )}
+
+                <CategorySeoGuide
+                    categoryName={product.category?.name}
+                    productName={product.name}
+                    minPrice={minSellingPrice}
+                />
             </div>
 
             {/* SAMPLE REQUEST MODAL */}

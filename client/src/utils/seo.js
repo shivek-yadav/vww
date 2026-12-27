@@ -87,39 +87,39 @@ export function applyPageSeo({
 
 export const STATIC_ROUTE_SEO = {
     '/': {
-        title: 'Vijay Woollen Work | Manufacturer of School Uniforms & Winter Knitwear in Ludhiana',
-        description: 'Direct Ludhiana factory wholesale supplier of School Uniform Sweaters, Blazers, Shirts, Pants, Skirts, NCC Sweaters, Tracksuits & Corporate Apparel. Pan-India GST dispatch.',
-        keywords: 'Vijay Woollen Work, school uniform manufacturer Ludhiana, wholesale school sweaters, winter knitwear manufacturer, school blazers wholesale, NCC sweaters India'
+        title: 'School Uniform Manufacturers in Ludhiana | Sweaters, Blazers & Tracksuits - Vijay Woollen Work',
+        description: 'Leading wholesale school uniform, cashmilon sweater, and blazer manufacturer in Dal Bazar & Purana Bazaar, Ludhiana. Custom school logo embroidery & bulk supply across India.',
+        keywords: 'school uniform manufacturers in Ludhiana, cashmilon sweater manufacturer Ludhiana, wholesale school sweaters Dal Bazar, school blazers tracksuits hoodies Ludhiana, Vijay Woollen Work'
     },
     '/products': {
-        title: 'Wholesale School Uniform & Knitwear Catalog | Vijay Woollen Work Ludhiana',
-        description: 'Browse 300+ factory-direct school uniform sweaters, full dress sets, blazers, polo t-shirts, tracksuits & ladies winter knitwear with live wholesale size-wise rates.',
-        keywords: 'school uniform sweaters wholesale, uniform catalog Ludhiana, wholesale cardigan manufacturer, blazer wholesale price list, winter knitwear wholesale'
+        title: 'Wholesale School Uniform & Sweater Catalog in Ludhiana | Vijay Woollen Work',
+        description: 'Explore 300+ factory-direct cashmilon & pure wool sweaters, blazers, fleece tracksuits, hoodies, and school uniform sets from Purana Bazaar, Ludhiana with live size-wise rates.',
+        keywords: 'wholesale school uniform catalog Ludhiana, cashmilon uniform sweaters price, fleece tracksuits manufacturer Ludhiana, school uniform manufacturer India'
     },
     '/about': {
-        title: 'About Our Ludhiana Uniform Factory (MSME & GST) | Vijay Woollen Work',
-        description: 'MSME Udyam & GST registered (03AWNPV3468J1ZX) school uniform and winter knitwear manufacturing unit in Purana Bazaar, Ludhiana, Punjab serving schools across India.',
-        keywords: 'Vijay Woollen Work Ludhiana factory, MSME registered uniform manufacturer, Purana Bazaar knitwear mill'
+        title: 'About Vijay Woollen Work | Uniform & Knitwear Manufacturer in Dal Bazar, Ludhiana',
+        description: 'MSME Udyam & GST (03AWNPV3468J1ZX) school uniform, cashmilon sweater, and blazer manufacturer in Purana Bazaar near Dal Bazar, Ludhiana supplying schools across India.',
+        keywords: 'Vijay Woollen Work Ludhiana factory, Dal Bazar uniform manufacturer, Purana Bazaar knitwear mill Ludhiana'
     },
     '/showcase': {
-        title: 'Factory Showcase, Rate Lists & YouTube Production Videos | Vijay Woollen Work',
-        description: 'View official Vijay Woollen Work wholesale rate lists, uniform manufacturing showcase photos, school sweater knitting quality, and factory videos.',
+        title: 'Ludhiana Factory Showcase, Rate Lists & Knitting Videos | Vijay Woollen Work',
+        description: 'See official wholesale school uniform rate lists, Dal Bazar / Purana Bazaar Ludhiana production photos, computerized logo embroidery, and knitting unit videos.',
         keywords: 'Vijay Woollen Work rate list PDF, Ludhiana sweater factory video, school sweater wholesale gallery'
     },
     '/wholesale-quote': {
-        title: 'Request Bulk Wholesale Quotation & Fabric Samples | Vijay Woollen Work',
-        description: 'Submit wholesale bulk requirements or request physical sample swatches for school sweaters, blazers, shirts, pants, or private label manufacturing directly from Ludhiana.',
-        keywords: 'bulk school uniform quotation, request sweater sample Ludhiana, wholesale uniform inquiry'
+        title: 'Bulk School Uniform Quote & Sample Swatches Ludhiana | Vijay Woollen Work',
+        description: 'Request bulk wholesale pricing and physical cashmilon/wool/fleece sample swatches from Vijay Woollen Work, Purana Bazaar, Ludhiana (+91 84272 57106).',
+        keywords: 'bulk school uniform quotation Ludhiana, request sweater sample Dal Bazar, wholesale uniform inquiry'
     },
     '/contact': {
-        title: 'Contact Ludhiana Factory (+91 84272 57106) & Wholesale Inquiries | Vijay Woollen Work',
-        description: 'Contact Vijay Woollen Work at B-V-1209, Purana Bazaar, Ludhiana (+91 84272 57106) for wholesale school uniform orders, samples, and pan-India dispatch.',
-        keywords: 'Vijay Woollen Work contact number, Ludhiana school uniform supplier address'
+        title: 'Contact Vijay Woollen Work | Dal Bazar & Dal/Purana Bazaar, Ludhiana (+91 84272 57106)',
+        description: 'Visit or contact Vijay Woollen Work at B-V-1209, Purana Bazaar (Near Dal Bazar), Ludhiana - 141008 (+91 84272 57106) for wholesale uniform orders & GST billing.',
+        keywords: 'Vijay Woollen Work address Ludhiana, Dal Bazar school uniform contact number, Ludhiana knitwear supplier'
     },
     '/terms-and-conditions': {
-        title: 'Wholesale Terms & Conditions, MOQ & GST Policy | Vijay Woollen Work',
-        description: 'Official wholesale trade terms, Minimum Order Quantities (MOQ), 5% GST invoicing, proforma terms, production lead time, and Ludhiana jurisdiction.',
-        keywords: 'Vijay Woollen Work terms and conditions, wholesale MOQ policy, GST uniform billing'
+        title: 'Wholesale Terms, MOQ & GST Billing Policy | Vijay Woollen Work Ludhiana',
+        description: 'Official wholesale trade terms, 30–50 pcs Minimum Order Quantity (MOQ), 5% GST invoicing, dispatch schedule, and Ludhiana jurisdiction for Vijay Woollen Work.',
+        keywords: 'Vijay Woollen Work terms and conditions, wholesale MOQ policy, Ludhiana GST uniform billing'
     },
     '/cart': {
         title: 'Wholesale Quote Cart & Order Lot Builder | Vijay Woollen Work',

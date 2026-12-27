@@ -52,8 +52,9 @@ export function ProductCard({ item, onZoom }) {
             >
                 <img
                     loading="lazy"
+                    decoding="async"
                     src={item.image}
-                    alt={item.name}
+                    alt={`${item.name} - ${item.category?.name || 'School Uniform'} Wholesale Manufacturer Ludhiana`}
                     onError={(e) => { e.target.src = '/vww/branding/Vijay Woollen Works Apparel Solutions.png'; }}
                 />
 
@@ -90,7 +91,7 @@ export function ProductCard({ item, onZoom }) {
                 <small style={{ color: '#1e3a8a', fontSize: '11px', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
                     {item.category?.slug || item.category?._id ? (
                         <Link
-                            to={`/products?category=${item.category.slug || item.category._id}`}
+                            to={`/category/${item.category.slug || item.category._id}`}
                             onClick={(e) => e.stopPropagation()}
                             style={{ color: 'inherit', textDecoration: 'none' }}
                         >
