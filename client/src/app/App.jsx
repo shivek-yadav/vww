@@ -5,6 +5,7 @@ import { Toaster } from 'react-hot-toast';
 import { AppProvider, useApp } from '../context/AppContext';
 import { ErrorBoundary } from '../components/ErrorBoundary';
 import { PublicLayout } from '../components/Layout';
+import { applyPageSeo, STATIC_ROUTE_SEO } from '../utils/seo';
 import { Loading } from '../components/UI';
 import { Home } from '../features/public/pages/Home';
 import { About } from '../features/public/pages/About';
@@ -52,37 +53,6 @@ function RequireRole({ role, children }) {
 }
 function NotFound() { return <div className="container notfound"><h1>404</h1><h2>Product or Page Not Found</h2><p>Let's get you back to our uniform and knitwear catalog.</p><a className="btn btn-gold" href="/">Return to Catalog</a></div>; }
 
-const ROUTE_SEO = {
-    '/': {
-        title: 'Vijay Woollen Work | Manufacturer of School Uniforms & Winter Knitwear in Ludhiana',
-        description: 'Direct Ludhiana factory wholesale supplier of School Uniform Sweaters, Blazers, Shirts, Pants, Skirts, NCC Sweaters, Tracksuits & Corporate Apparel.'
-    },
-    '/products': {
-        title: 'Uniform & Knitwear Product Catalog | Vijay Woollen Work',
-        description: 'Browse 300+ factory-direct school uniform sweaters, full dress sets, blazers, polo t-shirts, tracksuits & ladies winter knitwear with wholesale rates.'
-    },
-    '/about': {
-        title: 'About Our Ludhiana Factory | Vijay Woollen Work',
-        description: 'MSME Udyam & GST registered school uniform and winter knitwear manufacturing unit in Purana Bazaar, Ludhiana, Punjab since 2016.'
-    },
-    '/showcase': {
-        title: 'Factory Showcase, Rate Lists & YouTube Videos | Vijay Woollen Work',
-        description: 'View official Vijay Woollen Work wholesale rate lists, uniform manufacturing showcase, packaging, and factory production videos.'
-    },
-    '/wholesale-quote': {
-        title: 'Request Bulk Wholesale Quotation & Samples | Vijay Woollen Work',
-        description: 'Submit wholesale bulk requirements for school sweaters, blazers, shirts, pants, or private label manufacturing directly to our Ludhiana factory.'
-    },
-    '/contact': {
-        title: 'Contact Factory & Wholesale Inquiries | Vijay Woollen Work',
-        description: 'Contact Vijay Woollen Work in Ludhiana, Punjab (+91 84272 57106) for wholesale school uniform orders, samples, and pan-India dispatch.'
-    },
-    '/terms-and-conditions': {
-        title: 'Terms & Conditions | Vijay Woollen Work',
-        description: 'Wholesale trade terms, MOQs, 5% GST invoicing, proforma advance, production timeline, and Ludhiana jurisdiction for Vijay Woollen Work.'
-    }
-};
-
 function RedirectWithQuery({ to }) {
     const { search } = useLocation();
     return <Navigate to={`${to}${search}`} replace />;
@@ -95,6 +65,13 @@ function LegacyProductRedirect() {
 }
 
 const scrollPositions = new Map();
+
+function resolveRouteSeo(pathname) {
+    if (STATIC_ROUTE_SEO[pathname]) return STATIC_ROUTE_SEO[pathname];
+    if (pathname.startsWith('/account')) return STATIC_ROUTE_SEO['/account'];
+    if (pathname.startsWith('/admin')) return STATIC_ROUTE_SEO['/admin'];
+    return null;
+}
 
 function ScrollToTop() {
     const location = useLocation();
@@ -121,24 +98,20 @@ function ScrollToTop() {
         } else {
             window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
         }
-        const meta = ROUTE_SEO[pathname];
-        if (meta) {
-            document.title = meta.title;
-            const descEl = document.querySelector('meta[name="description"]');
-            if (descEl) descEl.setAttribute('content', meta.description);
-            const ogTitle = document.querySelector('meta[property="og:title"]');
-            if (ogTitle) ogTitle.setAttribute('content', meta.title);
-            const ogDesc = document.querySelector('meta[property="og:description"]');
-            if (ogDesc) ogDesc.setAttribute('content', meta.description);
+
+        // Dynamic pages (/products?category=... and /products/:slug) apply their own rich SEO & JSON-LD
+        const isProductDetail = pathname.startsWith('/products/');
+        const hasCategoryParam = pathname === '/products' && new URLSearchParams(location.search).has('category');
+        if (!isProductDetail && !hasCategoryParam) {
+            const meta = resolveRouteSeo(pathname);
+            const canonicalUrl = `https://www.vijaywoollenwork.in${pathname === '/' ? '/' : pathname}`;
+            applyPageSeo({
+                ...(meta || {}),
+                canonicalUrl,
+                jsonLd: pathname === '/' || pathname === '/products' ? null : null
+            });
         }
-        const canonical = document.querySelector('link[rel="canonical"]');
-        if (canonical && !pathname.startsWith('/products/')) {
-            canonical.setAttribute('href', `https://www.vijaywoollenwork.in${pathname === '/' ? '/' : pathname}`);
-        }
-        const ogUrl = document.querySelector('meta[property="og:url"]');
-        if (ogUrl && !pathname.startsWith('/products/')) {
-            ogUrl.setAttribute('content', `https://www.vijaywoollenwork.in${pathname === '/' ? '/' : pathname}`);
-        }
+
         if (firstNavigationRef.current) {
             firstNavigationRef.current = false;
         } else if (typeof window.gtag === 'function') {

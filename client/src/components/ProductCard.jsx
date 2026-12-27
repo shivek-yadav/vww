@@ -88,7 +88,17 @@ export function ProductCard({ item, onZoom }) {
 
             <div className="vww-product-body">
                 <small style={{ color: '#1e3a8a', fontSize: '11px', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
-                    {item.category?.name || 'Uniform Wear'}
+                    {item.category?.slug || item.category?._id ? (
+                        <Link
+                            to={`/products?category=${item.category.slug || item.category._id}`}
+                            onClick={(e) => e.stopPropagation()}
+                            style={{ color: 'inherit', textDecoration: 'none' }}
+                        >
+                            {item.category?.name || 'Uniform Wear'}
+                        </Link>
+                    ) : (
+                        item.category?.name || 'Uniform Wear'
+                    )}
                 </small>
 
                 <h3 style={{ fontSize: '15.5px', fontWeight: '700', color: '#0f172a', margin: '6px 0 6px', lineHeight: '1.35' }}>

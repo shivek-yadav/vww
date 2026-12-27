@@ -1,6 +1,10 @@
 {
   "rewrites": [
     {
+      "source": "/sitemap.xml",
+      "destination": "https://vww-1.onrender.com/api/v1/sitemap.xml"
+    },
+    {
       "source": "/api/v1/(.*)",
       "destination": "https://vww-1.onrender.com/api/v1/$1"
     },

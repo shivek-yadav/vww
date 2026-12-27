@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { 
     ArrowRight, ArrowUpRight, Phone, MessageCircle, ShieldCheck, 
@@ -12,6 +12,7 @@ import { FloatingQuoteBar } from '../../../components/FloatingQuoteBar';
 import { useApp } from '../../../context/AppContext';
 import toast from 'react-hot-toast';
 import { api } from '../../../api';
+import { applyPageSeo } from '../../../utils/seo';
 
 // Default Hero Slider Data
 const defaultHeroSlides = [
@@ -99,10 +100,66 @@ export function Home() {
 
     // Fetch products, categories, and custom page content
     const { data: pageData } = useFetch('/pages/home');
-    const { data: products, loading: prodLoading, error: prodError } = useFetch('/products');
+    const { data: products, loading: prodLoading, error: prodError, reload: reloadProducts } = useFetch('/products');
     const { data: categories } = useFetch('/categories');
     const { data: reviews } = useFetch('/testimonials');
     const { data: faqs } = useFetch('/faqs');
+
+    // Rank categories with recently added/updated items right at the top for SEO & visibility
+    const rankedCategories = useMemo(() => {
+        return (categories || [])
+            .map(cat => {
+                const catItems = (products || []).filter(p => String(p.category?._id || p.category) === String(cat._id));
+                const latestTs = catItems.length > 0
+                    ? Math.max(...catItems.map(p => new Date(p.updatedAt || p.createdAt || 0).getTime()))
+                    : 0;
+                const minPrice = catItems.length > 0
+                    ? Math.min(...catItems.map(p => Number(p.price) || 0))
+                    : 0;
+                return {
+                    ...cat,
+                    count: catItems.length,
+                    latestTs,
+                    minPrice,
+                    previewImage: cat.image || catItems[0]?.image || '/vww/branding/Vijay Woollen Works Apparel Solutions.png'
+                };
+            })
+            .sort((a, b) => b.latestTs - a.latestTs || (Number(a.sortOrder) || 0) - (Number(b.sortOrder) || 0));
+    }, [categories, products]);
+
+    useEffect(() => {
+        applyPageSeo({
+            title: `Vijay Woollen Work | Manufacturer of School Uniforms & Winter Knitwear in Ludhiana`,
+            description: `Direct Ludhiana factory wholesale manufacturer (${products.length || 300}+ SKUs across ${rankedCategories.length || 11} categories). School sweaters, blazers, shirts, pants, NCC knitwear, tracksuits & corporate uniforms.`,
+            keywords: 'Vijay Woollen Work, school uniform manufacturer Ludhiana, wholesale school sweaters, winter knitwear manufacturer, school blazers wholesale India',
+            canonicalUrl: 'https://www.vijaywoollenwork.in/',
+            jsonLd: {
+                '@context': 'https://schema.org',
+                '@graph': [
+                    {
+                        '@type': 'WebSite',
+                        name: 'Vijay Woollen Work',
+                        url: 'https://www.vijaywoollenwork.in/',
+                        potentialAction: {
+                            '@type': 'SearchAction',
+                            target: 'https://www.vijaywoollenwork.in/products?category={search_term_string}',
+                            'query-input': 'required name=search_term_string'
+                        }
+                    },
+                    ...(rankedCategories.length > 0 ? [{
+                        '@type': 'ItemList',
+                        name: 'Wholesale Uniform & Knitwear Categories',
+                        itemListElement: rankedCategories.filter(c => c.count > 0).map((cat, idx) => ({
+                            '@type': 'ListItem',
+                            position: idx + 1,
+                            name: cat.name,
+                            url: `https://www.vijaywoollenwork.in/products?category=${cat.slug || cat._id}`
+                        }))
+                    }] : [])
+                ]
+            }
+        });
+    }, [products.length, rankedCategories]);
 
     // Merge custom admin slides and offers if available
     let heroSlides = defaultHeroSlides;
@@ -525,6 +582,47 @@ export function Home() {
                         </Link>
                     </div>
 
+                    {/* Priority Category Cards (Crawlable Google Category Links + Latest Category First) */}
+                    {rankedCategories.length > 0 && (
+                        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 215px), 1fr))', gap: '12px', marginBottom: '26px' }}>
+                            {rankedCategories.filter(c => c.count > 0).slice(0, 8).map((cat, idx) => (
+                                <Link
+                                    key={cat._id}
+                                    to={`/products?category=${cat.slug || cat._id}`}
+                                    style={{
+                                        display: 'flex',
+                                        alignItems: 'center',
+                                        gap: '12px',
+                                        padding: '10px 12px',
+                                        borderRadius: '12px',
+                                        background: idx === 0 ? '#eff6ff' : '#f8fafc',
+                                        border: idx === 0 ? '1.5px solid #93c5fd' : '1px solid #e2e8f0',
+                                        textDecoration: 'none',
+                                        color: '#0f172a',
+                                        transition: 'transform 0.15s ease, box-shadow 0.15s ease'
+                                    }}
+                                >
+                                    <img
+                                        src={cat.previewImage}
+                                        alt={cat.name}
+                                        loading="lazy"
+                                        style={{ width: '48px', height: '48px', objectFit: 'cover', borderRadius: '8px', background: '#ffffff', border: '1px solid #e2e8f0', flexShrink: 0 }}
+                                        onError={(e) => { e.target.src = '/vww/branding/Vijay Woollen Works Apparel Solutions.png'; }}
+                                    />
+                                    <div style={{ minWidth: 0, flex: 1 }}>
+                                        <strong style={{ display: 'block', fontSize: '13px', fontWeight: '800', color: '#0f172a', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                                            {cat.name}
+                                        </strong>
+                                        <small style={{ color: '#1e3a8a', fontSize: '11.5px', fontWeight: '700', display: 'block' }}>
+                                            {cat.count} Styles{cat.minPrice > 0 ? ` · From ₹${cat.minPrice}` : ''}
+                                        </small>
+                                    </div>
+                                    <ArrowRight size={15} color="#1e3a8a" style={{ flexShrink: 0 }} />
+                                </Link>
+                            ))}
+                        </div>
+                    )}
+
                     {/* Responsive Category Pills */}
                     <div className="vww-category-pills" style={{ marginBottom: '30px' }}>
                         <button
@@ -533,7 +631,7 @@ export function Home() {
                         >
                             All Categories {products.length > 0 ? `(${products.length})` : ''}
                         </button>
-                        {categories.map(cat => (
+                        {(rankedCategories.length > 0 ? rankedCategories : categories).map(cat => (
                             <button
                                 key={cat._id}
                                 className={`vww-cat-pill ${selectedCategory === cat._id ? 'is-active' : ''}`}
@@ -548,7 +646,7 @@ export function Home() {
                     {prodLoading ? (
                         <Loading label="Loading factory catalog..." />
                     ) : prodError ? (
-                        <ErrorState message={prodError} />
+                        <ErrorState message={prodError} onRetry={reloadProducts} />
                     ) : filteredProducts.length === 0 ? (
                         <div style={{ textAlign: 'center', padding: '40px', color: '#64748b' }}>
                             No items found in this category.

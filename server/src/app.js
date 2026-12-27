@@ -20,6 +20,7 @@ import {
 import { trustedOrigin } from './middlewares/origin.middleware.js';
 import { sanitizeInputs } from './middlewares/sanitize.middleware.js';
 import { executeWarmup } from './controllers/warmup.controller.js';
+import { get_sitemap_xml } from './controllers/public.controller.js';
 import { getDbStatus } from './config/database.js';
 
 const app = express();
@@ -146,6 +147,7 @@ app.get('/api/v1/cron/warmup', executeWarmup);
 app.get('/api/v1/keepalive', executeWarmup);
 app.get('/api/v1/ping', executeWarmup);
 app.get('/api/v1/warmup', executeWarmup);
+app.get('/sitemap.xml', get_sitemap_xml);
 
 // Global API rate limiter (protects against scraping and volumetric DDoS, skips cron & health pings)
 const globalApiLimit = rateLimit({

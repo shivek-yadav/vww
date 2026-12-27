@@ -1,12 +1,13 @@
 import { useMemo, useState, useEffect } from 'react';
-import { Search, X, Download, ArrowRight, Layers, LayoutGrid } from 'lucide-react';
+import { Search, X, Download, ArrowRight, Layers, LayoutGrid, MessageCircle, ShieldCheck, Sparkles } from 'lucide-react';
 import { useFetch, PageHero, Loading, ErrorState, Empty } from '../../../components/UI';
 import { ProductCard } from '../../../components/ProductCard';
 import { FloatingQuoteBar } from '../../../components/FloatingQuoteBar';
 import { Link, useSearchParams } from 'react-router-dom';
+import { applyPageSeo } from '../../../utils/seo';
 
 export function MenuPage() {
-    const [searchParams] = useSearchParams();
+    const [searchParams, setSearchParams] = useSearchParams();
     const { data: items, loading, error, reload } = useFetch('/products');
     const { data: categories } = useFetch('/categories');
     const [category, setCategory] = useState(() => searchParams.get('category') || 'all');
@@ -22,10 +23,28 @@ export function MenuPage() {
 
     useEffect(() => {
         const qCat = searchParams.get('category');
-        if (qCat) {
-            setCategory(qCat);
-        }
+        setCategory(qCat || 'all');
     }, [searchParams]);
+
+    const selectCategory = (catOrAll) => {
+        if (!catOrAll || catOrAll === 'all') {
+            setCategory('all');
+            const next = new URLSearchParams(searchParams);
+            next.delete('category');
+            setSearchParams(next);
+            return;
+        }
+        const paramVal = catOrAll.slug || catOrAll._id || catOrAll;
+        setCategory(paramVal);
+        const next = new URLSearchParams(searchParams);
+        next.set('category', paramVal);
+        setSearchParams(next);
+    };
+
+    const activeCategoryObj = useMemo(() => {
+        if (category === 'all') return null;
+        return categories.find(c => String(c._id) === String(category) || String(c.slug) === String(category)) || null;
+    }, [categories, category]);
 
     const categoryCounts = useMemo(() => {
         const map = new Map();
@@ -36,13 +55,23 @@ export function MenuPage() {
         return map;
     }, [items]);
 
+    // Put categories with the most recently added/updated items right at the TOP so new products & their categories rank prominently
     const groupedCategories = useMemo(() => {
         return categories
             .map(cat => {
-                const catItems = items.filter(x => String(x.category?._id || x.category) === String(cat._id));
-                return { ...cat, items: catItems };
+                const catItems = items
+                    .filter(x => String(x.category?._id || x.category) === String(cat._id))
+                    .sort((a, b) => new Date(b.updatedAt || b.createdAt || 0) - new Date(a.updatedAt || a.createdAt || 0));
+                const latestTs = catItems.length > 0
+                    ? Math.max(...catItems.map(x => new Date(x.updatedAt || x.createdAt || 0).getTime()))
+                    : 0;
+                const minPrice = catItems.length > 0
+                    ? Math.min(...catItems.map(x => Number(x.price) || 0))
+                    : 0;
+                return { ...cat, items: catItems, latestTs, minPrice };
             })
-            .filter(cat => cat.items.length > 0);
+            .filter(cat => cat.items.length > 0)
+            .sort((a, b) => b.latestTs - a.latestTs || (Number(a.sortOrder) || 0) - (Number(b.sortOrder) || 0));
     }, [categories, items]);
 
     const showGrouped = viewMode === 'grouped' && category === 'all' && !search.trim() && sortBy === 'featured';
@@ -61,20 +90,130 @@ export function MenuPage() {
         if (sortBy === 'price_asc') return [...list].sort((a, b) => Number(a.price) - Number(b.price));
         if (sortBy === 'price_desc') return [...list].sort((a, b) => Number(b.price) - Number(a.price));
         if (sortBy === 'name_asc') return [...list].sort((a, b) => String(a.name).localeCompare(String(b.name)));
-        return list;
+        return [...list].sort((a, b) => new Date(b.updatedAt || b.createdAt || 0) - new Date(a.updatedAt || a.createdAt || 0));
     }, [items, category, search, sortBy]);
+
+    const minFilteredPrice = useMemo(() => {
+        if (!filtered.length) return 0;
+        return Math.min(...filtered.map(x => Number(x.price) || 0));
+    }, [filtered]);
+
+    // Update dynamic meta title, meta description, canonical URL, and JSON-LD for active Category or full Catalog
+    useEffect(() => {
+        if (loading) return;
+        if (activeCategoryObj) {
+            const catSlug = activeCategoryObj.slug || activeCategoryObj._id;
+            const catUrl = `https://www.vijaywoollenwork.in/products?category=${catSlug}`;
+            const catDesc = `${activeCategoryObj.name} wholesale manufacturer in Ludhiana — ${filtered.length} styles available${minFilteredPrice > 0 ? ` starting ₹${minFilteredPrice}/pc` : ''}. ${activeCategoryObj.description || 'Direct factory rates, custom logo embroidery & pan-India GST dispatch.'}`;
+            applyPageSeo({
+                title: `${activeCategoryObj.name} Wholesale${minFilteredPrice > 0 ? ` (From ₹${minFilteredPrice}/pc)` : ''} | Vijay Woollen Work`,
+                description: catDesc.slice(0, 165),
+                keywords: `${activeCategoryObj.name}, ${activeCategoryObj.name} wholesale price, ${activeCategoryObj.name} manufacturer Ludhiana, Vijay Woollen Work`,
+                canonicalUrl: catUrl,
+                ogImage: activeCategoryObj.image || filtered[0]?.image,
+                jsonLd: {
+                    '@context': 'https://schema.org',
+                    '@graph': [
+                        {
+                            '@type': 'BreadcrumbList',
+                            itemListElement: [
+                                { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://www.vijaywoollenwork.in/' },
+                                { '@type': 'ListItem', position: 2, name: 'Product Catalog', item: 'https://www.vijaywoollenwork.in/products' },
+                                { '@type': 'ListItem', position: 3, name: activeCategoryObj.name, item: catUrl }
+                            ]
+                        },
+                        {
+                            '@type': 'CollectionPage',
+                            name: `${activeCategoryObj.name} — Wholesale Factory Range`,
+                            description: catDesc,
+                            url: catUrl,
+                            mainEntity: {
+                                '@type': 'ItemList',
+                                numberOfItems: filtered.length,
+                                itemListElement: filtered.slice(0, 20).map((item, idx) => ({
+                                    '@type': 'ListItem',
+                                    position: idx + 1,
+                                    name: item.name,
+                                    url: `https://www.vijaywoollenwork.in/products/${item.slug || item._id}`
+                                }))
+                            }
+                        }
+                    ]
+                }
+            });
+        } else {
+            const catCount = groupedCategories.length || categories.length;
+            applyPageSeo({
+                title: `Wholesale Uniform & Knitwear Catalog (${items.length || 300}+ SKUs) | Vijay Woollen Work`,
+                description: `Browse ${items.length || 300}+ direct factory school uniform sweaters, blazers, shirts, tracksuits & corporate wear across ${catCount} categories from Ludhiana.`,
+                keywords: 'school uniform sweaters wholesale, Ludhiana knitwear manufacturer, school blazer wholesale catalog, uniform distributor India',
+                canonicalUrl: 'https://www.vijaywoollenwork.in/products',
+                jsonLd: {
+                    '@context': 'https://schema.org',
+                    '@type': 'CollectionPage',
+                    name: 'Vijay Woollen Work Wholesale Product Catalog',
+                    url: 'https://www.vijaywoollenwork.in/products',
+                    mainEntity: {
+                        '@type': 'ItemList',
+                        itemListElement: groupedCategories.map((cat, idx) => ({
+                            '@type': 'ListItem',
+                            position: idx + 1,
+                            name: cat.name,
+                            url: `https://www.vijaywoollenwork.in/products?category=${cat.slug || cat._id}`
+                        }))
+                    }
+                }
+            });
+        }
+    }, [loading, activeCategoryObj, filtered, minFilteredPrice, groupedCategories, categories.length, items.length]);
 
     return (
         <>
             <PageHero
-                eyebrow="FACTORY DIRECT WHOLESALE CATALOG"
-                title="Uniforms & Winter Knitwear Range"
-                description="Specialized School Uniforms, Sweaters, Hoodies, Corporate Blazers, and Industrial Safety Wear manufactured in Ludhiana."
-                image="/vww/branding/Vijay Woollen Works Apparel Solutions.png"
+                eyebrow={activeCategoryObj ? `TOP WHOLESALE CATEGORY · ${filtered.length} STYLES` : 'FACTORY DIRECT WHOLESALE CATALOG'}
+                title={activeCategoryObj ? activeCategoryObj.name : 'Uniforms & Winter Knitwear Range'}
+                description={
+                    activeCategoryObj
+                        ? `${activeCategoryObj.description || `Direct factory wholesale ${activeCategoryObj.name} manufactured in Ludhiana.`}${minFilteredPrice > 0 ? ` Starting from ₹${minFilteredPrice}/pc.` : ''}`
+                        : 'Specialized School Uniforms, Sweaters, Hoodies, Corporate Blazers, and Industrial Safety Wear manufactured in Ludhiana.'
+                }
+                image={activeCategoryObj?.image || filtered[0]?.image || '/vww/branding/Vijay Woollen Works Apparel Solutions.png'}
             />
 
             <section className="section" style={{ background: '#f8fafc', padding: '44px 0 80px' }}>
                 <div className="container">
+                    {activeCategoryObj && (
+                        <div style={{ background: '#ffffff', border: '1.5px solid #bfdbfe', borderRadius: '14px', padding: '18px 20px', marginBottom: '22px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '14px', boxShadow: '0 4px 16px rgba(30,58,138,0.06)' }}>
+                            <div>
+                                <div style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', background: '#eff6ff', color: '#1e3a8a', padding: '3px 10px', borderRadius: '999px', fontSize: '11px', fontWeight: '800', marginBottom: '6px' }}>
+                                    <Sparkles size={12} /> CATEGORY SPOTLIGHT · DIRECT MILL RATE
+                                </div>
+                                <h2 style={{ margin: '0 0 4px', fontSize: '20px', fontWeight: '800', color: '#0f172a' }}>
+                                    {activeCategoryObj.name} ({filtered.length} Wholesale Styles{minFilteredPrice > 0 ? ` · From ₹${minFilteredPrice}/pc` : ''})
+                                </h2>
+                                <small style={{ color: '#475569', fontSize: '13px', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                                    <ShieldCheck size={14} color="#15803d" /> Custom school crest embroidery · 5% GST invoice · Pan-India dispatch
+                                </small>
+                            </div>
+                            <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+                                <a
+                                    href={`https://wa.me/918427257106?text=${encodeURIComponent(`Hi Vijay Woollen Work, please share wholesale rates & samples for ${activeCategoryObj.name}.`)}`}
+                                    target="_blank"
+                                    rel="noreferrer"
+                                    style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', background: '#16a34a', color: '#ffffff', padding: '10px 16px', borderRadius: '8px', fontWeight: '700', fontSize: '13px', textDecoration: 'none' }}
+                                >
+                                    <MessageCircle size={15} /> Get Category Rate Card
+                                </a>
+                                <button
+                                    type="button"
+                                    onClick={() => selectCategory('all')}
+                                    style={{ background: '#f1f5f9', color: '#0f172a', border: '1px solid #cbd5e1', borderRadius: '8px', padding: '10px 14px', fontSize: '13px', fontWeight: '700', cursor: 'pointer' }}
+                                >
+                                    All Categories
+                                </button>
+                            </div>
+                        </div>
+                    )}
                     {/* Header Row */}
                     <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: '16px', marginBottom: '24px' }}>
                         <div>
@@ -185,22 +324,22 @@ export function MenuPage() {
                             </div>
                         </div>
 
-                        {/* Category pills */}
+                        {/* Category pills (ordered by newest product updates so newly added item categories appear on top) */}
                         <div className="vww-category-pills">
                             <button
                                 className={`vww-cat-pill ${category === 'all' ? 'is-active' : ''}`}
-                                onClick={() => setCategory('all')}
+                                onClick={() => selectCategory('all')}
                             >
                                 All Products ({loading ? '...' : items.length})
                             </button>
-                            {categories.map(c => {
+                            {(groupedCategories.length > 0 ? groupedCategories : categories).map(c => {
                                 const isActive = category === c._id || category === c.slug;
                                 const count = categoryCounts.get(String(c._id));
                                 return (
                                     <button
                                         key={c._id}
                                         className={`vww-cat-pill ${isActive ? 'is-active' : ''}`}
-                                        onClick={() => setCategory(c._id)}
+                                        onClick={() => selectCategory(c)}
                                     >
                                         {c.name}{count !== undefined ? ` (${count})` : ''}
                                     </button>
@@ -239,7 +378,7 @@ export function MenuPage() {
                                         </div>
                                         <button
                                             type="button"
-                                            onClick={() => { setCategory(cat._id); window.scrollTo({ top: 320, behavior: 'smooth' }); }}
+                                            onClick={() => { selectCategory(cat); window.scrollTo({ top: 320, behavior: 'smooth' }); }}
                                             style={{
                                                 background: '#eff6ff', border: '1px solid #bfdbfe', color: '#1e3a8a',
                                                 padding: '9px 16px', borderRadius: '8px', fontSize: '13px', fontWeight: '700',

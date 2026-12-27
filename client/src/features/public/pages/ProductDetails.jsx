@@ -13,6 +13,7 @@ import { useApp } from '../../../context/AppContext';
 import { Loading } from '../../../components/UI';
 import { getTechnicalSpecs } from '../../../utils/productSizing';
 import { computeProductPricing } from '../../../utils/pricing';
+import { applyPageSeo } from '../../../utils/seo';
 
 // Size sets for institutional knitwear & apparel (includes Chest & Length inches)
 const NUMERIC_SIZES = [
@@ -160,22 +161,67 @@ export function ProductDetails() {
                 setProduct(p);
                 window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
                 if (p?.name) {
-                    const seoTitle = `${p.name} (Wholesale ₹${p.price}) | Vijay Woollen Work`;
-                    document.title = seoTitle;
-                    const descEl = document.querySelector('meta[name="description"]');
-                    const seoDesc = p.description
-                        ? `${p.name} — ₹${p.price}/pc wholesale rate. ${p.description.slice(0, 140)}`
-                        : `${p.name} wholesale school uniform and winter knitwear directly from Vijay Woollen Work, Ludhiana.`;
-                    if (descEl) descEl.setAttribute('content', seoDesc);
-                    const ogTitle = document.querySelector('meta[property="og:title"]');
-                    if (ogTitle) ogTitle.setAttribute('content', seoTitle);
-                    const ogDesc = document.querySelector('meta[property="og:description"]');
-                    if (ogDesc) ogDesc.setAttribute('content', seoDesc);
+                    const hasRates = Array.isArray(p.sizeRates) && p.sizeRates.length > 0;
+                    const lowPrice = hasRates ? Math.min(...p.sizeRates.map(r => Number(r.rate) || 0)) : Number(p.price || 0);
+                    const highPrice = hasRates ? Math.max(...p.sizeRates.map(r => Number(r.rate) || 0)) : lowPrice;
+                    const catName = p.category?.name || 'School Uniforms & Knitwear';
+                    const catSlug = p.category?.slug || p.category?._id || '';
                     const productUrl = `https://www.vijaywoollenwork.in/products/${p.slug || id}`;
-                    const canonical = document.querySelector('link[rel="canonical"]');
-                    if (canonical) canonical.setAttribute('href', productUrl);
-                    const ogUrl = document.querySelector('meta[property="og:url"]');
-                    if (ogUrl) ogUrl.setAttribute('content', productUrl);
+                    const seoTitle = `${p.name} (Wholesale ₹${lowPrice}) | ${catName} | Vijay Woollen Work`;
+                    const seoDesc = p.description
+                        ? `${p.name} — ₹${lowPrice}/pc factory wholesale rate in ${catName}. ${p.description.slice(0, 130)}`
+                        : `${p.name} wholesale ${catName} directly from Vijay Woollen Work, Ludhiana. Direct mill pricing & pan-India dispatch.`;
+                    const absImage = p.image?.startsWith('http')
+                        ? p.image
+                        : `https://www.vijaywoollenwork.in${p.image || '/vww/branding/Vijay Woollen Works Apparel Solutions.png'}`;
+
+                    applyPageSeo({
+                        title: seoTitle,
+                        description: seoDesc,
+                        keywords: `${p.name}, ${catName}, ${catName} wholesale Ludhiana, school uniform manufacturer India, Vijay Woollen Work`,
+                        canonicalUrl: productUrl,
+                        ogImage: p.image,
+                        jsonLd: {
+                            '@context': 'https://schema.org',
+                            '@graph': [
+                                {
+                                    '@type': 'BreadcrumbList',
+                                    itemListElement: [
+                                        { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://www.vijaywoollenwork.in/' },
+                                        { '@type': 'ListItem', position: 2, name: 'Product Catalog', item: 'https://www.vijaywoollenwork.in/products' },
+                                        ...(catSlug ? [{ '@type': 'ListItem', position: 3, name: catName, item: `https://www.vijaywoollenwork.in/products?category=${catSlug}` }] : []),
+                                        { '@type': 'ListItem', position: catSlug ? 4 : 3, name: p.name, item: productUrl }
+                                    ]
+                                },
+                                {
+                                    '@type': 'Product',
+                                    name: p.name,
+                                    image: [absImage],
+                                    description: seoDesc,
+                                    sku: p.slug || String(p._id),
+                                    category: catName,
+                                    brand: { '@type': 'Brand', name: 'Vijay Woollen Work' },
+                                    offers: hasRates && highPrice > lowPrice
+                                        ? {
+                                            '@type': 'AggregateOffer',
+                                            url: productUrl,
+                                            priceCurrency: 'INR',
+                                            lowPrice: String(lowPrice),
+                                            highPrice: String(highPrice),
+                                            offerCount: String(p.sizeRates.length),
+                                            availability: p.available !== false ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock'
+                                        }
+                                        : {
+                                            '@type': 'Offer',
+                                            url: productUrl,
+                                            priceCurrency: 'INR',
+                                            price: String(lowPrice),
+                                            availability: p.available !== false ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock'
+                                        }
+                                }
+                            ]
+                        }
+                    });
                 }
 
                 const hasCustomSizes = Array.isArray(p?.sizeRates) && p.sizeRates.length > 0;
@@ -625,9 +671,18 @@ export function ProductDetails() {
                         {/* Title & Brand Header */}
                         <div>
                             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '10px', flexWrap: 'wrap' }}>
-                                <span style={{ background: '#eff6ff', color: '#1e3a8a', padding: '4px 10px', borderRadius: '4px', fontSize: '12px', fontWeight: '800', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
-                                    {product.category?.name || 'Institutional Uniforms'}
-                                </span>
+                                {product.category?.slug || product.category?._id ? (
+                                    <Link
+                                        to={`/products?category=${product.category.slug || product.category._id}`}
+                                        style={{ background: '#eff6ff', color: '#1e3a8a', padding: '4px 10px', borderRadius: '4px', fontSize: '12px', fontWeight: '800', textTransform: 'uppercase', letterSpacing: '0.04em', textDecoration: 'none' }}
+                                    >
+                                        {product.category?.name || 'Institutional Uniforms'} →
+                                    </Link>
+                                ) : (
+                                    <span style={{ background: '#eff6ff', color: '#1e3a8a', padding: '4px 10px', borderRadius: '4px', fontSize: '12px', fontWeight: '800', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
+                                        {product.category?.name || 'Institutional Uniforms'}
+                                    </span>
+                                )}
                                 <span style={{ color: '#059669', fontSize: '12px', fontWeight: '700', display: 'flex', alignItems: 'center', gap: '4px' }}>
                                     <Award size={14} /> Official Vijay Woollen Work Catalog
                                 </span>

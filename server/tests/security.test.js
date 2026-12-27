@@ -822,3 +822,14 @@ test('CSP headers, Cache-Control, token rotation & upload magic-byte checks are 
     const uploadJson = await uploadRes.json();
     assert.match(uploadJson.message, /Invalid file signature/i);
 });
+
+test('Dynamic sitemap.xml includes categories, products and image tags for Google indexing', async () => {
+    const res = await fetch(`${baseUrl}/api/v1/sitemap.xml`);
+    assert.equal(res.status, 200);
+    assert.match(res.headers.get('content-type') || '', /xml/);
+    const xml = await res.text();
+    assert.match(xml, /<urlset[^>]+sitemap-image/);
+    assert.match(xml, /https:\/\/www\.vijaywoollenwork\.in\/products\?category=school-uniforms/);
+    assert.match(xml, /https:\/\/www\.vijaywoollenwork\.in\/products\/classic-v-neck-school-woollen-sweater/);
+    assert.match(xml, /<image:loc>/);
+});

@@ -14,6 +14,7 @@ router.get('/showcase', cachePublic(60), controller.get_gallery);
 router.get('/faqs', cachePublic(120), controller.get_faqs);
 router.get('/testimonials', cachePublic(120), controller.get_testimonials);
 router.get('/pages/:slug', cachePublic(120), controller.get_pages_slug);
+router.get('/sitemap.xml', controller.get_sitemap_xml);
 router.get('/coupons/validate', controller.validate_coupon);
 router.post('/inquiries', optionalAuth, controller.post_inquiries);
 router.post('/wholesale-orders', optionalAuth, controller.post_order_request);

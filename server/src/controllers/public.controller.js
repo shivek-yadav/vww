@@ -45,7 +45,7 @@ export const get_menu = wrap(async (req, res) => {
         filter.category = req.query.category;
     if (req.query.search)
         filter.name = { $regex: String(req.query.search).replace(/[.*+?^${}()|[\]\\]/g, '\\$&').slice(0, 60), $options: 'i' };
-    const data = await MenuItem.find(filter).populate('category', 'name slug').sort({ featured: -1, name: 1 }).limit(500).lean();
+    const data = await MenuItem.find(filter).populate('category', 'name slug').sort({ featured: -1, updatedAt: -1, name: 1 }).limit(500).lean();
     res.json({ data });
 });
 export const get_menu_slug = wrap(async (req, res) => {
@@ -277,4 +277,74 @@ export const validate_coupon = wrap(async (req, res) => {
     }
 
     throw httpError(404, 'Invalid or expired coupon code');
+});
+
+const xmlEsc = (val) => String(val || '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&apos;');
+
+export const get_sitemap_xml = wrap(async (req, res) => {
+    const baseUrl = 'https://www.vijaywoollenwork.in';
+    const [categories, products] = await Promise.all([
+        Category.find({ published: true }).sort({ sortOrder: 1, updatedAt: -1 }).lean(),
+        MenuItem.find({ published: true }).sort({ updatedAt: -1 }).limit(1000).lean()
+    ]);
+
+    const today = new Date().toISOString().slice(0, 10);
+    const urls = [];
+
+    const staticRoutes = [
+        { path: '/', changefreq: 'daily', priority: '1.0' },
+        { path: '/products', changefreq: 'daily', priority: '0.95' },
+        { path: '/wholesale-quote', changefreq: 'weekly', priority: '0.85' },
+        { path: '/about', changefreq: 'weekly', priority: '0.8' },
+        { path: '/showcase', changefreq: 'weekly', priority: '0.8' },
+        { path: '/contact', changefreq: 'monthly', priority: '0.8' },
+        { path: '/terms-and-conditions', changefreq: 'monthly', priority: '0.6' }
+    ];
+
+    for (const r of staticRoutes) {
+        urls.push(
+            `  <url>\n    <loc>${xmlEsc(`${baseUrl}${r.path}`)}</loc>\n    <lastmod>${today}</lastmod>\n    <changefreq>${r.changefreq}</changefreq>\n    <priority>${r.priority}</priority>\n  </url>`
+        );
+    }
+
+    // Categories sorted by newest product update so active categories lead sitemap indexing
+    const catEntries = categories.map(cat => {
+        const catItems = products.filter(p => String(p.category?._id || p.category) === String(cat._id));
+        const latestTs = catItems.length > 0
+            ? Math.max(...catItems.map(p => new Date(p.updatedAt || p.createdAt || 0).getTime()))
+            : new Date(cat.updatedAt || cat.createdAt || Date.now()).getTime();
+        return { cat, latestTs, count: catItems.length };
+    }).sort((a, b) => b.latestTs - a.latestTs);
+
+    for (const { cat, latestTs, count } of catEntries) {
+        const lastmod = new Date(latestTs || Date.now()).toISOString().slice(0, 10);
+        const catParam = cat.slug || cat._id;
+        urls.push(
+            `  <url>\n    <loc>${xmlEsc(`${baseUrl}/products?category=${catParam}`)}</loc>\n    <lastmod>${lastmod}</lastmod>\n    <changefreq>weekly</changefreq>\n    <priority>${count > 0 ? '0.90' : '0.75'}</priority>\n  </url>`
+        );
+    }
+
+    for (const p of products) {
+        const lastmod = new Date(p.updatedAt || p.createdAt || Date.now()).toISOString().slice(0, 10);
+        const prodUrl = `${baseUrl}/products/${p.slug || p._id}`;
+        const absImg = p.image
+            ? (p.image.startsWith('http') ? p.image : `${baseUrl}${p.image.startsWith('/') ? '' : '/'}${encodeURI(p.image)}`)
+            : '';
+        const imgTag = absImg
+            ? `\n    <image:image>\n      <image:loc>${xmlEsc(absImg)}</image:loc>\n      <image:title>${xmlEsc(p.name)}</image:title>\n    </image:image>`
+            : '';
+        urls.push(
+            `  <url>\n    <loc>${xmlEsc(prodUrl)}</loc>\n    <lastmod>${lastmod}</lastmod>\n    <changefreq>weekly</changefreq>\n    <priority>0.85</priority>${imgTag}\n  </url>`
+        );
+    }
+
+    const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n${urls.join('\n')}\n</urlset>`;
+    res.set('Content-Type', 'application/xml; charset=utf-8');
+    res.set('Cache-Control', 'public, max-age=300, stale-while-revalidate=600');
+    res.send(xml);
 });
