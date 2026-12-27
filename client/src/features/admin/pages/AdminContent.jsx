@@ -43,6 +43,7 @@ const defaultSlides = [
 ];
 
 const defaultOffers = {
+    enabled: true,
     tagline: 'Seasonal Wholesale Promotions',
     title: 'Daily Offers & Annual Bumper Deals',
     subtitle: 'Factory-direct discounts on bulk bookings for schools, institutions, and dealers across India.',
@@ -139,6 +140,7 @@ export function AdminContent() {
                 offers: parsedBody.offers ? {
                     ...defaultOffers,
                     ...parsedBody.offers,
+                    enabled: parsedBody.offers?.enabled !== false,
                     card1: { ...defaultOffers.card1, ...(parsedBody.offers?.card1 || {}) },
                     card2: { ...defaultOffers.card2, ...(parsedBody.offers?.card2 || {}) }
                 } : defaultOffers,
@@ -507,6 +509,47 @@ export function AdminContent() {
                         {/* TAB 2: OFFERS */}
                         {activeTab === 'offers' && (
                             <div style={{ display: 'flex', flexDirection: 'column', gap: '22px' }}>
+                                <div style={{
+                                    background: homeData.offers.enabled !== false ? '#ecfdf5' : '#f1f5f9',
+                                    border: `1.5px solid ${homeData.offers.enabled !== false ? '#86efac' : '#cbd5e1'}`,
+                                    borderRadius: '12px',
+                                    padding: '16px',
+                                    display: 'flex',
+                                    alignItems: 'center',
+                                    justifyContent: 'space-between',
+                                    gap: '14px',
+                                    flexWrap: 'wrap'
+                                }}>
+                                    <div>
+                                        <strong style={{ display: 'block', fontSize: '15px', color: '#0f172a', marginBottom: '2px' }}>
+                                            Show Seasonal Offers Section on Home Page
+                                        </strong>
+                                        <small style={{ color: '#475569', fontSize: '12.5px' }}>
+                                            Turn ON to display Seasonal Wholesale Promotions &amp; Bumper Deals on your homepage, or turn OFF to hide it anytime.
+                                        </small>
+                                    </div>
+                                    <label style={{
+                                        display: 'inline-flex',
+                                        alignItems: 'center',
+                                        gap: '10px',
+                                        cursor: 'pointer',
+                                        background: '#ffffff',
+                                        border: '1px solid #cbd5e1',
+                                        padding: '8px 14px',
+                                        borderRadius: '999px',
+                                        fontWeight: '800',
+                                        fontSize: '13px',
+                                        color: homeData.offers.enabled !== false ? '#15803d' : '#64748b'
+                                    }}>
+                                        <input
+                                            type="checkbox"
+                                            checked={homeData.offers.enabled !== false}
+                                            onChange={e => setHomeData(p => ({ ...p, offers: { ...p.offers, enabled: e.target.checked } }))}
+                                        />
+                                        <span>{homeData.offers.enabled !== false ? 'Visible on Home' : 'Hidden from Home'}</span>
+                                    </label>
+                                </div>
+
                                 <div style={{ background: '#fefce8', border: '1px solid #fef08a', borderRadius: '12px', padding: '16px' }}>
                                     <h4 style={{ margin: '0 0 12px', fontSize: '15px', fontWeight: '800', color: '#854d0e' }}>
                                         Offers Section Header Settings

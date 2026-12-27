@@ -6,6 +6,7 @@ import { FloatingQuoteBar } from '../../../components/FloatingQuoteBar';
 import { CategorySeoGuide } from '../../../components/CategorySeoGuide';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { applyPageSeo } from '../../../utils/seo';
+import { resolveCategoryImage } from '../../../utils/categoryImage';
 
 export function MenuPage() {
     const { categorySlug } = useParams();
@@ -178,7 +179,7 @@ export function MenuPage() {
                         ? `${activeCategoryObj.description || `Direct factory wholesale ${activeCategoryObj.name} manufactured in Ludhiana.`}${minFilteredPrice > 0 ? ` Starting from ₹${minFilteredPrice}/pc.` : ''}`
                         : 'Direct wholesale manufacturing of Cashmilon Sweaters, School Uniform Blazers, Fleece Tracksuits, Hoodies, and Corporate Wear in Purana Bazaar & Dal Bazar, Ludhiana.'
                 }
-                image={activeCategoryObj?.image || filtered[0]?.image || '/vww/branding/Vijay Woollen Works Apparel Solutions.png'}
+                image={activeCategoryObj ? resolveCategoryImage(activeCategoryObj, filtered[0]?.image) : (filtered[0]?.image || '/vww/branding/Vijay Woollen Works Apparel Solutions.png')}
             />
 
             <section className="section" style={{ background: '#f8fafc', padding: '44px 0 80px' }}>

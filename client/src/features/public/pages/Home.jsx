@@ -14,6 +14,7 @@ import { useApp } from '../../../context/AppContext';
 import toast from 'react-hot-toast';
 import { api } from '../../../api';
 import { applyPageSeo } from '../../../utils/seo';
+import { resolveCategoryImage } from '../../../utils/categoryImage';
 
 const DEFAULT_HOME_FAQS = [
     {
@@ -65,6 +66,7 @@ const defaultHeroSlides = [
 ];
 
 const defaultOffersData = {
+    enabled: true,
     tagline: 'Seasonal Wholesale Promotions',
     title: 'Daily Offers & Annual Bumper Deals',
     subtitle: 'Factory-direct discounts on bulk bookings for schools, institutions, and dealers across India.',
@@ -114,7 +116,6 @@ export function Home() {
     const navigate = useNavigate();
     const { settings } = useApp();
     const [currentSlide, setCurrentSlide] = useState(0);
-    const [selectedCategory, setSelectedCategory] = useState('all');
     const [activeModalImage, setActiveModalImage] = useState(null);
 
     // Fetch products, categories, and custom page content
@@ -141,7 +142,7 @@ export function Home() {
                     count: catItems.length,
                     latestTs,
                     minPrice,
-                    previewImage: cat.image || catItems[0]?.image || '/vww/branding/Vijay Woollen Works Apparel Solutions.png'
+                    previewImage: resolveCategoryImage(cat, catItems[0]?.image)
                 };
             })
             .sort((a, b) => b.latestTs - a.latestTs || (Number(a.sortOrder) || 0) - (Number(b.sortOrder) || 0));
@@ -208,6 +209,7 @@ export function Home() {
             }
             if (parsed.offers) {
                 offersData = {
+                    enabled: parsed.offers.enabled !== false,
                     tagline: parsed.offers.tagline || defaultOffersData.tagline,
                     title: parsed.offers.title || defaultOffersData.title,
                     subtitle: parsed.offers.subtitle || defaultOffersData.subtitle,
@@ -248,11 +250,11 @@ export function Home() {
     const nextSlide = () => setCurrentSlide(prev => (prev + 1) % heroSlides.length);
     const prevSlide = () => setCurrentSlide(prev => (prev - 1 + heroSlides.length) % heroSlides.length);
 
-    // Filter products category-wise
-    const filteredProducts = products.filter(p => {
-        if (selectedCategory === 'all') return true;
-        return p.category?._id === selectedCategory || p.category?.slug === selectedCategory;
-    });
+    // Featured products for homepage preview (prioritize featured items)
+    const featuredProducts = useMemo(() => {
+        const list = Array.isArray(products) ? [...products] : [];
+        return list.sort((a, b) => Number(Boolean(b.featured)) - Number(Boolean(a.featured)));
+    }, [products]);
 
     const handleQuoteSubmit = async (e) => {
         e.preventDefault();
@@ -441,6 +443,7 @@ export function Home() {
             </div>
 
             {/* INSTITUTIONAL CONTRACTS & SEASONAL OFFERS */}
+            {offersData.enabled !== false && (
             <section id="offers" className="vww-offers-section">
                 <div className="container">
                     <div style={{ textAlign: 'center', maxWidth: '720px', margin: '0 auto 42px' }}>
@@ -581,6 +584,7 @@ export function Home() {
                     </div>
                 </div>
             </section>
+            )}
 
             {/* CATEGORY-WISE PRODUCT SHOWCASE */}
             <section id="products" className="section" style={{ padding: '70px 0', background: '#ffffff' }}>
@@ -602,65 +606,52 @@ export function Home() {
                         </Link>
                     </div>
 
-                    {/* Priority Category Cards (Crawlable Google Category Links + Latest Category First) */}
-                    {rankedCategories.length > 0 && (
-                        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 215px), 1fr))', gap: '12px', marginBottom: '26px' }}>
-                            {rankedCategories.filter(c => c.count > 0).slice(0, 8).map((cat, idx) => (
+                    {/* Visual Category Cards Grid */}
+                    {(rankedCategories.length > 0 ? rankedCategories : categories).length > 0 && (
+                        <div className="vww-home-cat-grid" style={{ marginBottom: '42px' }}>
+                            {(rankedCategories.length > 0 ? rankedCategories.filter(c => c.count > 0 || rankedCategories.every(x => x.count === 0)) : categories).map(cat => (
                                 <Link
                                     key={cat._id}
                                     to={`/category/${cat.slug || cat._id}`}
-                                    style={{
-                                        display: 'flex',
-                                        alignItems: 'center',
-                                        gap: '12px',
-                                        padding: '10px 12px',
-                                        borderRadius: '12px',
-                                        background: idx === 0 ? '#eff6ff' : '#f8fafc',
-                                        border: idx === 0 ? '1.5px solid #93c5fd' : '1px solid #e2e8f0',
-                                        textDecoration: 'none',
-                                        color: '#0f172a',
-                                        transition: 'transform 0.15s ease, box-shadow 0.15s ease'
-                                    }}
+                                    className="vww-home-cat-card"
                                 >
-                                    <img
-                                        src={cat.previewImage}
-                                        alt={`${cat.name} Wholesale Manufacturer in Ludhiana - Vijay Woollen Work`}
-                                        loading="lazy"
-                                        decoding="async"
-                                        style={{ width: '48px', height: '48px', objectFit: 'cover', borderRadius: '8px', background: '#ffffff', border: '1px solid #e2e8f0', flexShrink: 0 }}
-                                        onError={(e) => { e.target.src = '/vww/branding/Vijay Woollen Works Apparel Solutions.png'; }}
-                                    />
-                                    <div style={{ minWidth: 0, flex: 1 }}>
-                                        <strong style={{ display: 'block', fontSize: '13px', fontWeight: '800', color: '#0f172a', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-                                            {cat.name}
-                                        </strong>
-                                        <small style={{ color: '#1e3a8a', fontSize: '11.5px', fontWeight: '700', display: 'block' }}>
-                                            {cat.count} Styles{cat.minPrice > 0 ? ` · From ₹${cat.minPrice}` : ''}
-                                        </small>
+                                    <div className="vww-home-cat-media">
+                                        <img
+                                            src={cat.previewImage || resolveCategoryImage(cat)}
+                                            alt={`${cat.name} Wholesale Manufacturer in Ludhiana - Vijay Woollen Work`}
+                                            loading="lazy"
+                                            decoding="async"
+                                            onError={(e) => { e.target.src = '/vww/categories-clean/school-sweaters.jpg'; }}
+                                        />
+                                        {cat.count > 0 && (
+                                            <span className="vww-home-cat-count">
+                                                {cat.count} Styles
+                                            </span>
+                                        )}
                                     </div>
-                                    <ArrowRight size={15} color="#1e3a8a" style={{ flexShrink: 0 }} />
+                                    <div className="vww-home-cat-body">
+                                        <h3 className="vww-home-cat-title">
+                                            {cat.name}
+                                        </h3>
+                                        <div className="vww-home-cat-meta">
+                                            <span>{cat.minPrice > 0 ? `From ₹${cat.minPrice}/pc` : 'Direct Factory Rate'}</span>
+                                            <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
+                                                Explore <ArrowRight size={14} />
+                                            </span>
+                                        </div>
+                                    </div>
                                 </Link>
                             ))}
                         </div>
                     )}
 
-                    {/* Responsive Category Pills */}
-                    <div className="vww-category-pills" style={{ marginBottom: '30px' }}>
-                        <button
-                            className={`vww-cat-pill ${selectedCategory === 'all' ? 'is-active' : ''}`}
-                            onClick={() => setSelectedCategory('all')}
-                        >
-                            All Categories {products.length > 0 ? `(${products.length})` : ''}
-                        </button>
-                        {(rankedCategories.length > 0 ? rankedCategories : categories).map(cat => (
-                            <button
-                                key={cat._id}
-                                className={`vww-cat-pill ${selectedCategory === cat._id ? 'is-active' : ''}`}
-                                onClick={() => setSelectedCategory(cat._id)}
-                            >
-                                {cat.name}
-                            </button>
-                        ))}
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px', marginBottom: '20px' }}>
+                        <h3 style={{ fontSize: '20px', fontWeight: '800', color: '#0f172a', margin: 0 }}>
+                            Featured Wholesale Products
+                        </h3>
+                        <Link to="/products" style={{ fontSize: '13.5px', fontWeight: '700', color: '#1e3a8a', textDecoration: 'none', display: 'inline-flex', alignItems: 'center', gap: '5px' }}>
+                            Filter by Category on Catalog <ArrowRight size={14} />
+                        </Link>
                     </div>
 
                     {/* Enterprise Product Grid */}
@@ -668,13 +659,13 @@ export function Home() {
                         <Loading label="Loading factory catalog..." />
                     ) : prodError ? (
                         <ErrorState message={prodError} onRetry={reloadProducts} />
-                    ) : filteredProducts.length === 0 ? (
+                    ) : featuredProducts.length === 0 ? (
                         <div style={{ textAlign: 'center', padding: '40px', color: '#64748b' }}>
-                            No items found in this category.
+                            No items found in catalog.
                         </div>
                     ) : (
                         <div className="vww-product-grid">
-                            {filteredProducts.slice(0, 8).map(item => (
+                            {featuredProducts.slice(0, 8).map(item => (
                                 <ProductCard key={item._id} item={item} onZoom={setActiveModalImage} />
                             ))}
                         </div>
