@@ -15,6 +15,7 @@ import { getTechnicalSpecs } from '../../../utils/productSizing';
 import { computeProductPricing } from '../../../utils/pricing';
 import { applyPageSeo } from '../../../utils/seo';
 import { CategorySeoGuide } from '../../../components/CategorySeoGuide';
+import { trackEvent } from '../../../utils/tracker';
 
 // Size sets for institutional knitwear & apparel (includes Chest & Length inches)
 const NUMERIC_SIZES = [
@@ -162,6 +163,7 @@ export function ProductDetails() {
                 setProduct(p);
                 window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
                 if (p?.name) {
+                    trackEvent('view_product', { label: p.name });
                     const hasRates = Array.isArray(p.sizeRates) && p.sizeRates.length > 0;
                     const lowPrice = hasRates ? Math.min(...p.sizeRates.map(r => Number(r.rate) || 0)) : Number(p.price || 0);
                     const highPrice = hasRates ? Math.max(...p.sizeRates.map(r => Number(r.rate) || 0)) : lowPrice;

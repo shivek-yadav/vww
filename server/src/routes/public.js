@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import * as controller from '../controllers/public.controller.js';
+import * as analyticsController from '../controllers/analytics.controller.js';
 import { optionalAuth } from '../middlewares/auth.middleware.js';
 const router = Router();
 const cachePublic = (seconds = 60) => (req, res, next) => {
@@ -16,6 +17,7 @@ router.get('/testimonials', cachePublic(120), controller.get_testimonials);
 router.get('/pages/:slug', cachePublic(120), controller.get_pages_slug);
 router.get('/sitemap.xml', controller.get_sitemap_xml);
 router.get('/coupons/validate', controller.validate_coupon);
+router.post('/analytics/track', optionalAuth, analyticsController.track_event);
 router.post('/inquiries', optionalAuth, controller.post_inquiries);
 router.post('/wholesale-orders', optionalAuth, controller.post_order_request);
 // Legacy aliases kept for backwards compatibility

@@ -15,6 +15,7 @@ import toast from 'react-hot-toast';
 import { api } from '../../../api';
 import { applyPageSeo } from '../../../utils/seo';
 import { resolveCategoryImage } from '../../../utils/categoryImage';
+import { trackEvent } from '../../../utils/tracker';
 
 const DEFAULT_HOME_FAQS = [
     {
@@ -38,8 +39,8 @@ const DEFAULT_HOME_FAQS = [
 const defaultHeroSlides = [
     {
         badge: 'GST: 03AWNPV3468J1ZX · MSME UDYAM CERTIFIED',
-        title: 'School Uniform & Sweater Manufacturer in Ludhiana',
-        subtitle: 'Direct factory production from Ludhiana, Punjab. Specialized in acrylic-wool sweaters, blazers, tracksuits, hoodies, and customized institutional uniforms.',
+        title: 'School Uniforms & Sweaters in Ludhiana',
+        subtitle: 'Vijay Woollen Work manufactures direct wholesale school uniforms, Cashmilon sweaters, blazers, and tracksuits in Ludhiana. Fast cargo dispatch across India.',
         ctaPrimary: { text: 'Explore Product Catalog', to: '/products' },
         ctaSecondary: { text: 'Request Bulk Quote', to: '/wholesale-quote' },
         image: '/vww/branding/Vijay Woollen Works Apparel Solutions.png',
@@ -267,6 +268,7 @@ export function Home() {
                 subject: `Bulk Quote: ${quoteForm.category} (${quoteForm.quantity}) for ${quoteForm.orgName}`,
                 message: `Organization: ${quoteForm.orgName}\nCategory: ${quoteForm.category}\nEstimated Quantity: ${quoteForm.quantity}\nRequirements: ${quoteForm.message}`
             });
+            trackEvent('submit_inquiry', { label: `Home Quote: ${quoteForm.category}` });
             toast.success('Your quotation request has been sent! Our team will contact you shortly.');
             setQuoteForm({
                 name: '',

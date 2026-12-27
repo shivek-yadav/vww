@@ -4,6 +4,7 @@ import toast from 'react-hot-toast';
 import { api } from '../../../api';
 import { useApp } from '../../../context/AppContext';
 import { PageHero } from '../../../components/UI';
+import { trackEvent } from '../../../utils/tracker';
 
 export function Contact() {
     const { settings } = useApp();
@@ -23,6 +24,7 @@ export function Contact() {
         try {
             const finalPhone = phoneNum.trim() ? `${countryCode} ${phoneNum.trim()}` : '';
             const r = await api.post('/inquiries', { ...form, phone: finalPhone });
+            trackEvent('submit_inquiry', { label: form.subject || 'Contact Inquiry' });
             toast.success('Your message has been sent to Vijay Woollen Work! We will reply promptly.');
             setForm({ name: '', email: '', subject: 'Wholesale Order Quotation', message: '' });
             setPhoneNum('');

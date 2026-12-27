@@ -157,7 +157,7 @@ const globalApiLimit = rateLimit({
   legacyHeaders: false,
   skip: (req) => {
     const cleanPath = (req.originalUrl || req.path || '').split('?')[0];
-    return ['/api/v1/health', '/api/v1/keepalive', '/api/v1/ping', '/api/v1/warmup', '/api/v1/cron/warmup'].includes(cleanPath);
+    return ['/api/v1/health', '/api/v1/keepalive', '/api/v1/ping', '/api/v1/warmup', '/api/v1/cron/warmup', '/api/v1/analytics/track'].includes(cleanPath);
   },
   message: {
     message: 'Too many requests from this IP. Please slow down and try again later.',
@@ -174,6 +174,16 @@ const authLimit = rateLimit({
   message: {
     message: 'Too many login or registration attempts. Please try again after 15 minutes.',
   },
+});
+
+const analyticsLimit = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: isProd ? 180 : 1000,
+  standardHeaders: 'draft-7',
+  legacyHeaders: false,
+  message: {
+    message: 'Too many analytics events from this IP.'
+  }
 });
 
 // Strict Admin login rate limiter (prevents credential stuffing & brute force in production)
@@ -221,6 +231,7 @@ const otpLimit = rateLimit({
 });
 
 // API routes with attached rate limiters
+app.use('/api/v1/analytics/track', analyticsLimit);
 app.use('/api/v1/inquiries', formLimit);
 app.use('/api/v1/wholesale-orders', orderLimit);
 app.use('/api/v1/order-request', orderLimit);

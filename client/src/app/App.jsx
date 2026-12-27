@@ -6,6 +6,7 @@ import { AppProvider, useApp } from '../context/AppContext';
 import { ErrorBoundary } from '../components/ErrorBoundary';
 import { PublicLayout } from '../components/Layout';
 import { applyPageSeo, STATIC_ROUTE_SEO } from '../utils/seo';
+import { trackEvent } from '../utils/tracker';
 import { Loading } from '../components/UI';
 import { Home } from '../features/public/pages/Home';
 
@@ -124,7 +125,39 @@ function ScrollToTop() {
                 page_title: document.title
             });
         }
+
+        // First-party visitor & funnel analytics (non-blocking)
+        if (!pathname.startsWith('/admin')) {
+            trackEvent('page_view', { path: pathname, label: document.title });
+            if (pathname === '/cart') {
+                trackEvent('view_cart', { path: pathname, label: 'Quote Cart Page' });
+            } else if (pathname === '/checkout') {
+                trackEvent('begin_checkout', { path: pathname, label: 'Wholesale Checkout Page' });
+            } else if (pathname.startsWith('/category/')) {
+                const slug = pathname.replace('/category/', '').split('/')[0];
+                trackEvent('view_category', { path: pathname, label: slug });
+            }
+        }
     }, [pathname, location.key, location.search, navType]);
+
+    // Global delegated listener for WhatsApp, Phone Call, and Catalog PDF downloads
+    useEffect(() => {
+        const handleOutboundClick = (e) => {
+            const anchor = e.target?.closest?.('a');
+            if (!anchor) return;
+            const href = String(anchor.getAttribute('href') || '').trim();
+            if (!href) return;
+            if (href.includes('wa.me/') || href.includes('api.whatsapp.com')) {
+                trackEvent('whatsapp_click', { label: anchor.textContent?.trim().slice(0, 100) || 'WhatsApp' });
+            } else if (href.startsWith('tel:')) {
+                trackEvent('call_click', { label: href.replace('tel:', '') });
+            } else if (/\.pdf(\?|$)/i.test(href)) {
+                trackEvent('download_catalog', { label: anchor.textContent?.trim().slice(0, 100) || 'Catalog PDF' });
+            }
+        };
+        document.addEventListener('click', handleOutboundClick, { passive: true });
+        return () => document.removeEventListener('click', handleOutboundClick);
+    }, []);
     return null;
 }
 

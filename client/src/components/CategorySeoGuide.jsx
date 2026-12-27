@@ -63,10 +63,10 @@ export function CategorySeoGuide({ categoryName = '', productName = '', itemCoun
                         <Layers size={16} color="#1e3a8a" /> Yarn, Fabric Quality &amp; GSM Grading
                     </h3>
                     <p style={{ margin: '0 0 10px' }}>
-                        Vijay Woollen Work manufactures and supplies institutional <strong>{titleTarget}</strong> directly from our production unit at Purana Bazaar (near Dal Bazar), Ludhiana, Punjab. Every lot is produced using {fabricSummary} so colors remain fast across multiple winter washes without lint pilling or shrinkage.
+                        Vijay Woollen Work manufactures <strong>{titleTarget}</strong> at Purana Bazaar, Ludhiana. Each batch uses {fabricSummary}. Colors stay fast across washes without pilling or shrinkage.
                     </p>
                     <p style={{ margin: 0 }}>
-                        Whether you procure seasonal school uniforms for private academies, Sainik/NCC battalions, corporate teams, or retail uniform counters{minPrice > 0 ? ` (starting wholesale rates from ₹${minPrice}/pc)` : ''}, you receive genuine Ludhiana mill pricing without middleman markups.
+                        Schools, NCC units, academies, and dealers buy direct at Ludhiana mill prices{minPrice > 0 ? ` starting from ₹${minPrice}/pc` : ''}. There are zero middleman markups.
                     </p>
                 </div>
 
@@ -75,10 +75,10 @@ export function CategorySeoGuide({ categoryName = '', productName = '', itemCoun
                         <Factory size={16} color="#1e3a8a" /> Sizes, MOQ &amp; Custom School Embroidery
                     </h3>
                     <p style={{ margin: '0 0 10px' }}>
-                        Our factory supports <strong>{sizeSummary}</strong> with accurate chest and length measurements across every size tier. Standard Minimum Order Quantity (MOQ) is flexible at <strong>30 to 50 assorted pieces per design/colorway</strong>, making it easy for uniform dealers and school committees to place mixed-size orders.
+                        We supply <strong>{sizeSummary}</strong> with accurate chest sizing. Standard MOQ starts at <strong>30 to 50 assorted pieces per design</strong> across mixed sizes.
                     </p>
                     <p style={{ margin: 0 }}>
-                        Customization options include computerized multi-head left-chest crest embroidery, jacquard collar/cuff tipping stripes, custom button colors, woven neck brand labels, and individual polybag packing ready for school counter distribution.
+                        Options include computerized chest crest embroidery, jacquard neck tipping, woven labels, and clean individual polybag packing.
                     </p>
                 </div>
 
@@ -87,10 +87,10 @@ export function CategorySeoGuide({ categoryName = '', productName = '', itemCoun
                         <Truck size={16} color="#1e3a8a" /> 5% GST Billing &amp; Pan-India Transport Dispatch
                     </h3>
                     <p style={{ margin: '0 0 10px' }}>
-                        Operating under GSTIN <strong>03AWNPV3468J1ZX</strong> and MSME Udyam registration, all orders include formal HSN-compliant tax invoices (5% GST where applicable). Moisture-proof stitched bales are dispatched nationwide from Ludhiana via trusted B2B road transporters (TCI, V-Trans, Safexpress, VRL, BRL) and railway parcel services within 7–14 working days.
+                        Every invoice follows 5% GST rules under GSTIN <strong>03AWNPV3468J1ZX</strong>. Stitched bales ship via road transport and railway cargo in 7 to 14 days.
                     </p>
                     <p style={{ margin: 0 }}>
-                        Need to inspect fabric hand-feel before committing a bulk season contract? <Link to="/wholesale-quote" style={{ color: '#1e3a8a', fontWeight: '700', textDecoration: 'underline' }}>Request a physical fabric swatch or quotation</Link> or explore our {itemCount > 0 ? `${itemCount} listed styles` : 'complete uniform catalog'}.
+                        Need samples before ordering? <Link to="/wholesale-quote" style={{ color: '#1e3a8a', fontWeight: '700', textDecoration: 'underline' }}>Request fabric swatches</Link> or browse all {itemCount > 0 ? `${itemCount} wholesale styles` : 'uniform styles'}.
                     </p>
                 </div>
             </div>

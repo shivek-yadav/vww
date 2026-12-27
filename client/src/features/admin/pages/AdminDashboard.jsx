@@ -12,7 +12,9 @@ import {
     TrendingUp,
     BarChart2,
     Calendar,
-    ArrowUpRight
+    ArrowUpRight,
+    Eye,
+    MousePointerClick
 } from 'lucide-react';
 import { money } from '../../../api';
 import { Loading, Empty, Status, useFetch } from '../../../components/UI';
@@ -20,6 +22,7 @@ import { AdminHeading, Card, AdminTable } from '../components/AdminShared';
 
 export function AdminDashboard() {
     const { data, loading, error } = useFetch('/admin/dashboard', {});
+    const { data: siteStats } = useFetch('/admin/analytics?days=7', null);
     const [chartMetric, setChartMetric] = useState('totalVolume'); // 'totalVolume' | 'paidRevenue' | 'orders'
     const [hoveredPoint, setHoveredPoint] = useState(null);
 
@@ -159,6 +162,90 @@ export function AdminDashboard() {
                             </Link>
                         ))}
                     </div>
+
+                    {/* Live Site Visitor & Funnel Overview */}
+                    {siteStats?.summary && (
+                        <div className="admin-card" style={{ marginBottom: '28px', padding: '22px 24px', background: '#ffffff', borderRadius: '16px', border: '1px solid #e2e8f0', boxShadow: '0 4px 20px rgba(15,23,42,0.04)' }}>
+                            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px', marginBottom: '16px' }}>
+                                <div>
+                                    <div style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', color: '#1e3a8a', fontSize: '11.5px', fontWeight: '800', textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: '3px' }}>
+                                        <Eye size={14} /> LIVE SITE VISITOR &amp; CART FUNNEL (LAST 7 DAYS)
+                                    </div>
+                                    <h3 style={{ margin: 0, fontSize: '19px', fontWeight: '800', color: '#0f172a' }}>
+                                        Visitor Activity, Cart Adds &amp; Action Breakdown
+                                    </h3>
+                                </div>
+                                <Link
+                                    to="/admin/reports"
+                                    style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', background: '#eff6ff', border: '1px solid #bfdbfe', color: '#1e3a8a', padding: '8px 14px', borderRadius: '8px', fontSize: '12.5px', fontWeight: '700', textDecoration: 'none' }}
+                                >
+                                    <MousePointerClick size={14} /> Open Full Site Analytics <ArrowUpRight size={14} />
+                                </Link>
+                            </div>
+
+                            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(170px, 1fr))', gap: '12px', marginBottom: '16px' }}>
+                                <div style={{ background: '#f8fafc', border: '1px solid #e2e8f0', borderRadius: '10px', padding: '12px 14px' }}>
+                                    <small style={{ color: '#64748b', fontSize: '11px', fontWeight: '700', textTransform: 'uppercase' }}>Unique Visitors (7d)</small>
+                                    <strong style={{ display: 'block', fontSize: '20px', color: '#0f172a', fontWeight: '800', marginTop: '2px' }}>
+                                        {siteStats.summary.uniqueVisitors}
+                                    </strong>
+                                    <span style={{ fontSize: '11px', color: '#16a34a', fontWeight: '700' }}>
+                                        {siteStats.summary.uniqueVisitorsToday} visitors today
+                                    </span>
+                                </div>
+                                <div style={{ background: '#f8fafc', border: '1px solid #e2e8f0', borderRadius: '10px', padding: '12px 14px' }}>
+                                    <small style={{ color: '#64748b', fontSize: '11px', fontWeight: '700', textTransform: 'uppercase' }}>Total Page Views</small>
+                                    <strong style={{ display: 'block', fontSize: '20px', color: '#0f172a', fontWeight: '800', marginTop: '2px' }}>
+                                        {siteStats.summary.pageViews}
+                                    </strong>
+                                    <span style={{ fontSize: '11px', color: '#64748b', fontWeight: '600' }}>
+                                        {siteStats.summary.pageViewsToday} views today
+                                    </span>
+                                </div>
+                                <div style={{ background: '#eff6ff', border: '1px solid #bfdbfe', borderRadius: '10px', padding: '12px 14px' }}>
+                                    <small style={{ color: '#1e3a8a', fontSize: '11px', fontWeight: '700', textTransform: 'uppercase' }}>Added to Quote Cart</small>
+                                    <strong style={{ display: 'block', fontSize: '20px', color: '#1e3a8a', fontWeight: '800', marginTop: '2px' }}>
+                                        {siteStats.summary.addToCartVisitors} visitors
+                                    </strong>
+                                    <span style={{ fontSize: '11px', color: '#1d4ed8', fontWeight: '700' }}>
+                                        {siteStats.summary.addToCartEvents} add-to-cart actions ({siteStats.summary.cartRate}%)
+                                    </span>
+                                </div>
+                                <div style={{ background: '#ecfdf5', border: '1px solid #bbf7d0', borderRadius: '10px', padding: '12px 14px' }}>
+                                    <small style={{ color: '#15803d', fontSize: '11px', fontWeight: '700', textTransform: 'uppercase' }}>Cart / Checkout Visits</small>
+                                    <strong style={{ display: 'block', fontSize: '20px', color: '#15803d', fontWeight: '800', marginTop: '2px' }}>
+                                        {siteStats.summary.cartVisitors + siteStats.summary.checkoutVisitors} visitors
+                                    </strong>
+                                    <span style={{ fontSize: '11px', color: '#166534', fontWeight: '700' }}>
+                                        {siteStats.summary.whatsappClicks} WhatsApp · {siteStats.summary.ordersCompleted} Orders
+                                    </span>
+                                </div>
+                            </div>
+
+                            {Array.isArray(siteStats.funnel) && siteStats.funnel.length > 0 && (
+                                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: '8px' }}>
+                                    {siteStats.funnel.map((f, idx) => {
+                                        const top = Math.max(1, siteStats.funnel[0]?.visitors || 1);
+                                        const pct = Math.min(100, Math.round((f.visitors / top) * 100));
+                                        return (
+                                            <div key={f.step} style={{ background: '#f8fafc', border: '1px solid #e2e8f0', borderRadius: '8px', padding: '10px 12px' }}>
+                                                <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '11px', fontWeight: '700', color: '#475569', marginBottom: '4px' }}>
+                                                    <span>{idx + 1}. {f.step}</span>
+                                                    <strong style={{ color: '#0f172a' }}>{f.visitors}</strong>
+                                                </div>
+                                                <div style={{ height: '6px', background: '#e2e8f0', borderRadius: '999px', overflow: 'hidden' }}>
+                                                    <div style={{ width: `${pct}%`, height: '100%', background: '#2563eb' }} />
+                                                </div>
+                                                <small style={{ display: 'block', marginTop: '4px', fontSize: '10.5px', color: '#64748b' }}>
+                                                    {f.actions} total actions ({pct}%)
+                                                </small>
+                                            </div>
+                                        );
+                                    })}
+                                </div>
+                            )}
+                        </div>
+                    )}
 
                     {/* Interactive Analytics Graph Card */}
                     <div className="admin-card" style={{ marginBottom: '28px', padding: '24px', background: '#ffffff', borderRadius: '16px', border: '1px solid #e2e8f0', boxShadow: '0 4px 20px rgba(15,23,42,0.04)' }}>

@@ -1,9 +1,11 @@
 import { Router } from 'express';
 import { requireAuth, requireAdmin } from '../../middlewares/auth.middleware.js';
 import * as controller from '../../controllers/admin/dashboard.controller.js';
+import { get_admin_analytics } from '../../controllers/analytics.controller.js';
 const router = Router();
 router.use(requireAuth, requireAdmin);
 router.get('/dashboard', controller.get_dashboard);
 router.get('/reports', controller.get_reports);
+router.get('/analytics', get_admin_analytics);
 router.get('/activity', controller.get_activity);
 export default router;

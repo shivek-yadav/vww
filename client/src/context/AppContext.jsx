@@ -3,6 +3,7 @@ import { api, initialSettings } from '../api';
 import toast from 'react-hot-toast';
 import { flushPendingWrites } from '../utils/syncQueue';
 import { clearFetchCache } from '../utils/fetchCache';
+import { trackEvent } from '../utils/tracker';
 
 const AppContext = createContext(null);
 
@@ -114,9 +115,13 @@ export function AppProvider({ children }) {
                 categoryName: item.category?.name || 'Uniform'
             }];
         });
+        trackEvent('add_to_cart', { label: item.name || item.slug, value: piecesToAdd });
     };
 
     const changeQty = (cartItemIdOrId, quantity) => {
+        if (quantity <= 0) {
+            trackEvent('remove_from_cart', { label: String(cartItemIdOrId).slice(0, 80), value: 1 });
+        }
         setCart(c => quantity <= 0 
             ? c.filter(x => x.cartItemId !== cartItemIdOrId && x.id !== cartItemIdOrId)
             : c.map(x => (x.cartItemId === cartItemIdOrId || x.id === cartItemIdOrId)

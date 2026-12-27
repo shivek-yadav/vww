@@ -12,6 +12,7 @@ import { useApp } from '../../../context/AppContext';
 import { PageHero, Empty } from '../../../components/UI';
 import { VerifyOtpCard } from '../../auth/components/VerifyOtpCard';
 import { savePendingOtp, loadPendingOtp, clearPendingOtp } from '../../../utils/pendingOtpStorage';
+import { trackEvent } from '../../../utils/tracker';
 
 const INDIAN_STATES = [
     'Andaman & Nicobar Islands', 'Andhra Pradesh', 'Arunachal Pradesh', 'Assam',
@@ -210,6 +211,7 @@ export function Checkout() {
             };
 
             setOrderSuccess(createdOrder);
+            trackEvent('place_order', { label: createdOrder.orderNumber || 'Order', value: Number(createdOrder.total || cartTotal || 0) });
             clearCart();
             toast.success('Your wholesale order request has been submitted!');
         } catch (err) {

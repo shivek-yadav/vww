@@ -406,7 +406,11 @@ test('Admin CMS, Settings, and Gallery reject javascript: URLs and invalid slugs
     assert.equal(goodSettings.json.data.reservationMaxGuests, 500);
 });
 
-async function getAdminToken(email = 'secadmin@test.local', password = 'AdminSecTest@2026!') {
+let cachedDefaultAdminToken = null;
+async function getAdminToken(email = 'secadmin@test.local', password = 'AdminSecTest@2026!', { fresh = false } = {}) {
+    if (!fresh && email === 'secadmin@test.local' && cachedDefaultAdminToken) {
+        return cachedDefaultAdminToken;
+    }
     const s1 = await request('/api/v1/admin/auth/login', {
         method: 'POST',
         body: { email, password }
@@ -418,6 +422,9 @@ async function getAdminToken(email = 'secadmin@test.local', password = 'AdminSec
         body: { challengeToken: s1.json.challengeToken, answers: ['ludhiana', '786'] }
     });
     assert.equal(s2.status, 200);
+    if (email === 'secadmin@test.local') {
+        cachedDefaultAdminToken = s2.json.token;
+    }
     return s2.json.token;
 }
 
@@ -795,7 +802,7 @@ test('CSP headers, Cache-Control, token rotation & upload magic-byte checks are 
     assert.match(prods.headers.get('cache-control') || '', /max-age=60/);
 
     // Token rotation invalidates old token & keeps new token valid
-    const oldToken = await getAdminToken();
+    const oldToken = await getAdminToken('secadmin@test.local', 'AdminSecTest@2026!', { fresh: true });
     const rotated = await request('/api/v1/auth/rotate-token', {
         method: 'POST',
         token: oldToken
@@ -803,6 +810,7 @@ test('CSP headers, Cache-Control, token rotation & upload magic-byte checks are 
     assert.equal(rotated.status, 200);
     assert.ok(rotated.json.token);
     assert.notEqual(rotated.json.token, oldToken);
+    cachedDefaultAdminToken = rotated.json.token;
 
     const oldCheck = await request('/api/v1/admin/auth/me', { token: oldToken });
     assert.equal(oldCheck.status, 401);
@@ -832,4 +840,46 @@ test('Dynamic sitemap.xml includes dedicated category URLs, products and image t
     assert.match(xml, /https:\/\/www\.vijaywoollenwork\.in\/category\/school-uniforms/);
     assert.match(xml, /https:\/\/www\.vijaywoollenwork\.in\/products\/classic-v-neck-school-woollen-sweater/);
     assert.match(xml, /<image:loc>/);
+});
+
+test('Site visitor, cart & action funnel tracking enforces validation & admin auth while reporting real metrics', async () => {
+    // Reject invalid event type
+    const invalid = await request('/api/v1/analytics/track', {
+        method: 'POST',
+        body: { visitorId: 'vis_test_1', sessionId: 'ses_test_1', event: 'invalid_hack_event' }
+    });
+    assert.equal(invalid.status, 400);
+
+    // Anonymous requests cannot read admin analytics
+    const unauth = await request('/api/v1/admin/analytics');
+    assert.equal(unauth.status, 401);
+
+    // Track real visitor journey: page_view -> add_to_cart -> view_cart -> whatsapp_click
+    const trackEvents = [
+        { visitorId: 'vis_buyer_99', sessionId: 'ses_buyer_99', event: 'page_view', path: '/', label: 'Home' },
+        { visitorId: 'vis_buyer_99', sessionId: 'ses_buyer_99', event: 'view_product', path: '/products/classic-v-neck', label: 'Classic V-Neck Sweater' },
+        { visitorId: 'vis_buyer_99', sessionId: 'ses_buyer_99', event: 'add_to_cart', path: '/products/classic-v-neck', label: 'Classic V-Neck Sweater', value: 50 },
+        { visitorId: 'vis_buyer_99', sessionId: 'ses_buyer_99', event: 'view_cart', path: '/cart', label: 'Quote Cart Page' },
+        { visitorId: 'vis_buyer_99', sessionId: 'ses_buyer_99', event: 'whatsapp_click', path: '/cart', label: 'WhatsApp Quote' },
+        // Admin console navigation is automatically skipped
+        { visitorId: 'vis_admin_1', sessionId: 'ses_admin_1', event: 'page_view', path: '/admin/orders', label: 'Admin Orders' }
+    ];
+
+    for (const ev of trackEvents) {
+        const res = await request('/api/v1/analytics/track', { method: 'POST', body: ev });
+        assert.equal(res.status, 202);
+    }
+
+    const adminToken = await getAdminToken();
+    const report = await request('/api/v1/admin/analytics?days=7', { token: adminToken });
+    assert.equal(report.status, 200);
+    const data = report.json.data;
+    assert.ok(data.summary.uniqueVisitors >= 1);
+    assert.ok(data.summary.pageViews >= 1);
+    assert.ok(data.summary.addToCartVisitors >= 1);
+    assert.ok(data.summary.cartVisitors >= 1);
+    assert.ok(data.summary.whatsappClicks >= 1);
+    assert.ok(Array.isArray(data.funnel) && data.funnel.length === 5);
+    assert.ok(data.topCartProducts.some(p => p.name === 'Classic V-Neck Sweater' && p.pieces >= 50));
+    assert.ok(!data.topPages.some(p => p.path.startsWith('/admin')));
 });

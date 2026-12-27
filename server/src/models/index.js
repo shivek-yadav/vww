@@ -15,6 +15,7 @@ import { PageContent as MongoosePageContent } from './PageContent.model.js';
 import { SiteSettings as MongooseSiteSettings } from './SiteSettings.model.js';
 import { ActivityLog as MongooseActivityLog } from './ActivityLog.model.js';
 import { Coupon as MongooseCoupon } from './Coupon.model.js';
+import { AnalyticsEvent as MongooseAnalyticsEvent } from './AnalyticsEvent.model.js';
 
 function createProxy(name, mongooseModel) {
   return new Proxy(mongooseModel, {
@@ -44,3 +45,4 @@ export const PageContent = createProxy('PageContent', MongoosePageContent);
 export const SiteSettings = createProxy('SiteSettings', MongooseSiteSettings);
 export const ActivityLog = createProxy('ActivityLog', MongooseActivityLog);
 export const Coupon = createProxy('Coupon', MongooseCoupon);
+export const AnalyticsEvent = createProxy('AnalyticsEvent', MongooseAnalyticsEvent);

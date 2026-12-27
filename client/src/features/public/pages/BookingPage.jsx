@@ -5,6 +5,7 @@ import toast from 'react-hot-toast';
 import { api } from '../../../api';
 import { useApp } from '../../../context/AppContext';
 import { PageHero } from '../../../components/UI';
+import { trackEvent } from '../../../utils/tracker';
 
 export function BookingPage() {
     const { user, settings } = useApp();
@@ -34,6 +35,7 @@ export function BookingPage() {
                     occasion: `${form.category} (${form.quantity}) - ${form.orgName}`,
                     notes: `Location: ${form.cityState}. Sizes: ${form.sizes}. Notes: ${form.notes}`
                 });
+                trackEvent('request_sample', { label: `${form.category} (${form.quantity})` });
             } else {
                 await api.post('/inquiries', {
                     name: form.name,
@@ -42,6 +44,7 @@ export function BookingPage() {
                     subject: `Order Quotation: ${form.category} (${form.quantity}) - ${form.orgName}`,
                     message: `Organization/School: ${form.orgName}\nLocation: ${form.cityState}\nCategory: ${form.category}\nEstimated Quantity: ${form.quantity}\nSizes Required: ${form.sizes}\nNotes/Specifications: ${form.notes}`
                 });
+                trackEvent('submit_inquiry', { label: `${form.category} (${form.quantity})` });
             }
             setSuccess(true);
             toast.success('Quotation request submitted successfully!');
