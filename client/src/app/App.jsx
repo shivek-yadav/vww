@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, lazy, Suspense } from 'react';
 import { Analytics } from '@vercel/analytics/react';
 import { BrowserRouter, Routes, Route, Navigate, useLocation, useParams, useNavigationType } from 'react-router-dom';
 import { Toaster } from 'react-hot-toast';
@@ -8,40 +8,43 @@ import { PublicLayout } from '../components/Layout';
 import { applyPageSeo, STATIC_ROUTE_SEO } from '../utils/seo';
 import { Loading } from '../components/UI';
 import { Home } from '../features/public/pages/Home';
-import { About } from '../features/public/pages/About';
-import { MenuPage } from '../features/public/pages/MenuPage';
-import { ProductDetails } from '../features/public/pages/ProductDetails';
-import { Gallery } from '../features/public/pages/Gallery';
-import { Contact } from '../features/public/pages/Contact';
-import { BookingPage } from '../features/public/pages/BookingPage';
-import { TermsAndConditions } from '../features/public/pages/TermsAndConditions';
-import { Login } from '../features/auth/pages/Login';
-import { Register } from '../features/auth/pages/Register';
-import { ForgotPassword } from '../features/auth/pages/ForgotPassword';
-import { ResetPassword } from '../features/auth/pages/ResetPassword';
-import { Cart } from '../features/customer/pages/Cart';
-import { Checkout } from '../features/customer/pages/Checkout';
-import { AccountLayout } from '../features/customer/pages/AccountLayout';
-import { AccountHome } from '../features/customer/pages/AccountHome';
-import { MyOrders } from '../features/customer/pages/MyOrders';
-import { MyBookings } from '../features/customer/pages/MyBookings';
-import { AdminLogin } from '../features/admin/pages/AdminLogin';
-import { AdminLayout } from '../features/admin/pages/AdminLayout';
-import { AdminDashboard } from '../features/admin/pages/AdminDashboard';
-import { AdminMenu } from '../features/admin/pages/AdminMenu';
-import { AdminCategories } from '../features/admin/pages/AdminCategories';
-import { AdminBookings } from '../features/admin/pages/AdminBookings';
-import { AdminOrders } from '../features/admin/pages/AdminOrders';
-import { AdminCustomers } from '../features/admin/pages/AdminCustomers';
-import { AdminGallery } from '../features/admin/pages/AdminGallery';
-import { AdminContent } from '../features/admin/pages/AdminContent';
-import { AdminCoupons } from '../features/admin/pages/AdminCoupons';
-import { AdminInquiries } from '../features/admin/pages/AdminInquiries';
-import { AdminReports } from '../features/admin/pages/AdminReports';
-import { AdminSettings } from '../features/admin/pages/AdminSettings';
-import { AdminFaqs } from '../features/admin/pages/AdminFaqs';
-import { AdminTestimonials } from '../features/admin/pages/AdminTestimonials';
-import { AdminActivity } from '../features/admin/pages/AdminActivity';
+
+const lazyNamed = (loader, name) => lazy(() => loader().then(m => ({ default: m[name] })));
+
+const About = lazyNamed(() => import('../features/public/pages/About'), 'About');
+const MenuPage = lazyNamed(() => import('../features/public/pages/MenuPage'), 'MenuPage');
+const ProductDetails = lazyNamed(() => import('../features/public/pages/ProductDetails'), 'ProductDetails');
+const Gallery = lazyNamed(() => import('../features/public/pages/Gallery'), 'Gallery');
+const Contact = lazyNamed(() => import('../features/public/pages/Contact'), 'Contact');
+const BookingPage = lazyNamed(() => import('../features/public/pages/BookingPage'), 'BookingPage');
+const TermsAndConditions = lazyNamed(() => import('../features/public/pages/TermsAndConditions'), 'TermsAndConditions');
+const Login = lazyNamed(() => import('../features/auth/pages/Login'), 'Login');
+const Register = lazyNamed(() => import('../features/auth/pages/Register'), 'Register');
+const ForgotPassword = lazyNamed(() => import('../features/auth/pages/ForgotPassword'), 'ForgotPassword');
+const ResetPassword = lazyNamed(() => import('../features/auth/pages/ResetPassword'), 'ResetPassword');
+const Cart = lazyNamed(() => import('../features/customer/pages/Cart'), 'Cart');
+const Checkout = lazyNamed(() => import('../features/customer/pages/Checkout'), 'Checkout');
+const AccountLayout = lazyNamed(() => import('../features/customer/pages/AccountLayout'), 'AccountLayout');
+const AccountHome = lazyNamed(() => import('../features/customer/pages/AccountHome'), 'AccountHome');
+const MyOrders = lazyNamed(() => import('../features/customer/pages/MyOrders'), 'MyOrders');
+const MyBookings = lazyNamed(() => import('../features/customer/pages/MyBookings'), 'MyBookings');
+const AdminLogin = lazyNamed(() => import('../features/admin/pages/AdminLogin'), 'AdminLogin');
+const AdminLayout = lazyNamed(() => import('../features/admin/pages/AdminLayout'), 'AdminLayout');
+const AdminDashboard = lazyNamed(() => import('../features/admin/pages/AdminDashboard'), 'AdminDashboard');
+const AdminMenu = lazyNamed(() => import('../features/admin/pages/AdminMenu'), 'AdminMenu');
+const AdminCategories = lazyNamed(() => import('../features/admin/pages/AdminCategories'), 'AdminCategories');
+const AdminBookings = lazyNamed(() => import('../features/admin/pages/AdminBookings'), 'AdminBookings');
+const AdminOrders = lazyNamed(() => import('../features/admin/pages/AdminOrders'), 'AdminOrders');
+const AdminCustomers = lazyNamed(() => import('../features/admin/pages/AdminCustomers'), 'AdminCustomers');
+const AdminGallery = lazyNamed(() => import('../features/admin/pages/AdminGallery'), 'AdminGallery');
+const AdminContent = lazyNamed(() => import('../features/admin/pages/AdminContent'), 'AdminContent');
+const AdminCoupons = lazyNamed(() => import('../features/admin/pages/AdminCoupons'), 'AdminCoupons');
+const AdminInquiries = lazyNamed(() => import('../features/admin/pages/AdminInquiries'), 'AdminInquiries');
+const AdminReports = lazyNamed(() => import('../features/admin/pages/AdminReports'), 'AdminReports');
+const AdminSettings = lazyNamed(() => import('../features/admin/pages/AdminSettings'), 'AdminSettings');
+const AdminFaqs = lazyNamed(() => import('../features/admin/pages/AdminFaqs'), 'AdminFaqs');
+const AdminTestimonials = lazyNamed(() => import('../features/admin/pages/AdminTestimonials'), 'AdminTestimonials');
+const AdminActivity = lazyNamed(() => import('../features/admin/pages/AdminActivity'), 'AdminActivity');
 function RequireRole({ role, children }) {
     const { user, authLoading } = useApp();
     const location = useLocation();
@@ -132,7 +135,8 @@ export default function App() {
         <BrowserRouter>
           <ScrollToTop />
           <ErrorBoundary>
-            <Routes>
+            <Suspense fallback={<Loading label="Loading page..." />}>
+              <Routes>
           <Route element={<PublicLayout />}>
             <Route index element={<Home />} />
             <Route path="about" element={<About />} />
@@ -201,6 +205,7 @@ export default function App() {
             <Route path="activity" element={<AdminActivity />} />
           </Route>
         </Routes>
+            </Suspense>
           </ErrorBoundary>
 
         <Toaster

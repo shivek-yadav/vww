@@ -168,10 +168,9 @@ export function ProductDetails() {
                     const catName = p.category?.name || 'School Uniforms & Knitwear';
                     const catSlug = p.category?.slug || p.category?._id || '';
                     const productUrl = `https://www.vijaywoollenwork.in/products/${p.slug || id}`;
-                    const seoTitle = `${p.name} (Wholesale ₹${lowPrice}) | ${catName} Manufacturer Ludhiana - Vijay Woollen Work`;
-                    const seoDesc = p.description
-                        ? `${p.name} — ₹${lowPrice}/pc factory wholesale rate in ${catName} (Purana Bazaar / Dal Bazar, Ludhiana). ${p.description.slice(0, 120)}`
-                        : `${p.name} wholesale ${catName} manufacturer in Ludhiana. Cashmilon/wool options, custom school logo embroidery & bulk supply across India.`;
+                    const rawTitle = `${p.name} (₹${lowPrice}) | Vijay Woollen Work`;
+                    const seoTitle = rawTitle.length <= 62 ? rawTitle : `${p.name.slice(0, 34)} ₹${lowPrice} | Vijay Woollen Work`;
+                    const seoDesc = `Buy ${p.name} wholesale at ₹${lowPrice}/pc from Vijay Woollen Work, Ludhiana. Custom logo embroidery & pan-India dispatch.`.slice(0, 130);
                     const absImage = p.image?.startsWith('http')
                         ? p.image
                         : `https://www.vijaywoollenwork.in${p.image || '/vww/branding/Vijay Woollen Works Apparel Solutions.png'}`;
@@ -1121,9 +1120,9 @@ export function ProductDetails() {
                                         <small style={{ color: '#64748b', fontSize: '10px', fontWeight: '700', textTransform: 'uppercase' }}>
                                             MOQ: {rel.prepMinutes || 50} pcs
                                         </small>
-                                        <h4 style={{ fontSize: '14px', fontWeight: '700', color: '#0f172a', margin: '3px 0 6px' }}>
+                                        <h3 style={{ fontSize: '14px', fontWeight: '700', color: '#0f172a', margin: '3px 0 6px' }}>
                                             {rel.name}
-                                        </h4>
+                                        </h3>
                                         {(() => {
                                             const rp = computeProductPricing(rel, settings);
                                             return (

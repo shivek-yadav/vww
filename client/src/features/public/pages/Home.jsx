@@ -15,11 +15,29 @@ import toast from 'react-hot-toast';
 import { api } from '../../../api';
 import { applyPageSeo } from '../../../utils/seo';
 
+const DEFAULT_HOME_FAQS = [
+    {
+        _id: 'default-faq-1',
+        question: 'What is the Minimum Order Quantity (MOQ) for school uniforms & sweaters?',
+        answer: 'Our Ludhiana factory supports flexible wholesale MOQs of 30 to 50 assorted pieces per sweater, blazer, shirt, or tracksuit design across mixed sizes.'
+    },
+    {
+        _id: 'default-faq-2',
+        question: 'Which fabrics & yarns do you use in sweaters, hoodies, and tracksuits?',
+        answer: 'We knit with 100% pure anti-pilling Cashmilon acrylic yarn, blended pure wool (7GG–12GG), cotton-rich 3-thread fleece (280–340 GSM), and breathable Superpoly fabric.'
+    },
+    {
+        _id: 'default-faq-3',
+        question: 'Do you provide custom school logo embroidery and GST billing?',
+        answer: 'Yes. We offer computerized multi-head school crest embroidery, jacquard neck tipping, custom woven labels, and formal 5% GST HSN invoicing (GSTIN: 03AWNPV3468J1ZX).'
+    }
+];
+
 // Default Hero Slider Data
 const defaultHeroSlides = [
     {
         badge: 'GST: 03AWNPV3468J1ZX · MSME UDYAM CERTIFIED',
-        title: "India's Trusted Manufacturer of School Uniforms & Winter Knitwear",
+        title: 'School Uniform & Sweater Manufacturer in Ludhiana',
         subtitle: 'Direct factory production from Ludhiana, Punjab. Specialized in acrylic-wool sweaters, blazers, tracksuits, hoodies, and customized institutional uniforms.',
         ctaPrimary: { text: 'Explore Product Catalog', to: '/products' },
         ctaSecondary: { text: 'Request Bulk Quote', to: '/wholesale-quote' },
@@ -105,6 +123,7 @@ export function Home() {
     const { data: categories } = useFetch('/categories');
     const { data: reviews } = useFetch('/testimonials');
     const { data: faqs } = useFetch('/faqs');
+    const displayFaqs = Array.isArray(faqs) && faqs.length > 0 ? faqs : DEFAULT_HOME_FAQS;
 
     // Rank categories with recently added/updated items right at the top for SEO & visibility
     const rankedCategories = useMemo(() => {
@@ -932,7 +951,7 @@ export function Home() {
             )}
 
             {/* FREQUENTLY ASKED QUESTIONS */}
-            {faqs.length > 0 && (
+            {displayFaqs.length > 0 && (
                 <section className="section" style={{ padding: '60px 0', background: '#ffffff' }}>
                     <div className="container" style={{ maxWidth: '850px' }}>
                         <div style={{ textAlign: 'center', marginBottom: '36px' }}>
@@ -945,7 +964,7 @@ export function Home() {
                         </div>
 
                         <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
-                            {faqs.map(faq => (
+                            {displayFaqs.map(faq => (
                                 <details 
                                     key={faq._id}
                                     style={{ border: '1px solid #e2e8f0', borderRadius: '8px', padding: '16px 20px', background: '#f8fafc', cursor: 'pointer' }}

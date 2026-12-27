@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef } from 'react';
 import { NavLink, Link, useLocation, useNavigate, Outlet } from 'react-router-dom';
 import {
-    Phone, Mail, MapPin, Instagram, Facebook, Youtube, Menu as MenuIcon, X,
+    Phone, Mail, MapPin, Instagram, Facebook, Youtube, Twitter, Linkedin, Menu as MenuIcon, X,
     ShoppingBag, UserRound, ArrowRight, Clock, Heart, LogOut, Sparkles,
     ShieldCheck, CalendarDays, Award, MessageCircle, FileText, Factory,
     ChevronRight, Building2, Package
@@ -371,21 +371,30 @@ export function Footer() {
                         <div style={{ marginTop: '12px', fontSize: '12px', color: '#fbbf24', fontWeight: '600' }}>
                             <strong>GSTIN:</strong> 03AWNPV3468J1ZX · <strong>MSME Udyam:</strong> Certified
                         </div>
-                        <div className="footer-social" style={{ marginTop: '18px', display: 'flex', gap: '14px', flexWrap: 'wrap' }}>
+                        <div className="footer-social" style={{ marginTop: '18px', display: 'flex', gap: '12px', flexWrap: 'wrap' }}>
                             <a href={settings.youtube || 'https://www.youtube.com/@vijaywoollenwork'} target="_blank" rel="noreferrer" title="YouTube Channel" style={{ color: '#fca5a5', display: 'inline-flex', alignItems: 'center', gap: '5px' }}>
-                                <Youtube size={17} /> YouTube
-                            </a>
-                            <a href="https://www.indiamart.com/vijay-woolen-work-ludhiana/" target="_blank" rel="noreferrer" title="IndiaMART Profile" style={{ display: 'inline-flex', alignItems: 'center', gap: '5px' }}>
-                                <Award size={17} /> IndiaMART
+                                <Youtube size={16} /> YouTube
                             </a>
                             <a href={settings.instagram || 'https://www.instagram.com/vijaywoolenwork'} target="_blank" rel="noreferrer" title="Instagram" style={{ display: 'inline-flex', alignItems: 'center', gap: '5px' }}>
-                                <Instagram size={17} /> Instagram
+                                <Instagram size={16} /> Instagram
+                            </a>
+                            <a href={settings.facebook || 'https://www.facebook.com/vijaywoollenwork'} target="_blank" rel="noreferrer" title="Facebook" style={{ display: 'inline-flex', alignItems: 'center', gap: '5px' }}>
+                                <Facebook size={16} /> Facebook
+                            </a>
+                            <a href="https://x.com/vijaywoollen" target="_blank" rel="noreferrer" title="X (Twitter)" style={{ display: 'inline-flex', alignItems: 'center', gap: '5px' }}>
+                                <Twitter size={16} /> X
+                            </a>
+                            <a href="https://www.linkedin.com/company/vijay-woollen-work" target="_blank" rel="noreferrer" title="LinkedIn" style={{ display: 'inline-flex', alignItems: 'center', gap: '5px' }}>
+                                <Linkedin size={16} /> LinkedIn
+                            </a>
+                            <a href="https://www.indiamart.com/vijay-woolen-work-ludhiana/" target="_blank" rel="noreferrer" title="IndiaMART Profile" style={{ display: 'inline-flex', alignItems: 'center', gap: '5px' }}>
+                                <Award size={16} /> IndiaMART
                             </a>
                         </div>
                     </div>
 
                     <div>
-                        <h4>Product Catalog</h4>
+                        <h3>Product Catalog</h3>
                         <Link to="/category/school-uniforms">School Uniforms &amp; Sweaters</Link>
                         <Link to="/category/college-uniforms">College &amp; Varsity Hoodies</Link>
                         <Link to="/category/corporate-uniforms">Corporate Blazers &amp; Polos</Link>
@@ -395,7 +404,7 @@ export function Footer() {
                     </div>
 
                     <div>
-                        <h4>Wholesale &amp; Client</h4>
+                        <h3>Wholesale &amp; Client</h3>
                         <Link to="/wholesale-quote">Request Bulk Quotation</Link>
                         <Link to="/vww/documents/vww_product list.pdf" target="_blank">Download Product List (PDF)</Link>
                         <Link to="/vww/documents/Udyam_Certificate_One_Page_Portrait_Final.pdf" target="_blank">Udyam MSME Certificate</Link>
@@ -404,7 +413,7 @@ export function Footer() {
                     </div>
 
                     <div>
-                        <h4>Factory &amp; Head Office</h4>
+                        <h3>Factory &amp; Head Office</h3>
                         <p className="footer-contact">
                             <MapPin size={16} />
                             <span>B-V-1209, Purana Bazaar (Near Dal Bazar), Buhrampuri, Ludhiana - 141008, Punjab, India</span>

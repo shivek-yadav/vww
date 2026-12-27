@@ -103,10 +103,12 @@ export function MenuPage() {
         if (activeCategoryObj) {
             const catSlug = activeCategoryObj.slug || activeCategoryObj._id;
             const catUrl = `https://www.vijaywoollenwork.in/category/${catSlug}`;
-            const catDesc = `Wholesale ${activeCategoryObj.name} manufacturer in Dal Bazar & Purana Bazaar, Ludhiana (${filtered.length} styles${minFilteredPrice > 0 ? ` from ₹${minFilteredPrice}/pc` : ''}). ${activeCategoryObj.description || 'Cashmilon, pure wool & fleece options with custom school logo embroidery.'}`;
+            const rawDesc = `Wholesale ${activeCategoryObj.name} manufacturer in Dal Bazar, Ludhiana${minFilteredPrice > 0 ? ` from ₹${minFilteredPrice}/pc` : ''}. Custom logo embroidery & bulk India dispatch.`;
+            const shortTitleBase = `${activeCategoryObj.name} Ludhiana | Vijay Woollen Work`;
+            const catTitle = shortTitleBase.length <= 62 ? shortTitleBase : `${activeCategoryObj.name.slice(0, 36)} | Vijay Woollen Work`;
             applyPageSeo({
-                title: `Wholesale ${activeCategoryObj.name} Manufacturer in Ludhiana${minFilteredPrice > 0 ? ` (From ₹${minFilteredPrice})` : ''} - Vijay Woollen Work`,
-                description: catDesc.slice(0, 165),
+                title: catTitle,
+                description: rawDesc.slice(0, 130),
                 keywords: `${activeCategoryObj.name} manufacturer in Ludhiana, wholesale ${activeCategoryObj.name} Ludhiana, Dal Bazar ${activeCategoryObj.name}, Vijay Woollen Work`,
                 canonicalUrl: catUrl,
                 ogImage: activeCategoryObj.image || filtered[0]?.image,
@@ -123,8 +125,8 @@ export function MenuPage() {
                         },
                         {
                             '@type': 'CollectionPage',
-                            name: `Wholesale ${activeCategoryObj.name} Manufacturer in Ludhiana`,
-                            description: catDesc,
+                            name: `${activeCategoryObj.name} Wholesale Manufacturer in Ludhiana`,
+                            description: rawDesc,
                             url: catUrl,
                             mainEntity: {
                                 '@type': 'ItemList',
@@ -143,8 +145,8 @@ export function MenuPage() {
         } else {
             const catCount = groupedCategories.length || categories.length;
             applyPageSeo({
-                title: `Wholesale School Uniform & Sweater Catalog in Ludhiana (${items.length || 300}+ SKUs) - Vijay Woollen Work`,
-                description: `Browse ${items.length || 300}+ factory-direct cashmilon sweaters, blazers, fleece tracksuits, and school uniforms across ${catCount} categories from Dal Bazar & Purana Bazaar, Ludhiana.`,
+                title: 'Uniform & Cashmilon Sweater Catalog | Vijay Woollen Work',
+                description: `Browse ${items.length || 300}+ cashmilon sweaters, blazers & tracksuits across ${catCount} categories from Dal Bazar, Ludhiana.`,
                 keywords: 'school uniform manufacturers in Ludhiana, cashmilon sweater wholesale Dal Bazar, blazer & tracksuit manufacturer Ludhiana',
                 canonicalUrl: 'https://www.vijaywoollenwork.in/products',
                 jsonLd: {
@@ -170,7 +172,7 @@ export function MenuPage() {
         <>
             <PageHero
                 eyebrow={activeCategoryObj ? `DAL BAZAR & PURANA BAZAAR, LUDHIANA · ${filtered.length} WHOLESALE STYLES` : 'LUDHIANA FACTORY DIRECT WHOLESALE CATALOG'}
-                title={activeCategoryObj ? `Wholesale ${activeCategoryObj.name} Manufacturer in Ludhiana` : 'School Uniforms, Cashmilon Sweaters & Blazers in Ludhiana'}
+                title={activeCategoryObj ? `${activeCategoryObj.name} — Ludhiana Wholesale` : 'Uniforms, Sweaters & Blazers in Ludhiana'}
                 description={
                     activeCategoryObj
                         ? `${activeCategoryObj.description || `Direct factory wholesale ${activeCategoryObj.name} manufactured in Ludhiana.`}${minFilteredPrice > 0 ? ` Starting from ₹${minFilteredPrice}/pc.` : ''}`
