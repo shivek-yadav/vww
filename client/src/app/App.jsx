@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { Analytics } from '@vercel/analytics/react';
 import { BrowserRouter, Routes, Route, Navigate, useLocation, useParams, useNavigationType } from 'react-router-dom';
 import { Toaster } from 'react-hot-toast';
@@ -100,6 +100,7 @@ function ScrollToTop() {
     const location = useLocation();
     const { pathname } = location;
     const navType = useNavigationType();
+    const firstNavigationRef = useRef(true);
 
     useEffect(() => {
         const key = location.key || pathname;
@@ -138,7 +139,15 @@ function ScrollToTop() {
         if (ogUrl && !pathname.startsWith('/products/')) {
             ogUrl.setAttribute('content', `https://www.vijaywoollenwork.in${pathname === '/' ? '/' : pathname}`);
         }
-    }, [pathname, location.key, navType]);
+        if (firstNavigationRef.current) {
+            firstNavigationRef.current = false;
+        } else if (typeof window.gtag === 'function') {
+            window.gtag('config', 'G-QPBDKHYWWB', {
+                page_path: `${pathname}${location.search || ''}`,
+                page_title: document.title
+            });
+        }
+    }, [pathname, location.key, location.search, navType]);
     return null;
 }
 

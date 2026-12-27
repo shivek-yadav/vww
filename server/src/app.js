@@ -89,10 +89,10 @@ app.use(
     contentSecurityPolicy: {
       directives: {
         defaultSrc: ["'self'"],
-        scriptSrc: ["'self'", "'unsafe-inline'", 'https://va.vercel-scripts.com'],
+        scriptSrc: ["'self'", "'unsafe-inline'", 'https://va.vercel-scripts.com', 'https://www.googletagmanager.com'],
         styleSrc: ["'self'", "'unsafe-inline'", 'https://fonts.googleapis.com'],
         fontSrc: ["'self'", 'https://fonts.gstatic.com', 'data:'],
-        imgSrc: ["'self'", 'data:', 'blob:', 'https://ik.imagekit.io', 'https:'],
+        imgSrc: ["'self'", 'data:', 'blob:', 'https://ik.imagekit.io', 'https://www.google-analytics.com', 'https://www.googletagmanager.com', 'https:'],
         frameSrc: ["'self'", 'https://www.youtube.com', 'https://www.youtube-nocookie.com'],
         connectSrc: [
           "'self'",
@@ -101,6 +101,9 @@ app.use(
           'https://vww-1.onrender.com',
           'https://vitals.vercel-insights.com',
           'https://ik.imagekit.io',
+          'https://www.googletagmanager.com',
+          'https://*.google-analytics.com',
+          'https://*.analytics.google.com',
         ],
         objectSrc: ["'none'"],
         baseUri: ["'self'"],
