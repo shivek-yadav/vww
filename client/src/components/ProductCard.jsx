@@ -51,6 +51,8 @@ export function ProductCard({ item, onZoom }) {
                 title="Click to inspect sizes & wholesale specs"
             >
                 <img
+                    width="400"
+                    height="400"
                     loading="lazy"
                     decoding="async"
                     src={item.image}

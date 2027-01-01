@@ -15,7 +15,7 @@ const defaultSlides = [
         ctaPrimaryLink: '/products',
         ctaSecondaryText: 'Request Bulk Quote',
         ctaSecondaryLink: '/wholesale-quote',
-        image: '/vww/branding/Vijay Woollen Works Apparel Solutions.png',
+        image: '/vww/branding/Vijay Woollen Works Apparel Solutions.jpg',
         tagline: 'LUDHIANA KNITWEAR HUB · 100+ CLIENTS ACROSS INDIA'
     },
     {
@@ -26,7 +26,7 @@ const defaultSlides = [
         ctaPrimaryLink: '#offers',
         ctaSecondaryText: 'WhatsApp Inquiry',
         ctaSecondaryLink: 'https://wa.me/918427257106?text=Hi%20Vijay%20Woollen%20Work,%20I%20want%20to%20know%20about%20the%20Annual%20Bumper%20Wholesale%20Offer.',
-        image: '/vww/offers/Vijay Woollen Works Annual Bumper Offer (1).png',
+        image: '/vww/offers/Vijay Woollen Works Annual Bumper Offer (1).jpg',
         tagline: 'FACTORY DIRECT WHOLESALE · TRANSPARENT DISPATCH'
     },
     {
@@ -37,7 +37,7 @@ const defaultSlides = [
         ctaPrimaryLink: '/about',
         ctaSecondaryText: 'Call: +91 84272 57106',
         ctaSecondaryLink: 'tel:+918427257106',
-        image: '/vww/categories/Vijay Woollen Works Uniform Solutions.png',
+        image: '/vww/branding/Vijay Woollen Works Uniform Solutions.jpg',
         tagline: 'PREMIUM QUALITY YARN · TESTED DURABILITY'
     }
 ];
@@ -52,7 +52,7 @@ const defaultOffers = {
         title: 'Annual Bumper Wholesale Offer',
         subtitle: 'Heavy-duty school woollen sweaters, pullovers & cardigans in bulk batches.',
         moq: 'MOQ: 50+',
-        image: '/vww/offers/Vijay Woollen Works Annual Bumper Offer (1).png',
+        image: '/vww/offers/Vijay Woollen Works Annual Bumper Offer (1).jpg',
         whatsappMsg: 'Hi Vijay Woollen Work, please share details for the Annual Bumper Offer.'
     },
     card2: {
@@ -60,7 +60,7 @@ const defaultOffers = {
         title: 'Pre-Winter Bulk Booking Rate',
         subtitle: 'Early bird factory production booking for schools and institutions.',
         moq: 'MOQ: 100+',
-        image: '/vww/offers/Vijay Woollen Works Wholesale Offer.png',
+        image: '/vww/offers/Vijay Woollen Works Wholesale Offer.jpg',
         whatsappMsg: 'Hi Vijay Woollen Work, please share details for Pre-Winter Bulk Booking.'
     }
 };

@@ -1,6 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { execSync } from 'node:child_process';
+import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import 'dotenv/config';
 import mongoose from 'mongoose';
@@ -22,10 +22,14 @@ if (process.env.NODE_ENV !== 'test') {
         const repoRoot = path.resolve(__dirname, '../..');
         const clientPkg = path.join(repoRoot, 'client', 'package.json');
         const clientDistIndex = path.join(repoRoot, 'client', 'dist', 'index.html');
-        if (fs.existsSync(clientPkg) && !fs.existsSync(clientDistIndex)) {
+        const viteBin = path.join(repoRoot, 'node_modules', 'vite', 'bin', 'vite.js');
+        if (fs.existsSync(clientPkg) && !fs.existsSync(clientDistIndex) && fs.existsSync(viteBin)) {
             try {
                 console.log('[Frontend] client/dist not found; building React frontend automatically...');
-                execSync('npm run build -w client', { cwd: repoRoot, stdio: 'inherit' });
+                execFileSync(process.execPath, [viteBin, 'build'], {
+                    cwd: path.join(repoRoot, 'client'),
+                    stdio: 'inherit'
+                });
             } catch (buildErr) {
                 console.warn('[Frontend] Auto-build failed:', buildErr.message);
             }

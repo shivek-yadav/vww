@@ -102,6 +102,9 @@ export function Header() {
                         <img 
                             src="/vww/branding/Vijay Woollen Works Logo.png" 
                             alt="Vijay Woollen Work" 
+                            width="42"
+                            height="42"
+                            decoding="async"
                             className="brand-logo-img"
                             onError={(e) => { e.target.style.display = 'none'; }}
                         />

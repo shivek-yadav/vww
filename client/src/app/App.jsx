@@ -1,5 +1,4 @@
 import { useEffect, useRef, lazy, Suspense } from 'react';
-import { Analytics } from '@vercel/analytics/react';
 import { BrowserRouter, Routes, Route, Navigate, useLocation, useParams, useNavigationType } from 'react-router-dom';
 import { Toaster } from 'react-hot-toast';
 import { AppProvider, useApp } from '../context/AppContext';
@@ -250,8 +249,6 @@ export default function App() {
             },
           }}
         />
-
-        <Analytics mode={import.meta.env.PROD ? 'production' : 'development'} />
       </BrowserRouter>
     </AppProvider>
     </ErrorBoundary>

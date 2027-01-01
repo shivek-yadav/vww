@@ -35,6 +35,14 @@ const DEFAULT_HOME_FAQS = [
     }
 ];
 
+const FAST_MEDIA_MAP = {
+    '/vww/branding/Vijay Woollen Works Apparel Solutions.png': '/vww/branding/Vijay Woollen Works Apparel Solutions.jpg',
+    '/vww/offers/Vijay Woollen Works Annual Bumper Offer (1).png': '/vww/offers/Vijay Woollen Works Annual Bumper Offer (1).jpg',
+    '/vww/offers/Vijay Woollen Works Wholesale Offer.png': '/vww/offers/Vijay Woollen Works Wholesale Offer.jpg',
+    '/vww/categories/Vijay Woollen Works Uniform Solutions.png': '/vww/branding/Vijay Woollen Works Uniform Solutions.jpg'
+};
+const fastMedia = (url) => FAST_MEDIA_MAP[url] || url;
+
 // Default Hero Slider Data
 const defaultHeroSlides = [
     {
@@ -43,7 +51,7 @@ const defaultHeroSlides = [
         subtitle: 'Vijay Woollen Work manufactures direct wholesale school uniforms, Cashmilon sweaters, blazers, and tracksuits in Ludhiana. Fast cargo dispatch across India.',
         ctaPrimary: { text: 'Explore Product Catalog', to: '/products' },
         ctaSecondary: { text: 'Request Bulk Quote', to: '/wholesale-quote' },
-        image: '/vww/branding/Vijay Woollen Works Apparel Solutions.png',
+        image: '/vww/branding/Vijay Woollen Works Apparel Solutions.jpg',
         tagline: 'LUDHIANA KNITWEAR HUB · 100+ CLIENTS ACROSS INDIA'
     },
     {
@@ -52,7 +60,7 @@ const defaultHeroSlides = [
         subtitle: 'Special wholesale bulk pricing for school dealers, distributors, and academies. Sizes 20 to 36 ready for immediate production and dispatched securely by railway/road cargo.',
         ctaPrimary: { text: 'View Wholesale Offers', to: '#offers' },
         ctaSecondary: { text: 'WhatsApp Inquiry', href: 'https://wa.me/918427257106?text=Hi%20Vijay%20Woollen%20Work,%20I%20want%20to%20know%20about%20the%20Annual%20Bumper%20Wholesale%20Offer.' },
-        image: '/vww/offers/Vijay Woollen Works Annual Bumper Offer (1).png',
+        image: '/vww/offers/Vijay Woollen Works Annual Bumper Offer (1).jpg',
         tagline: 'FACTORY DIRECT WHOLESALE · TRANSPARENT DISPATCH'
     },
     {
@@ -61,7 +69,7 @@ const defaultHeroSlides = [
         subtitle: 'Tailored executive blazers, thermal industrial winter jackets, active sports tracksuits, and complete private label packaging with your brand woven neck labels.',
         ctaPrimary: { text: 'Custom Manufacturing', to: '/about' },
         ctaSecondary: { text: 'Call: +91 84272 57106', href: 'tel:+918427257106' },
-        image: '/vww/categories/Vijay Woollen Works Uniform Solutions.png',
+        image: '/vww/branding/Vijay Woollen Works Uniform Solutions.jpg',
         tagline: 'PREMIUM QUALITY YARN · TESTED DURABILITY'
     }
 ];
@@ -76,7 +84,7 @@ const defaultOffersData = {
         title: 'Annual Bumper Wholesale Offer',
         subtitle: 'Special reduced rate contracts for complete school sets (Sweaters, Blazers, Ties, and Belts). Pre-book your season demand with 50% advance and guaranteed dispatch schedule.',
         moq: 'MOQ: 50+',
-        image: '/vww/offers/Vijay Woollen Works Annual Bumper Offer (1).png',
+        image: '/vww/offers/Vijay Woollen Works Annual Bumper Offer (1).jpg',
         whatsappMsg: 'Hi Vijay Woollen Work, please share details for the Annual Bumper Offer.'
     },
     card2: {
@@ -84,7 +92,7 @@ const defaultOffersData = {
         title: 'Pre-Winter Bulk Booking Rate',
         subtitle: 'Lock in factory rates on V-neck school uniform pullovers and athletic tracksuits before peak season yarn price spikes. Free sample swatch dispatch for institutional committees.',
         moq: 'MOQ: 100+',
-        image: '/vww/offers/Vijay Woollen Works Wholesale Offer.png',
+        image: '/vww/offers/Vijay Woollen Works Wholesale Offer.jpg',
         whatsappMsg: 'Hi Vijay Woollen Work, please share details for Pre-Winter Bulk Booking.'
     }
 };
@@ -195,7 +203,7 @@ export function Home() {
                     title: s.title || defaultHeroSlides[idx]?.title || '',
                     subtitle: s.subtitle || defaultHeroSlides[idx]?.subtitle || '',
                     tagline: s.tagline || defaultHeroSlides[idx]?.tagline || '',
-                    image: s.image || defaultHeroSlides[idx]?.image || '',
+                    image: fastMedia(s.image || defaultHeroSlides[idx]?.image || ''),
                     ctaPrimary: {
                         text: s.ctaPrimaryText || defaultHeroSlides[idx]?.ctaPrimary?.text || 'Explore Product Catalog',
                         to: s.ctaPrimaryLink || defaultHeroSlides[idx]?.ctaPrimary?.to || '/products'
@@ -374,7 +382,14 @@ export function Home() {
                             onClick={() => setActiveModalImage({ url: activeSlide.image, title: activeSlide.title })}
                             title="Click to view full screen"
                         >
-                            <img src={activeSlide.image} alt={`${activeSlide.title} - Vijay Woollen Work Ludhiana`} fetchPriority="high" />
+                            <img
+                                src={activeSlide.image}
+                                alt={`${activeSlide.title} - Vijay Woollen Work Ludhiana`}
+                                width="1100"
+                                height="480"
+                                fetchPriority="high"
+                                decoding="async"
+                            />
                             <div style={{ position: 'absolute', bottom: '12px', right: '12px', background: 'rgba(15,23,42,0.85)', color: '#ffffff', padding: '5px 10px', borderRadius: '8px', fontSize: '11px', fontWeight: '600', display: 'flex', alignItems: 'center', gap: '5px', backdropFilter: 'blur(4px)' }}>
                                 <Maximize2 size={12} /> Full View
                             </div>
@@ -469,8 +484,12 @@ export function Home() {
                                 style={{ position: 'relative', width: '100%', height: 'clamp(260px, 28vw, 390px)', background: '#0b1630', cursor: 'pointer', overflow: 'hidden' }}
                             >
                                 <img
-                                    src={offersData.card1?.image || '/vww/offers/Vijay Woollen Works Annual Bumper Offer (1).png'}
+                                    src={fastMedia(offersData.card1?.image || '/vww/offers/Vijay Woollen Works Annual Bumper Offer (1).jpg')}
                                     alt={offersData.card1?.title || 'Annual Bumper Offer'}
+                                    width="600"
+                                    height="390"
+                                    loading="lazy"
+                                    decoding="async"
                                     style={{ width: '100%', height: '100%', objectFit: 'contain' }}
                                 />
                                 <span style={{ position: 'absolute', top: '14px', right: '14px', background: '#dc2626', color: '#ffffff', padding: '5px 12px', borderRadius: '6px', fontSize: '11px', fontWeight: '800', letterSpacing: '0.04em' }}>
@@ -527,8 +546,12 @@ export function Home() {
                                 style={{ position: 'relative', width: '100%', height: 'clamp(260px, 28vw, 390px)', background: '#0b1630', cursor: 'pointer', overflow: 'hidden' }}
                             >
                                 <img
-                                    src={offersData.card2?.image || '/vww/offers/Vijay Woollen Works Wholesale Offer.png'}
+                                    src={fastMedia(offersData.card2?.image || '/vww/offers/Vijay Woollen Works Wholesale Offer.jpg')}
                                     alt={offersData.card2?.title || 'Wholesale Offer'}
+                                    width="600"
+                                    height="390"
+                                    loading="lazy"
+                                    decoding="async"
                                     style={{ width: '100%', height: '100%', objectFit: 'contain' }}
                                 />
                                 <span style={{ position: 'absolute', top: '14px', right: '14px', background: '#1d4ed8', color: '#ffffff', padding: '5px 12px', borderRadius: '6px', fontSize: '11px', fontWeight: '800', letterSpacing: '0.04em' }}>
@@ -621,6 +644,8 @@ export function Home() {
                                         <img
                                             src={cat.previewImage || resolveCategoryImage(cat)}
                                             alt={`${cat.name} Wholesale Manufacturer in Ludhiana - Vijay Woollen Work`}
+                                            width="480"
+                                            height="360"
                                             loading="lazy"
                                             decoding="async"
                                             onError={(e) => { e.target.src = '/vww/categories-clean/school-sweaters.jpg'; }}
