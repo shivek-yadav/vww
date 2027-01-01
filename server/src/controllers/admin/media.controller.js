@@ -1,5 +1,5 @@
 /** Admin media controllers with magic-byte file verification & cloud object storage (ImageKit). */
-import ImageKit from 'imagekit';
+import ImageKit, { toFile } from '@imagekit/nodejs';
 import { wrap, ensure } from '../../lib/utils.js';
 import { log } from '../../services/audit.service.js';
 
@@ -17,9 +17,15 @@ export const post_upload = wrap(async (req, res) => {
     ensure(req.file, 400, 'File is required');
     ensure(req.file.size > 0 && req.file.size <= 5 * 1024 * 1024, 400, 'File size must be between 1 byte and 5 MB');
     ensure(hasValidMagicBytes(req.file.buffer, req.file.mimetype), 400, 'Invalid file signature — uploaded content does not match declared file type');
-    ensure(process.env.IMAGEKIT_PUBLIC_KEY && process.env.IMAGEKIT_PRIVATE_KEY && process.env.IMAGEKIT_URL_ENDPOINT, 503, 'ImageKit is not configured. Add keys to server/.env');
-    const imagekit = new ImageKit({ publicKey: process.env.IMAGEKIT_PUBLIC_KEY, privateKey: process.env.IMAGEKIT_PRIVATE_KEY, urlEndpoint: process.env.IMAGEKIT_URL_ENDPOINT });
-    const result = await imagekit.upload({ file: req.file.buffer, fileName: `vww-${Date.now()}-${req.file.originalname.replace(/[^a-zA-Z0-9._-]/g, '')}`, folder: '/vww/uploads', useUniqueFileName: true });
+    ensure(process.env.IMAGEKIT_PRIVATE_KEY, 503, 'ImageKit is not configured. Add IMAGEKIT_PRIVATE_KEY to server/.env');
+    const imagekit = new ImageKit({ privateKey: process.env.IMAGEKIT_PRIVATE_KEY });
+    const safeFileName = `vww-${Date.now()}-${req.file.originalname.replace(/[^a-zA-Z0-9._-]/g, '')}`;
+    const result = await imagekit.files.upload({
+        file: await toFile(req.file.buffer, safeFileName),
+        fileName: safeFileName,
+        folder: '/vww/uploads',
+        useUniqueFileName: true
+    });
     await log(req, 'upload', 'image', result.fileId);
     res.status(201).json({ data: { url: result.url, fileId: result.fileId, name: result.name } });
 });
