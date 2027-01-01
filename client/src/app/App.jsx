@@ -109,7 +109,7 @@ function ScrollToTop() {
         const hasCategoryParam = pathname === '/products' && new URLSearchParams(location.search).has('category');
         if (!isProductDetail && !isCategoryPage && !hasCategoryParam) {
             const meta = resolveRouteSeo(pathname);
-            const canonicalUrl = `https://www.vijaywoollenwork.in${pathname === '/' ? '/' : pathname}`;
+            const canonicalUrl = `https://vijaywoollenwork.com${pathname === '/' ? '/' : pathname}`;
             applyPageSeo({
                 ...(meta || {}),
                 canonicalUrl,

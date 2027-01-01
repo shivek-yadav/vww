@@ -21,7 +21,7 @@ function getFromAddress() {
     const smtpUser = cleanEnv(process.env.SMTP_USER);
     return smtpUser
         ? `"Vijay Woollen Work" <${smtpUser}>`
-        : '"Vijay Woollen Work" <noreply@vijaywoollenwork.in>';
+        : '"Vijay Woollen Work" <noreply@vijaywoollenwork.com>';
 }
 
 function parseFromParts(fromStr) {
@@ -29,7 +29,7 @@ function parseFromParts(fromStr) {
     if (match) {
         return { name: (match[1] || 'Vijay Woollen Work').trim(), email: match[2].trim() };
     }
-    return { name: 'Vijay Woollen Work', email: String(fromStr || 'noreply@vijaywoollenwork.in').trim() };
+    return { name: 'Vijay Woollen Work', email: String(fromStr || 'noreply@vijaywoollenwork.com').trim() };
 }
 
 function getTransporter() {

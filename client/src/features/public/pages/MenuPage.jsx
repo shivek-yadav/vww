@@ -103,7 +103,7 @@ export function MenuPage() {
         if (loading) return;
         if (activeCategoryObj) {
             const catSlug = activeCategoryObj.slug || activeCategoryObj._id;
-            const catUrl = `https://www.vijaywoollenwork.in/category/${catSlug}`;
+            const catUrl = `https://vijaywoollenwork.com/category/${catSlug}`;
             const rawDesc = `Wholesale ${activeCategoryObj.name} manufacturer in Dal Bazar, Ludhiana${minFilteredPrice > 0 ? ` from ₹${minFilteredPrice}/pc` : ''}. Custom logo embroidery & bulk India dispatch.`;
             const shortTitleBase = `${activeCategoryObj.name} Ludhiana | Vijay Woollen Work`;
             const catTitle = shortTitleBase.length <= 62 ? shortTitleBase : `${activeCategoryObj.name.slice(0, 36)} | Vijay Woollen Work`;
@@ -119,8 +119,8 @@ export function MenuPage() {
                         {
                             '@type': 'BreadcrumbList',
                             itemListElement: [
-                                { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://www.vijaywoollenwork.in/' },
-                                { '@type': 'ListItem', position: 2, name: 'Product Catalog', item: 'https://www.vijaywoollenwork.in/products' },
+                                { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://vijaywoollenwork.com/' },
+                                { '@type': 'ListItem', position: 2, name: 'Product Catalog', item: 'https://vijaywoollenwork.com/products' },
                                 { '@type': 'ListItem', position: 3, name: activeCategoryObj.name, item: catUrl }
                             ]
                         },
@@ -136,7 +136,7 @@ export function MenuPage() {
                                     '@type': 'ListItem',
                                     position: idx + 1,
                                     name: item.name,
-                                    url: `https://www.vijaywoollenwork.in/products/${item.slug || item._id}`
+                                    url: `https://vijaywoollenwork.com/products/${item.slug || item._id}`
                                 }))
                             }
                         }
@@ -149,19 +149,19 @@ export function MenuPage() {
                 title: 'Uniform & Cashmilon Sweater Catalog | Vijay Woollen Work',
                 description: `Browse ${items.length || 300}+ cashmilon sweaters, blazers & tracksuits across ${catCount} categories from Dal Bazar, Ludhiana.`,
                 keywords: 'school uniform manufacturers in Ludhiana, cashmilon sweater wholesale Dal Bazar, blazer & tracksuit manufacturer Ludhiana',
-                canonicalUrl: 'https://www.vijaywoollenwork.in/products',
+                canonicalUrl: 'https://vijaywoollenwork.com/products',
                 jsonLd: {
                     '@context': 'https://schema.org',
                     '@type': 'CollectionPage',
                     name: 'Vijay Woollen Work Wholesale Uniform Catalog Ludhiana',
-                    url: 'https://www.vijaywoollenwork.in/products',
+                    url: 'https://vijaywoollenwork.com/products',
                     mainEntity: {
                         '@type': 'ItemList',
                         itemListElement: groupedCategories.map((cat, idx) => ({
                             '@type': 'ListItem',
                             position: idx + 1,
                             name: cat.name,
-                            url: `https://www.vijaywoollenwork.in/category/${cat.slug || cat._id}`
+                            url: `https://vijaywoollenwork.com/category/${cat.slug || cat._id}`
                         }))
                     }
                 }

@@ -4,7 +4,7 @@
  * Twitter cards, and dynamic JSON-LD structured data synchronized on every route.
  */
 
-const SITE_URL = 'https://www.vijaywoollenwork.in';
+const SITE_URL = 'https://vijaywoollenwork.com';
 const DEFAULT_IMAGE = 'https://ik.imagekit.io/llq2q0hkx/vww/branding/Vijay_Woollen_Works_Apparel_Solutions_a02145.png';
 const SCHEMA_SCRIPT_ID = 'vww-dynamic-schema';
 

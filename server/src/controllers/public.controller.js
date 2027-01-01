@@ -233,7 +233,7 @@ export const post_order_request = wrap(async (req, res) => {
         const itemSummary = resolvedItems.map(it => `${it.name} (${it.quantity} pcs @ ₹${it.price})`).join(', ');
         await Inquiry.create({
             name: orderAddress.name || orderAddress.orgName || 'Wholesale Client',
-            email: orderAddress.email || 'orders@vijaywoollenwork.in',
+            email: orderAddress.email || 'orders@vijaywoollenwork.com',
             phone: orderAddress.phone || '',
             subject: `Wholesale Order Request: ${orderNumber} - ${totalPieces} pcs (${orderAddress.orgName || 'Institutional Order'})`,
             message: `Institution: ${orderAddress.orgName || 'N/A'}\nContact: ${orderAddress.name}\nPhone: ${orderAddress.phone}\nDestination: ${orderAddress.city || ''}, ${orderAddress.state || ''} (PIN: ${orderAddress.pincode || ''})\nLogistics: ${d.fulfillment}\nPayment Preference: ${d.paymentMethod}\nItems:\n${itemSummary}\nSubtotal: ₹${subtotal}${discount ? `\nDiscount (${appliedPromoCode}): -₹${discount}` : ''}\nTotal: ₹${total}\nSpecial Notes: ${d.notes || 'None'}`
@@ -287,7 +287,7 @@ const xmlEsc = (val) => String(val || '')
     .replace(/'/g, '&apos;');
 
 export const get_sitemap_xml = wrap(async (req, res) => {
-    const baseUrl = 'https://www.vijaywoollenwork.in';
+    const baseUrl = String(process.env.SITE_URL || 'https://vijaywoollenwork.com').replace(/\/+$/, '');
     const [categories, products] = await Promise.all([
         Category.find({ published: true }).sort({ sortOrder: 1, updatedAt: -1 }).lean(),
         MenuItem.find({ published: true }).sort({ updatedAt: -1 }).limit(1000).lean()

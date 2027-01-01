@@ -151,20 +151,20 @@ export function Home() {
 
     useEffect(() => {
         applyPageSeo({
-            title: 'School Uniform Manufacturers in Ludhiana | Sweaters, Blazers & Tracksuits - Vijay Woollen Work',
-            description: `Leading wholesale school uniform, cashmilon sweater, and blazer manufacturer in Dal Bazar & Purana Bazaar, Ludhiana (${products.length || 300}+ SKUs across ${rankedCategories.length || 11} categories). Custom school logo embroidery & bulk supply across India.`,
+            title: 'School Uniforms & Sweaters Ludhiana | Vijay Woollen Work',
+            description: 'Wholesale school uniform, cashmilon sweater & blazer manufacturer in Dal Bazar, Ludhiana. Bulk logo embroidery across India.',
             keywords: 'school uniform manufacturers in Ludhiana, cashmilon sweater manufacturer Dal Bazar Ludhiana, wholesale school blazers tracksuits hoodies India, Vijay Woollen Work',
-            canonicalUrl: 'https://www.vijaywoollenwork.in/',
+            canonicalUrl: 'https://vijaywoollenwork.com/',
             jsonLd: {
                 '@context': 'https://schema.org',
                 '@graph': [
                     {
                         '@type': 'WebSite',
                         name: 'Vijay Woollen Work',
-                        url: 'https://www.vijaywoollenwork.in/',
+                        url: 'https://vijaywoollenwork.com/',
                         potentialAction: {
                             '@type': 'SearchAction',
-                            target: 'https://www.vijaywoollenwork.in/category/{search_term_string}',
+                            target: 'https://vijaywoollenwork.com/category/{search_term_string}',
                             'query-input': 'required name=search_term_string'
                         }
                     },
@@ -175,7 +175,7 @@ export function Home() {
                             '@type': 'ListItem',
                             position: idx + 1,
                             name: cat.name,
-                            url: `https://www.vijaywoollenwork.in/category/${cat.slug || cat._id}`
+                            url: `https://vijaywoollenwork.com/category/${cat.slug || cat._id}`
                         }))
                     }] : [])
                 ]

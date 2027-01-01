@@ -171,7 +171,7 @@ export function Checkout() {
             contactPerson: contactPerson.trim(),
             name: contactPerson.trim(),
             phone: phone.trim(),
-            email: email.trim() || user?.email || 'orders@vijaywoollenwork.in',
+            email: email.trim() || user?.email || 'orders@vijaywoollenwork.com',
             gstin: gstin.trim().toUpperCase(),
             items: cart.map(x => ({
                 id: x.id,

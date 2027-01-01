@@ -16,7 +16,7 @@ const hashValue = (val) => crypto.createHash('sha256').update(String(val)).diges
 const getClientOrigin = (req) => {
     const headerOrigin = String(req?.get?.('origin') || '').trim();
     if (headerOrigin && /^https?:\/\//i.test(headerOrigin)) return headerOrigin;
-    return (process.env.CLIENT_URL || 'https://www.vijaywoollenwork.in').split(',')[0].trim();
+    return (process.env.CLIENT_URL || 'https://vijaywoollenwork.com').split(',')[0].trim();
 };
 const safeHashEquals = (storedHex, candidateHex) => {
     if (!storedHex || !candidateHex || storedHex.length !== candidateHex.length) return false;

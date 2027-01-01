@@ -260,10 +260,18 @@ app.use('/api/v1/admin', adminRoutes);
 // Serve built React frontend when deployed as a unified full-stack Node app (e.g. Hostinger)
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
-const clientDistDir = path.resolve(__dirname, '../../client/dist');
-const clientIndexFile = path.join(clientDistDir, 'index.html');
+const candidateDistDirs = [
+  path.resolve(__dirname, '../../client/dist'),
+  path.resolve(process.cwd(), 'client/dist'),
+  path.resolve(process.cwd(), '../client/dist')
+];
+const clientDistDir = candidateDistDirs.find((dir) => fs.existsSync(path.join(dir, 'index.html')));
 
-if (fs.existsSync(clientIndexFile)) {
+if (clientDistDir) {
+  const clientIndexFile = path.join(clientDistDir, 'index.html');
+  if (process.env.NODE_ENV !== 'test') {
+    console.log(`[Frontend] Serving built React app from ${clientDistDir}`);
+  }
   app.use(express.static(clientDistDir, {
     index: false,
     setHeaders: (res, filePath) => {
@@ -278,6 +286,8 @@ if (fs.existsSync(clientIndexFile)) {
     if (req.path.startsWith('/api')) return next();
     return res.sendFile(clientIndexFile);
   });
+} else if (process.env.NODE_ENV !== 'test') {
+  console.warn('[Frontend] Warning: client/dist/index.html not found. Run "npm run build" before starting server.');
 }
 
 // 404 and error handlers

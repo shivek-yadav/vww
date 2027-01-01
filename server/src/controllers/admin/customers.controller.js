@@ -7,11 +7,11 @@ import { log } from '../../services/audit.service.js';
 import { sendAdminCreatedAccountEmail } from '../../services/email.service.js';
 
 const getLoginUrl = () => {
-    const primaryClient = String(process.env.CLIENT_URL || 'https://www.vijaywoollenwork.in')
+    const primaryClient = String(process.env.CLIENT_URL || 'https://vijaywoollenwork.com')
         .split(',')[0]
         .trim()
         .replace(/\/+$/, '');
-    return `${primaryClient || 'https://www.vijaywoollenwork.in'}/login`;
+    return `${primaryClient || 'https://vijaywoollenwork.com'}/login`;
 };
 
 const createCustomerSchema = z.object({

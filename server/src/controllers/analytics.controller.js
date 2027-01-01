@@ -29,7 +29,7 @@ function normalizeReferrer(raw) {
     try {
         const u = new URL(str.startsWith('http') ? str : `https://${str}`);
         const host = u.hostname.replace(/^www\./, '').toLowerCase();
-        if (!host || host.includes('vijaywoollenwork.in') || host.includes('localhost')) return 'direct';
+        if (!host || host.includes('vijaywoollenwork.com') || host.includes('vijaywoollenwork.in') || host.includes('localhost')) return 'direct';
         return host.slice(0, 120);
     } catch {
         return str.slice(0, 120);

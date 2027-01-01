@@ -837,8 +837,8 @@ test('Dynamic sitemap.xml includes dedicated category URLs, products and image t
     assert.match(res.headers.get('content-type') || '', /xml/);
     const xml = await res.text();
     assert.match(xml, /<urlset[^>]+sitemap-image/);
-    assert.match(xml, /https:\/\/www\.vijaywoollenwork\.in\/category\/school-uniforms/);
-    assert.match(xml, /https:\/\/www\.vijaywoollenwork\.in\/products\/classic-v-neck-school-woollen-sweater/);
+    assert.match(xml, /https:\/\/vijaywoollenwork\.com\/category\/school-uniforms/);
+    assert.match(xml, /https:\/\/vijaywoollenwork\.com\/products\/classic-v-neck-school-woollen-sweater/);
     assert.match(xml, /<image:loc>/);
 });
 

@@ -169,13 +169,13 @@ export function ProductDetails() {
                     const highPrice = hasRates ? Math.max(...p.sizeRates.map(r => Number(r.rate) || 0)) : lowPrice;
                     const catName = p.category?.name || 'School Uniforms & Knitwear';
                     const catSlug = p.category?.slug || p.category?._id || '';
-                    const productUrl = `https://www.vijaywoollenwork.in/products/${p.slug || id}`;
+                    const productUrl = `https://vijaywoollenwork.com/products/${p.slug || id}`;
                     const rawTitle = `${p.name} (₹${lowPrice}) | Vijay Woollen Work`;
                     const seoTitle = rawTitle.length <= 62 ? rawTitle : `${p.name.slice(0, 34)} ₹${lowPrice} | Vijay Woollen Work`;
                     const seoDesc = `Buy ${p.name} wholesale at ₹${lowPrice}/pc from Vijay Woollen Work, Ludhiana. Custom logo embroidery & pan-India dispatch.`.slice(0, 130);
                     const absImage = p.image?.startsWith('http')
                         ? p.image
-                        : `https://www.vijaywoollenwork.in${p.image || '/vww/branding/Vijay Woollen Works Apparel Solutions.png'}`;
+                        : `https://vijaywoollenwork.com${p.image || '/vww/branding/Vijay Woollen Works Apparel Solutions.png'}`;
 
                     applyPageSeo({
                         title: seoTitle,
@@ -189,9 +189,9 @@ export function ProductDetails() {
                                 {
                                     '@type': 'BreadcrumbList',
                                     itemListElement: [
-                                        { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://www.vijaywoollenwork.in/' },
-                                        { '@type': 'ListItem', position: 2, name: 'Product Catalog', item: 'https://www.vijaywoollenwork.in/products' },
-                                        ...(catSlug ? [{ '@type': 'ListItem', position: 3, name: catName, item: `https://www.vijaywoollenwork.in/category/${catSlug}` }] : []),
+                                        { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://vijaywoollenwork.com/' },
+                                        { '@type': 'ListItem', position: 2, name: 'Product Catalog', item: 'https://vijaywoollenwork.com/products' },
+                                        ...(catSlug ? [{ '@type': 'ListItem', position: 3, name: catName, item: `https://vijaywoollenwork.com/category/${catSlug}` }] : []),
                                         { '@type': 'ListItem', position: catSlug ? 4 : 3, name: p.name, item: productUrl }
                                     ]
                                 },
