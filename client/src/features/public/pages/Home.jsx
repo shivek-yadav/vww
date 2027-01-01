@@ -368,20 +368,20 @@ export function Home() {
                     </div>
 
                     {/* Right Column: Showcase Card */}
-                    <div style={{ display: 'flex', flexDirection: 'column', gap: '12px', alignItems: 'center', width: '100%' }}>
+                    <div className="vww-hero-media-col">
                         <div
                             className="vww-hero-frame"
                             onClick={() => setActiveModalImage({ url: activeSlide.image, title: activeSlide.title })}
                             title="Click to view full screen"
                         >
                             <img src={activeSlide.image} alt={`${activeSlide.title} - Vijay Woollen Work Ludhiana`} fetchPriority="high" />
-                            <div style={{ position: 'absolute', bottom: '14px', right: '14px', background: 'rgba(15,23,42,0.85)', color: '#ffffff', padding: '5px 10px', borderRadius: '8px', fontSize: '11px', fontWeight: '600', display: 'flex', alignItems: 'center', gap: '5px', backdropFilter: 'blur(4px)' }}>
+                            <div style={{ position: 'absolute', bottom: '12px', right: '12px', background: 'rgba(15,23,42,0.85)', color: '#ffffff', padding: '5px 10px', borderRadius: '8px', fontSize: '11px', fontWeight: '600', display: 'flex', alignItems: 'center', gap: '5px', backdropFilter: 'blur(4px)' }}>
                                 <Maximize2 size={12} /> Full View
                             </div>
                         </div>
 
                         {/* Clean Bottom Controls for Slider */}
-                        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', width: '100%', padding: '0 4px' }}>
+                        <div className="vww-hero-slider-controls">
                             <span style={{ fontSize: '11.5px', color: '#94a3b8', fontWeight: '600', letterSpacing: '0.04em' }}>
                                 {activeSlide.tagline}
                             </span>
