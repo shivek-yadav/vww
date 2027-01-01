@@ -1,8 +1,11 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import { execSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
 import 'dotenv/config';
 import mongoose from 'mongoose';
 import { connectDatabase, cleanMongoUri, isFallbackActive } from './config/database.js';
 import { runMigrations } from './migrations/index.js';
-import { app } from './app.js';
 
 if (process.env.NODE_ENV !== 'test') {
     const port = Number(process.env.PORT || 5000);
@@ -15,6 +18,20 @@ if (process.env.NODE_ENV !== 'test') {
         process.exit(1);
     }
     try {
+        const __dirname = path.dirname(fileURLToPath(import.meta.url));
+        const repoRoot = path.resolve(__dirname, '../..');
+        const clientPkg = path.join(repoRoot, 'client', 'package.json');
+        const clientDistIndex = path.join(repoRoot, 'client', 'dist', 'index.html');
+        if (fs.existsSync(clientPkg) && !fs.existsSync(clientDistIndex)) {
+            try {
+                console.log('[Frontend] client/dist not found; building React frontend automatically...');
+                execSync('npm run build -w client', { cwd: repoRoot, stdio: 'inherit' });
+            } catch (buildErr) {
+                console.warn('[Frontend] Auto-build failed:', buildErr.message);
+            }
+        }
+
+        const { app } = await import('./app.js');
         await connectDatabase();
         if (isFallbackActive()) {
             console.log('Database mode: resilient local fallback (background Atlas reconnect enabled)');
