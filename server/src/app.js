@@ -1,4 +1,7 @@
 
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import 'dotenv/config';
 import express from 'express';
 import cors from 'cors';
@@ -38,6 +41,8 @@ const clientUrls = (process.env.CLIENT_URL || '')
 const origins = [
   'https://www.vijaywoollenwork.in',
   'https://vijaywoollenwork.in',
+  'https://www.vijaywoollenwork.com',
+  'https://vijaywoollenwork.com',
   'https://vww-wine.vercel.app',
   'http://localhost:5173',
   ...clientUrls
@@ -99,6 +104,8 @@ app.use(
           "'self'",
           'https://www.vijaywoollenwork.in',
           'https://vijaywoollenwork.in',
+          'https://www.vijaywoollenwork.com',
+          'https://vijaywoollenwork.com',
           'https://vww-1.onrender.com',
           'https://vitals.vercel-insights.com',
           'https://ik.imagekit.io',
@@ -249,6 +256,29 @@ app.use('/api/v1/admin/auth/login', adminAuthLimit);
 app.use('/api/v1', publicRoutes);
 app.use('/api/v1', customerRoutes);
 app.use('/api/v1/admin', adminRoutes);
+
+// Serve built React frontend when deployed as a unified full-stack Node app (e.g. Hostinger)
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+const clientDistDir = path.resolve(__dirname, '../../client/dist');
+const clientIndexFile = path.join(clientDistDir, 'index.html');
+
+if (fs.existsSync(clientIndexFile)) {
+  app.use(express.static(clientDistDir, {
+    index: false,
+    setHeaders: (res, filePath) => {
+      if (filePath.endsWith('index.html')) {
+        res.setHeader('Cache-Control', 'no-cache');
+      } else if (filePath.includes(`${path.sep}assets${path.sep}`)) {
+        res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+      }
+    }
+  }));
+  app.get('*', (req, res, next) => {
+    if (req.path.startsWith('/api')) return next();
+    return res.sendFile(clientIndexFile);
+  });
+}
 
 // 404 and error handlers
 app.use(notFound);

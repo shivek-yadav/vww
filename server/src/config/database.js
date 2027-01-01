@@ -15,7 +15,7 @@ const CONNECT_OPTIONS = {
     family: 4
 };
 
-export function cleanMongoUri(raw = process.env.MONGO_URI) {
+export function cleanMongoUri(raw = process.env.MONGO_URI || process.env.MONGODB_URI) {
     return String(raw || '').trim().replace(/^["']|["']$/g, '');
 }
 
