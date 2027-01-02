@@ -320,3 +320,41 @@ p {
     background:#edeaf3;
     color:#635979
 }
+
+/* Pre-mount styled shell (matches instant first paint before React hydrates) */
+.vww-boot-wrap { width: 100%; overflow-x: hidden; }
+.vww-boot-container { max-width: 1280px; margin: 0 auto; padding: 0 20px; }
+.vww-boot-topbar { background: #0b1630; color: #cbd5e1; font-size: 12px; padding: 8px 0; border-bottom: 1px solid rgba(255,255,255,.08); }
+.vww-boot-topbar-in { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+.vww-boot-header { background: #ffffff; border-bottom: 1px solid #e2e8f0; padding: 12px 0; position: sticky; top: 0; z-index: 20; }
+.vww-boot-header-in { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }
+.vww-boot-brand { display: flex; align-items: center; gap: 10px; }
+.vww-boot-brand img { width: 42px; height: 42px; object-fit: contain; border-radius: 8px; }
+.vww-boot-brand strong { display: block; font: 800 17px/1.1 'Outfit', system-ui, sans-serif; color: #0f172a; }
+.vww-boot-brand small { display: block; font-size: 10px; font-weight: 700; letter-spacing: .07em; color: #1e3a8a; margin-top: 2px; }
+.vww-boot-nav { display: flex; flex-wrap: wrap; gap: 18px; font-size: 13.5px; font-weight: 600; color: #334155; }
+.vww-boot-nav a:hover { color: #1e3a8a; }
+.vww-boot-hero { background: linear-gradient(135deg, #071024 0%, #0f1f44 55%, #162e63 100%); color: #ffffff; padding: 42px 0 54px; }
+.vww-boot-hero-grid { display: grid; grid-template-columns: minmax(0,1.15fr) minmax(0,.95fr); gap: 36px; align-items: center; }
+.vww-boot-kicker { display: inline-block; background: rgba(245,158,11,.14); border: 1px solid rgba(245,158,11,.45); color: #fcd34d; padding: 5px 12px; border-radius: 999px; font-size: 11px; font-weight: 700; letter-spacing: .05em; margin-bottom: 14px; }
+.vww-boot-hero h1 { font-family: 'Outfit', system-ui, sans-serif; font-size: clamp(28px,3.6vw,46px); font-weight: 800; line-height: 1.12; margin: 0 0 14px; color: #ffffff; }
+.vww-boot-hero p { font-size: 15.5px; line-height: 1.65; color: #cbd5e1; margin: 0 0 14px; }
+.vww-boot-ctas { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 20px; }
+.vww-boot-btn1 { background: linear-gradient(135deg, #2563eb, #1d4ed8); color: #ffffff; padding: 12px 22px; border-radius: 10px; font-weight: 700; font-size: 14.5px; display: inline-block; }
+.vww-boot-btn2 { background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.28); color: #ffffff; padding: 12px 20px; border-radius: 10px; font-weight: 600; font-size: 14.5px; display: inline-block; }
+.vww-boot-frame { background: rgba(15,23,42,.72); border: 1px solid rgba(255,255,255,.22); border-radius: 16px; overflow: hidden; max-width: 560px; margin: 0 auto; }
+.vww-boot-frame img { display: block; width: 100%; height: auto; max-height: 420px; object-fit: contain; }
+.vww-boot-sec { padding: 48px 0; background: #f8fafc; border-top: 1px solid #e2e8f0; }
+.vww-boot-sec h2 { font-family: 'Outfit', system-ui, sans-serif; font-size: 26px; font-weight: 800; margin: 0 0 10px; color: #0f172a; }
+.vww-boot-sec h3 { font-size: 17px; font-weight: 800; margin: 0 0 8px; color: #0f172a; }
+.vww-boot-sec p { font-size: 14.5px; color: #475569; margin: 0 0 12px; line-height: 1.65; }
+.vww-boot-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; margin: 20px 0; }
+.vww-boot-card { background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 16px; }
+.vww-boot-cats { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 12px; margin: 18px 0; }
+.vww-boot-cat { background: #ffffff; border: 1px solid #cbd5e1; border-radius: 10px; padding: 12px 14px; font-weight: 700; font-size: 13.5px; color: #1e3a8a; display: block; }
+.vww-boot-foot { background: #0f172a; color: #cbd5e1; padding: 28px 0; font-size: 13.5px; }
+.vww-boot-foot a { color: #93c5fd; text-decoration: underline; }
+@media (max-width: 900px) {
+    .vww-boot-hero-grid { grid-template-columns: 1fr; }
+    .vww-boot-nav { display: none; }
+}
