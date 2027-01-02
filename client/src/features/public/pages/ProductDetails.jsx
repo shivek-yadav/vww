@@ -16,6 +16,7 @@ import { computeProductPricing } from '../../../utils/pricing';
 import { applyPageSeo } from '../../../utils/seo';
 import { CategorySeoGuide } from '../../../components/CategorySeoGuide';
 import { trackEvent } from '../../../utils/tracker';
+import { resolveProductImage } from '../../../utils/productImage';
 
 // Size sets for institutional knitwear & apparel (includes Chest & Length inches)
 const NUMERIC_SIZES = [
@@ -173,9 +174,10 @@ export function ProductDetails() {
                     const rawTitle = `${p.name} (₹${lowPrice}) | Vijay Woollen Work`;
                     const seoTitle = rawTitle.length <= 62 ? rawTitle : `${p.name.slice(0, 34)} ₹${lowPrice} | Vijay Woollen Work`;
                     const seoDesc = `Buy ${p.name} wholesale at ₹${lowPrice}/pc from Vijay Woollen Work, Ludhiana. Custom logo embroidery & pan-India dispatch.`.slice(0, 130);
-                    const absImage = p.image?.startsWith('http')
-                        ? p.image
-                        : `https://vijaywoollenwork.com${p.image || '/vww/branding/Vijay Woollen Works Apparel Solutions.png'}`;
+                    const resolvedMainImg = resolveProductImage(p);
+                    const absImage = resolvedMainImg.startsWith('http')
+                        ? resolvedMainImg
+                        : `https://vijaywoollenwork.com${resolvedMainImg}`;
 
                     applyPageSeo({
                         title: seoTitle,
@@ -570,13 +572,14 @@ export function ProductDetails() {
                         >
                             {/* Product Image Container */}
                             <div 
-                                onClick={() => setActiveModalImage({ url: product.image, title: product.name })}
+                                onClick={() => setActiveModalImage({ url: resolveProductImage(product), title: product.name })}
                                 title="Click to enlarge"
                                 style={{
                                     position: 'relative',
                                     width: '100%',
                                     height: 'clamp(300px, 36vw, 520px)',
-                                    background: '#f1f5f9',
+                                    background: '#f8fafc',
+                                    padding: '16px',
                                     display: 'flex',
                                     alignItems: 'center',
                                     justifyContent: 'center',
@@ -585,11 +588,11 @@ export function ProductDetails() {
                                 }}
                             >
                                 <img 
-                                    src={product.image} 
+                                    src={resolveProductImage(product)} 
                                     alt={`${product.name} - ${product.category?.name || 'School Uniform'} Wholesale Manufacturer Ludhiana | Vijay Woollen Work`}
                                     decoding="async"
                                     style={{ width: '100%', height: '100%', objectFit: 'contain', transition: 'transform 0.3s ease' }}
-                                    onError={(e) => { e.target.src = '/vww/branding/Vijay Woollen Works Apparel Solutions.png'; }}
+                                    onError={(e) => { e.target.src = '/vww/categories-clean/school-sweaters.jpg'; }}
                                 />
                                 <div style={{ position: 'absolute', top: '16px', left: '16px', display: 'flex', flexDirection: 'column', gap: '6px' }}>
                                     <span style={{ background: '#1e3a8a', color: '#ffffff', padding: '5px 12px', borderRadius: '6px', fontSize: '12px', fontWeight: '800', letterSpacing: '0.04em' }}>
@@ -1110,12 +1113,14 @@ export function ProductDetails() {
                                         transition: 'transform 0.2s ease, box-shadow 0.2s ease'
                                     }}
                                 >
-                                    <div style={{ height: '180px', background: '#f8fafc', overflow: 'hidden' }}>
+                                    <div style={{ height: '190px', background: '#f8fafc', padding: '10px', overflow: 'hidden', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                                         <img 
-                                            src={rel.image} 
+                                            src={resolveProductImage(rel, { thumbnail: true })} 
                                             alt={rel.name}
-                                            style={{ width: '100%', height: '100%', objectFit: 'cover' }}
-                                            onError={(e) => { e.target.src = '/vww/branding/Vijay Woollen Works Apparel Solutions.png'; }}
+                                            loading="lazy"
+                                            decoding="async"
+                                            style={{ width: '100%', height: '100%', objectFit: 'contain' }}
+                                            onError={(e) => { e.target.src = '/vww/categories-clean/school-sweaters.jpg'; }}
                                         />
                                     </div>
                                     <div style={{ padding: '12px', display: 'flex', flexDirection: 'column', flex: 1 }}>

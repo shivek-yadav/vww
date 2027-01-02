@@ -15,7 +15,7 @@ export function MenuPage() {
     const { data: items, loading, error, reload } = useFetch('/products');
     const { data: categories } = useFetch('/categories');
     const [category, setCategory] = useState(() => categorySlug || searchParams.get('category') || 'all');
-    const [search, setSearch] = useState('');
+    const [search, setSearch] = useState(() => searchParams.get('search') || '');
     const [sortBy, setSortBy] = useState('featured');
     const [viewMode, setViewMode] = useState('grouped'); // 'grouped' | 'grid'
     const [visibleCount, setVisibleCount] = useState(48);
@@ -28,6 +28,10 @@ export function MenuPage() {
     useEffect(() => {
         const nextCat = categorySlug || searchParams.get('category') || 'all';
         setCategory(nextCat);
+        const nextSearch = searchParams.get('search');
+        if (nextSearch !== null) {
+            setSearch(nextSearch);
+        }
     }, [categorySlug, searchParams]);
 
     const selectCategory = (catOrAll) => {

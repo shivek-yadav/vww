@@ -35,7 +35,7 @@ api.interceptors.response.use(
 
 export const money = (n, symbol = '₹') => `${symbol}${Number(n || 0).toLocaleString('en-IN', { maximumFractionDigits: 2 })}`;
 export const prettyDate = (s) => s ? new Date(s).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) : '—';
-export const photoFallback = '/vww/branding/Vijay Woollen Works Apparel Solutions.png';
+export const photoFallback = '/vww/branding/Vijay Woollen Works Apparel Solutions.jpg';
 
 export const initialSettings = {
   restaurantName: 'Vijay Woollen Work',

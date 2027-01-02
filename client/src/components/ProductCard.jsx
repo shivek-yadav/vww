@@ -4,6 +4,7 @@ import toast from 'react-hot-toast';
 import { useApp } from '../context/AppContext';
 import { getProductSizeProfile } from '../utils/productSizing';
 import { computeProductPricing } from '../utils/pricing';
+import { resolveProductImage } from '../utils/productImage';
 
 export function ProductCard({ item, onZoom }) {
     const navigate = useNavigate();
@@ -43,6 +44,9 @@ export function ProductCard({ item, onZoom }) {
         toast.success(`Added ${moq} pcs to Quote Cart`);
     };
 
+    const displayImage = resolveProductImage(item, { thumbnail: true });
+    const fullImage = resolveProductImage(item);
+
     return (
         <article className="vww-product-card">
             <div
@@ -55,24 +59,19 @@ export function ProductCard({ item, onZoom }) {
                     height="400"
                     loading="lazy"
                     decoding="async"
-                    src={item.image}
+                    src={displayImage}
                     alt={`${item.name} - ${item.category?.name || 'School Uniform'} Wholesale Manufacturer Ludhiana`}
-                    onError={(e) => { e.target.src = '/vww/branding/Vijay Woollen Works Apparel Solutions.png'; }}
+                    onError={(e) => { e.target.src = '/vww/categories-clean/school-sweaters.jpg'; }}
                 />
 
-                <div style={{ position: 'absolute', top: '10px', left: '10px', display: 'flex', flexDirection: 'column', gap: '4px' }}>
-                    <span style={{ background: 'rgba(15, 23, 42, 0.88)', color: '#ffffff', fontSize: '10.5px', fontWeight: '700', padding: '4px 8px', borderRadius: '6px', backdropFilter: 'blur(4px)' }}>
-                        MOQ: {moq} pcs · {sizeRange}
+                {item.featured && (
+                    <span style={{ position: 'absolute', top: '10px', left: '10px', background: '#d97706', color: '#ffffff', fontSize: '10px', fontWeight: '800', padding: '3px 8px', borderRadius: '999px', letterSpacing: '0.03em' }}>
+                        BESTSELLER
                     </span>
-                    {item.featured && (
-                        <span style={{ background: '#d97706', color: '#ffffff', fontSize: '10px', fontWeight: '800', padding: '2px 7px', borderRadius: '5px', width: 'fit-content', letterSpacing: '0.03em' }}>
-                            BESTSELLER
-                        </span>
-                    )}
-                </div>
+                )}
 
                 {inCartQty > 0 && (
-                    <span style={{ position: 'absolute', top: '10px', right: '10px', background: '#059669', color: '#ffffff', fontSize: '11px', fontWeight: '700', padding: '4px 9px', borderRadius: '6px', boxShadow: '0 2px 8px rgba(5,150,105,0.35)' }}>
+                    <span style={{ position: 'absolute', top: '10px', right: '10px', background: '#059669', color: '#ffffff', fontSize: '11px', fontWeight: '700', padding: '4px 9px', borderRadius: '999px', boxShadow: '0 2px 8px rgba(5,150,105,0.35)' }}>
                         In Quote: {inCartQty}
                     </span>
                 )}
@@ -80,9 +79,9 @@ export function ProductCard({ item, onZoom }) {
                 {onZoom && (
                     <button
                         type="button"
-                        onClick={(e) => { e.stopPropagation(); onZoom({ url: item.image, title: item.name }); }}
+                        onClick={(e) => { e.stopPropagation(); onZoom({ url: fullImage, title: item.name }); }}
                         title="Zoom product photo"
-                        style={{ position: 'absolute', bottom: '10px', right: '10px', background: 'rgba(15,23,42,0.8)', color: '#ffffff', border: 'none', padding: '4px 8px', borderRadius: '6px', fontSize: '10.5px', fontWeight: '600', display: 'flex', alignItems: 'center', gap: '4px', cursor: 'pointer' }}
+                        style={{ position: 'absolute', bottom: '10px', right: '10px', background: 'rgba(15,23,42,0.78)', color: '#ffffff', border: 'none', padding: '5px 9px', borderRadius: '8px', fontSize: '10.5px', fontWeight: '600', display: 'flex', alignItems: 'center', gap: '4px', cursor: 'pointer' }}
                     >
                         <Maximize2 size={11} /> Zoom
                     </button>
@@ -113,6 +112,15 @@ export function ProductCard({ item, onZoom }) {
                         {item.name}
                     </Link>
                 </h3>
+
+                <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px', marginBottom: '8px' }}>
+                    <span style={{ background: '#eff6ff', color: '#1e3a8a', border: '1px solid #dbeafe', fontSize: '11px', fontWeight: '700', padding: '2px 8px', borderRadius: '999px' }}>
+                        MOQ: {moq} pcs
+                    </span>
+                    <span style={{ background: '#f8fafc', color: '#475569', border: '1px solid #e2e8f0', fontSize: '11px', fontWeight: '600', padding: '2px 8px', borderRadius: '999px' }}>
+                        {sizeRange}
+                    </span>
+                </div>
 
                 <p style={{ fontSize: '12.5px', color: '#64748b', lineHeight: '1.5', marginBottom: '14px', flex: 1, display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>
                     {item.description}

@@ -7,6 +7,7 @@ import {
 import { money, photoFallback } from '../../../api';
 import { useApp } from '../../../context/AppContext';
 import { PageHero } from '../../../components/UI';
+import { resolveProductImage } from '../../../utils/productImage';
 
 export function Cart() {
     const {
@@ -93,10 +94,10 @@ export function Cart() {
                                             >
                                                 <div className="vww-cart-item-row">
                                                     <img 
-                                                        src={item.image || photoFallback} 
+                                                        src={resolveProductImage(item, { thumbnail: true }) || photoFallback} 
                                                         alt={item.name}
                                                         className="vww-cart-item-img"
-                                                        onError={(e) => { e.target.src = '/vww/branding/Vijay Woollen Works Apparel Solutions.png'; }}
+                                                        onError={(e) => { e.target.src = photoFallback; }}
                                                     />
 
                                                     <div style={{ flex: 1, minWidth: 0 }}>

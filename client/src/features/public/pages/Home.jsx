@@ -3,7 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { 
     ArrowRight, ArrowUpRight, Phone, MessageCircle, ShieldCheck, 
     Truck, Award, Sparkles, ChevronLeft, ChevronRight, CheckCircle2, 
-    Download, Factory, Tag, Layers, Star, Maximize2, X
+    Download, Factory, Tag, Layers, Star, Maximize2, X, Search
 } from 'lucide-react';
 import { useFetch, Loading, ErrorState } from '../../../components/UI';
 import { YouTubeSection } from '../../../components/YouTubeSection';
@@ -125,6 +125,7 @@ export function Home() {
     const navigate = useNavigate();
     const { settings } = useApp();
     const [currentSlide, setCurrentSlide] = useState(0);
+    const [catalogSearch, setCatalogSearch] = useState('');
     const [activeModalImage, setActiveModalImage] = useState(null);
 
     // Fetch products, categories, and custom page content
@@ -259,11 +260,45 @@ export function Home() {
     const nextSlide = () => setCurrentSlide(prev => (prev + 1) % heroSlides.length);
     const prevSlide = () => setCurrentSlide(prev => (prev - 1 + heroSlides.length) % heroSlides.length);
 
-    // Featured products for homepage preview (prioritize featured items)
+    // Curated cross-category front-facing bestsellers for homepage e-commerce showcase
     const featuredProducts = useMemo(() => {
         const list = Array.isArray(products) ? [...products] : [];
-        return list.sort((a, b) => Number(Boolean(b.featured)) - Number(Boolean(a.featured)));
+        const score = (p) => {
+            const name = String(p.name || '');
+            let s = p.featured ? 100 : 0;
+            if (/back view/i.test(name)) s -= 150;
+            if (/style #01/i.test(name)) s += 20;
+            if (p.image && !/rate|infographic/i.test(p.image)) s += 10;
+            return s;
+        };
+        const sorted = list.sort((a, b) => score(b) - score(a));
+        const picked = [];
+        const seenCats = new Set();
+        for (const item of sorted) {
+            const catId = String(item.category?._id || item.category || '');
+            if (!seenCats.has(catId)) {
+                picked.push(item);
+                seenCats.add(catId);
+            }
+            if (picked.length >= 8) break;
+        }
+        if (picked.length < 8) {
+            for (const item of sorted) {
+                if (!picked.some(x => x._id === item._id)) {
+                    picked.push(item);
+                }
+                if (picked.length >= 8) break;
+            }
+        }
+        return picked;
     }, [products]);
+
+    const handleCatalogSearch = (e) => {
+        e.preventDefault();
+        const q = catalogSearch.trim();
+        trackEvent('search_catalog', { label: q || 'all' });
+        navigate(q ? `/products?search=${encodeURIComponent(q)}` : '/products');
+    };
 
     const handleQuoteSubmit = async (e) => {
         e.preventDefault();
@@ -626,9 +661,27 @@ export function Home() {
                                 High-durability winter wear, school uniforms, and corporate workwear manufactured to exact specifications.
                             </p>
                         </div>
-                        <Link to="/products" style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', background: '#eff6ff', border: '1px solid #bfdbfe', color: '#1e3a8a', padding: '10px 16px', borderRadius: '8px', fontWeight: '700', fontSize: '13.5px', textDecoration: 'none' }}>
-                            View Full Catalog {products.length > 0 ? `(${products.length} Products)` : ''} <ArrowUpRight size={16} />
-                        </Link>
+                        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '12px', alignItems: 'center', flex: '1 1 320px', justifyContent: 'flex-end' }}>
+                            <form onSubmit={handleCatalogSearch} className="vww-ecom-search" role="search">
+                                <Search size={17} color="#64748b" />
+                                <input
+                                    type="search"
+                                    value={catalogSearch}
+                                    onChange={(e) => setCatalogSearch(e.target.value)}
+                                    placeholder="Search sweaters, blazers, tracksuits, skirts..."
+                                    aria-label="Search wholesale catalog"
+                                />
+                                <button
+                                    type="submit"
+                                    style={{ background: '#1e3a8a', color: '#ffffff', border: 'none', borderRadius: '8px', padding: '8px 14px', fontSize: '12.5px', fontWeight: '700', cursor: 'pointer', whiteSpace: 'nowrap' }}
+                                >
+                                    Search
+                                </button>
+                            </form>
+                            <Link to="/products" style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', background: '#eff6ff', border: '1px solid #bfdbfe', color: '#1e3a8a', padding: '10px 16px', borderRadius: '10px', fontWeight: '700', fontSize: '13.5px', textDecoration: 'none', whiteSpace: 'nowrap' }}>
+                                View Full Catalog {products.length > 0 ? `(${products.length} Products)` : ''} <ArrowUpRight size={16} />
+                            </Link>
+                        </div>
                     </div>
 
                     {/* Visual Category Cards Grid */}
