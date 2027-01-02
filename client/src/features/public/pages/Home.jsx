@@ -744,9 +744,9 @@ export function Home() {
                             No items found in catalog.
                         </div>
                     ) : (
-                        <div className="vww-product-grid">
+                        <div className="vww-product-grid vww-product-grid--compact">
                             {featuredProducts.slice(0, 8).map(item => (
-                                <ProductCard key={item._id} item={item} onZoom={setActiveModalImage} />
+                                <ProductCard key={item._id} item={item} compact />
                             ))}
                         </div>
                     )}

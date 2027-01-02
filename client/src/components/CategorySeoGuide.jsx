@@ -10,21 +10,26 @@ export function CategorySeoGuide({ categoryName = '', productName = '', itemCoun
     const titleTarget = productName || categoryName || 'School Uniforms, Sweaters, Blazers & Tracksuits';
     const lower = `${categoryName} ${productName}`.toLowerCase();
 
-    const isSweater = /(sweater|pullover|cardigan|cotti|ncc|winter|knit)/.test(lower);
-    const isTracksuitOrHoodie = /(tracksuit|hoodie|fleece|sport|t-shirt|tshirt|polo)/.test(lower);
-    const isBlazerOrSet = /(blazer|shirt|pant|skirt|tunic|set|uniform)/.test(lower);
+    const isAccessory = /(tie|belt|cap|sock|badge|sash|ribbon|accessor)/.test(lower);
+    const isSweater = !isAccessory && /(sweater|pullover|cardigan|cotti|ncc|winter|knit)/.test(lower);
+    const isTracksuitOrHoodie = !isAccessory && /(tracksuit|hoodie|fleece|sport|t-shirt|tshirt|polo)/.test(lower);
+    const isBlazerOrSet = !isAccessory && /(blazer|shirt|pant|skirt|tunic|set|uniform)/.test(lower);
 
-    const fabricSummary = isSweater
-        ? '100% pure Oswal/Vardhman Cashmilon acrylic wool, blended merino pure wool, and zero-pilling 2-ply & 3-ply dyed yarns (260–380 GSM across 7GG, 10GG, and 12GG computerized knitting gauges)'
+    const fabricSummary = isAccessory
+        ? 'high-density jacquard satin and micro-polyester tie weaves, rust-proof buckle webbing belts, combed cotton-lycra socks, and sharp woven school crest patches'
+        : isSweater
+            ? '100% pure Oswal/Vardhman Cashmilon acrylic wool, blended merino pure wool, and zero-pilling 2-ply & 3-ply dyed yarns (260–380 GSM across 7GG, 10GG, and 12GG computerized knitting gauges)'
+            : isTracksuitOrHoodie
+                ? 'heavyweight cotton-rich 3-thread fleece (280–340 GSM), breathable honeycomb cotton/dry-fit jersey, and stretchable Superpoly (210–250 GSM) engineered for daily athletics and campus comfort'
+                : isBlazerOrSet
+                    ? 'breathable poly-viscose suiting, crease-resistant Raymond-grade gabardine, high-count cotton shirting fabric, and reinforced serge/cashmilon winter layers'
+                    : 'Cashmilon acrylic wool, pure wool blends, heavy brushed fleece, breathable Superpoly, and institutional poly-viscose uniform fabrics';
+
+    const sizeSummary = isAccessory
+        ? 'Primary, Junior, and Senior standard uniform lengths and free-size adjustable institutional fittings'
         : isTracksuitOrHoodie
-            ? 'heavyweight cotton-rich 3-thread fleece (280–340 GSM), breathable honeycomb cotton/dry-fit jersey, and stretchable Superpoly (210–250 GSM) engineered for daily athletics and campus comfort'
-            : isBlazerOrSet
-                ? 'breathable poly-viscose suiting, crease-resistant Raymond-grade gabardine, high-count cotton shirting fabric, and reinforced serge/cashmilon winter layers'
-                : 'Cashmilon acrylic wool, pure wool blends, heavy brushed fleece, breathable Superpoly, and institutional poly-viscose uniform fabrics';
-
-    const sizeSummary = isTracksuitOrHoodie
-        ? 'Junior school sizes (Size 22 to 34) as well as Senior/College adult sizes (S, M, L, XL, XXL, 3XL)'
-        : 'complete junior to senior age-group grading from Size 20 (Chest 24") up to Size 44 (Chest 46"), plus adult S–3XL options';
+            ? 'Junior school sizes (Size 22 to 34) as well as Senior/College adult sizes (S, M, L, XL, XXL, 3XL)'
+            : 'complete junior to senior age-group grading from Size 20 (Chest 24") up to Size 44 (Chest 46"), plus adult S–3XL options';
 
     return (
         <section

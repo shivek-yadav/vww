@@ -6,7 +6,7 @@ import { getProductSizeProfile } from '../utils/productSizing';
 import { computeProductPricing } from '../utils/pricing';
 import { resolveProductImage } from '../utils/productImage';
 
-export function ProductCard({ item, onZoom }) {
+export function ProductCard({ item, onZoom, compact = false }) {
     const navigate = useNavigate();
     const { addCart, cart, settings } = useApp();
     const hasCustomSizes = Array.isArray(item.sizeRates) && item.sizeRates.length > 0;
@@ -46,6 +46,62 @@ export function ProductCard({ item, onZoom }) {
 
     const displayImage = resolveProductImage(item, { thumbnail: true });
     const fullImage = resolveProductImage(item);
+
+    if (compact) {
+        return (
+            <article
+                className="vww-product-card vww-product-card--compact"
+                onClick={openDetails}
+                role="button"
+                tabIndex={0}
+                onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        openDetails();
+                    }
+                }}
+                style={{ cursor: 'pointer' }}
+            >
+                <div className="vww-product-media" title={`View ${item.name} details`}>
+                    <img
+                        width="400"
+                        height="400"
+                        loading="lazy"
+                        decoding="async"
+                        src={displayImage}
+                        alt={`${item.name} - ${item.category?.name || 'School Uniform'} Wholesale Manufacturer Ludhiana`}
+                        onError={(e) => { e.target.src = '/vww/categories-clean/school-sweaters.jpg'; }}
+                    />
+                </div>
+
+                <div className="vww-product-body vww-product-body--compact">
+                    <h3 className="vww-compact-title">
+                        <Link
+                            to={`/products/${item.slug || item._id}`}
+                            onClick={(e) => {
+                                e.stopPropagation();
+                                window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+                            }}
+                            style={{ color: 'inherit', textDecoration: 'none' }}
+                        >
+                            {item.name}
+                        </Link>
+                    </h3>
+
+                    <div className="vww-compact-price-row">
+                        <strong className="vww-compact-price">
+                            {maxSellingPrice > pricing.sellingPrice ? `₹${pricing.sellingPrice}–₹${maxSellingPrice}` : `₹${pricing.sellingPrice}`}
+                        </strong>
+                        {pricing.hasDiscount && maxSellingPrice === pricing.sellingPrice && (
+                            <s style={{ fontSize: '12.5px', color: '#94a3b8', fontWeight: '600' }}>
+                                ₹{pricing.compareAtPrice}
+                            </s>
+                        )}
+                    </div>
+                </div>
+            </article>
+        );
+    }
 
     return (
         <article className="vww-product-card">

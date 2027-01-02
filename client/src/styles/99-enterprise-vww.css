@@ -408,6 +408,37 @@
     flex: 1;
 }
 
+.vww-product-body--compact {
+    padding: 14px 16px 16px;
+    gap: 8px;
+    justify-content: space-between;
+}
+
+.vww-compact-title {
+    margin: 0;
+    font-size: 14.5px;
+    font-weight: 700;
+    color: #0f172a;
+    line-height: 1.4;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+.vww-compact-price-row {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.vww-compact-price {
+    font-size: 18px;
+    font-weight: 800;
+    color: #0f172a;
+}
+
 /* Category Pills */
 .vww-cat-pill {
     padding: 8px 16px;
@@ -619,12 +650,26 @@
     }
     .vww-trust-grid,
     .vww-process-grid,
-    .vww-product-grid {
+    .vww-product-grid:not(.vww-product-grid--compact) {
         grid-template-columns: 1fr;
     }
+    .vww-product-grid.vww-product-grid--compact,
     .vww-home-cat-grid {
         grid-template-columns: repeat(2, minmax(0, 1fr));
         gap: 12px;
+    }
+    .vww-product-grid.vww-product-grid--compact .vww-product-media {
+        padding: 10px;
+    }
+    .vww-product-body--compact {
+        padding: 12px;
+        gap: 6px;
+    }
+    .vww-compact-title {
+        font-size: 13.5px;
+    }
+    .vww-compact-price {
+        font-size: 16px;
     }
     .vww-home-cat-body {
         padding: 12px;
